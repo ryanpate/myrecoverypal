@@ -19,7 +19,8 @@ from django.utils import timezone
 from apps.accounts.ab_testing import ABTestAssignment, ABTestConversion
 from apps.accounts.court_models import CourtReportPurchase, MeetingAttendance
 from apps.accounts.models import (
-    CoachMessage, DailyCheckIn, DailyPledge, PostReaction, RecoveryCoachSession,
+    CoachMessage, DailyCheckIn, DailyPledge, FeatureEvent, PostReaction,
+    RecoveryCoachSession,
     SavedBadge, SocialPost, SocialPostComment, SupportMessage, User,
     UserConnection,
 )
@@ -38,30 +39,20 @@ EXEMPT_TRIGGERS = ('checkin_support', 'sos', 'followup')
 COUNTER = ('check-in', 'pledge')
 FREE_DAILY_CAP = 3
 
+# Feature events that count as using a feature. A 'visit' is only opening
+# Today, and the rest are setup or limit markers, so they stay out of the
+# "used another feature" groups.
+EVENT_FEATURES = ('audio_play', 'reflection_view', 'program_day_view',
+                  'library_view', 'sos_view', 'workbook_download')
+
 NOT_TRACKED = [
-    ('Audio plays', 'audio_play() redirects to the file and records nothing; only '
-     'the GA4 event support_audio_play exists, and only for the check-in card.'),
-    ('Reflection views', 'reflection_detail() records nothing. Favourites are stored, '
-     'but only Premium members can favourite.'),
-    ('Workbook downloads', 'workbook_pdf() records nothing.'),
     ('Worksheet opens / blank PDF downloads', 'only saved entries are stored.'),
-    ('Program and lesson page views', 'only enrolments and completed days are stored.'),
-    ('Craving SOS page visits', 'only an SOS chat with Anchor leaves a row.'),
-    ('Anchor cap hits', 'can_send_message() returns "upgrade_required" without '
-     'logging it; the number in section 3 is inferred from message counts.'),
     ('Onboarding steps', 'track_conversion() only records members assigned to the '
      'onboarding_flow test, and nothing calls get_variant() for it. Skipping the '
      'wizard also sets has_completed_onboarding, so that flag cannot tell '
      'finished from skipped.'),
     ('Trial start date', 'only trial_end is stored on Subscription.'),
 ]
-PROPOSED_LOGGING = (
-    'Smallest fix: one FeatureEvent(user, feature, object_slug, created_at) table '
-    'and a record(user, feature, slug) helper called from audio_play, '
-    'reflection_detail, workbook_pdf, program_day, the Craving SOS view, the '
-    'Anchor cap branch, and each onboarding step (with "skipped"). About 8 call '
-    'sites, one migration, no personal content stored.'
-)
 
 
 def pct(n, d):
@@ -98,6 +89,7 @@ class Command(BaseCommand):
         self.members = {m['id']: m for m in members}
         self.joined = {m['id']: as_date(m['date_joined']) for m in members}
         self.activity = self.load_activity()
+        self.visits = self.load_visits()
 
         self.out(f'MyRecoveryPal engagement report, {self.now:%Y-%m-%d %H:%M} UTC')
         self.out(f'Members (active, non-staff): {len(members)}')
@@ -112,12 +104,11 @@ class Command(BaseCommand):
         self.resources()
         self.counter_only()
         self.conversion()
+        self.feature_events()
 
         self.head('NOT TRACKED TODAY')
         for name, why in NOT_TRACKED:
             self.out(f'- {name}: {why}')
-        self.out()
-        self.out(PROPOSED_LOGGING)
 
     # ---- data -----------------------------------------------------------
 
@@ -144,6 +135,8 @@ class Command(BaseCommand):
             ('relapse plan', RelapsePreventionPlan.objects, 'user_id', 'created_at'),
             ('medallion', SavedBadge.objects, 'user_id', 'created_at'),
         ]
+        sources += [(feature, FeatureEvent.objects.filter(feature=feature), 'user_id', 'day')
+                    for feature in EVENT_FEATURES]
         activity = defaultdict(lambda: defaultdict(list))
         for feature, qs, user_field, date_field in sources:
             for uid, when in qs.values_list(user_field, date_field):
@@ -153,6 +146,19 @@ class Command(BaseCommand):
             for dates in per_user.values():
                 dates.sort()
         return activity
+
+    def load_visits(self):
+        """{user_id: [day, ...]} for the one-a-day 'visit' row written by Today."""
+        visits = defaultdict(list)
+        for uid, day in FeatureEvent.objects.filter(feature='visit').values_list('user_id', 'day'):
+            if uid in self.members:
+                visits[uid].append(day)
+        return visits
+
+    def visited_between(self, uid, first_offset, last_offset):
+        start = self.joined[uid] + timedelta(days=first_offset)
+        end = self.joined[uid] + timedelta(days=last_offset)
+        return any(start <= day <= end for day in self.visits.get(uid, ()))
 
     def active_between(self, uid, first_offset, last_offset, features=None):
         start = self.joined[uid] + timedelta(days=first_offset)
@@ -329,8 +335,8 @@ class Command(BaseCommand):
         line('Medallions saved', SavedBadge.objects)
         line('Meetings saved', UserBookmark.objects)
         line('Court attendance logged', MeetingAttendance.objects)
-        self.out('Audio plays, reflection views and workbook downloads: NOT TRACKED '
-                 '(see the last section).')
+        self.out('Audio plays, reflection views and workbook downloads: see section 7 '
+                 '(recorded only from the date logging began).')
 
     def counter_only(self):
         self.head('5. COUNTER-ONLY MEMBERS AND RETENTION')
@@ -383,6 +389,17 @@ class Command(BaseCommand):
         self.out('Small groups: read these as counts, not rates. A member who only '
                  'listens to audio or reads reflections looks like "counter only" or '
                  '"nothing" because those are not tracked.')
+        began = FeatureEvent.objects.order_by('day').values_list('day', flat=True).first()
+        if began is None:
+            self.out('No visits or feature events have been recorded yet.')
+        else:
+            self.out(f'Visit and feature logging began {began}. Members who joined on or after '
+                     'that date:')
+            for label, first, last in (('week 1', 7, 13), ('week 4', 28, 34)):
+                ids = [u for u in self.members
+                       if self.joined[u] >= began and (self.today - self.joined[u]).days >= last + 1]
+                back = sum(1 for u in ids if self.visited_between(u, first, last))
+                self.out(f'Returned in {label} (any visit, days {first}-{last}): {pct(back, len(ids))}')
         for days in (7, 30):
             cutoff = self.now - timedelta(days=days)
             seen = sum(1 for m in self.members.values()
@@ -450,3 +467,21 @@ class Command(BaseCommand):
             self.out(f'  {feature:<22}{pct(n, len(current))}')
         if not current:
             self.out('  nobody is on a paid tier or trial.')
+
+    def feature_events(self):
+        self.head('7. RECORDED FEATURE EVENTS (distinct members)')
+        total = len(self.members)
+        cutoff = self.today - timedelta(days=30)
+        ever, recent = defaultdict(set), defaultdict(set)
+        for uid, feature, day in FeatureEvent.objects.values_list('user_id', 'feature', 'day'):
+            if uid not in self.members:
+                continue
+            ever[feature].add(uid)
+            if day >= cutoff:
+                recent[feature].add(uid)
+        if not ever:
+            self.out('  none recorded yet.')
+            return
+        self.out(f'  {"feature":<22}{"last 30 days":<18}since logging began')
+        for feature in sorted(ever, key=lambda f: -len(ever[f])):
+            self.out(f'  {feature:<22}{pct(len(recent[feature]), total):<18}{pct(len(ever[feature]), total)}')

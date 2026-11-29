@@ -8,7 +8,7 @@ from django.test import TestCase
 from django.utils import timezone
 
 from apps.accounts.models import (
-    CoachMessage, DailyCheckIn, DailyPledge, RecoveryCoachSession, User,
+    CoachMessage, DailyCheckIn, DailyPledge, FeatureEvent, RecoveryCoachSession, User,
 )
 from apps.accounts.payment_models import Subscription, Transaction
 from resources.models import ProgramDayCompletion, ProgramEnrollment
@@ -71,3 +71,26 @@ class EngagementReportTest(TestCase):
         self.assertIn('NOT TRACKED TODAY', report)
         for private in ('SecretHandle', 'Privatename', 'example.com', 'private words', 'hello'):
             self.assertNotIn(private, report)
+
+    def test_recorded_events(self):
+        today = timezone.now().date()
+        visitor = self.member('Friend1234', 40)
+        only_looks = self.member('Brave5678', 40)
+        FeatureEvent.objects.create(user=only_looks, feature='visit', day=today - timedelta(days=39))
+        self.member('Steady9012', 40)
+        for days_ago in (40, 32):                       # signup day, then day 8
+            FeatureEvent.objects.create(user=visitor, feature='visit', day=today - timedelta(days=days_ago))
+        FeatureEvent.objects.create(user=visitor, feature='reflection_view', slug='ask-what-not-why',
+                                    day=today - timedelta(days=40))
+        report = run()
+        self.assertIn('Returned in week 1 (any visit, days 7-13): 1/3 (33%)', report)
+        self.assertIn('Returned in week 4 (any visit, days 28-34): 0/3 (0%)', report)
+        self.assertRegex(report, r'reflection_view\s+1/3 \(33%\)')
+        self.assertIn(f'Visit and feature logging began {today - timedelta(days=40)}', report)
+        # A visit alone is not "using another feature".
+        self.assertRegex(report, r'nothing\s+2/3')
+        self.assertNotIn('ask-what-not-why', report)
+
+    def test_before_any_event_is_recorded(self):
+        self.member('Friend1234', 40)
+        self.assertIn('No visits or feature events have been recorded yet.', run())
