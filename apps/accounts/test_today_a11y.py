@@ -1,9 +1,12 @@
 """Accessibility and first-run rules on the member pages: tap targets, the
 compact member footer, and no Premium upsell before a streak exists."""
+from datetime import timedelta
+
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
-from apps.accounts.models import User
+from apps.accounts.models import DailyPledge, User
 
 
 @override_settings(PREPEND_WWW=False, SECURE_SSL_REDIRECT=False)
@@ -34,3 +37,26 @@ class TodayA11yTest(TestCase):
         other = User.objects.create_user('Brave5678', 'brave@example.com', 'pw')
         url = reverse('accounts:profile', args=[other.username])
         self.assertNotContains(self.client.get(url), 'Change in settings')
+
+    def test_member_footer_is_compact(self):
+        html = self.client.get(reverse('accounts:progress')).content.decode()
+        self.assertIn('site-footer--member', html)
+        links = html[html.index('footer-member-links'):]
+        for name in ('core:crisis', 'core:privacy', 'core:terms', 'core:contact'):
+            self.assertIn(f'href="{reverse(name)}"', links)
+
+    def test_signed_out_footer_is_the_full_one(self):
+        self.client.logout()
+        html = self.client.get(reverse('core:crisis')).content.decode()
+        self.assertIn('class="site-footer"', html)
+        self.assertNotIn('footer-member-links', html)
+
+    def test_no_premium_or_supporter_card_before_a_three_day_streak(self):
+        context = self.client.get(reverse('accounts:progress')).context
+        self.assertFalse(context['show_premium_cta'])
+        self.assertFalse(context['show_supporter_cta'])
+
+    def test_premium_upsell_after_a_three_day_streak(self):
+        for i in range(3):
+            DailyPledge.objects.create(user=self.user, date=timezone.localdate() - timedelta(days=i))
+        self.assertTrue(self.client.get(reverse('accounts:progress')).context['show_premium_cta'])

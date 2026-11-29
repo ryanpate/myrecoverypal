@@ -3544,3 +3544,35 @@ select:focus {
     min-height: 44px;
     min-width: 44px;
 }
+
+/* Signed-in members on phones and tablets get a short footer: the bottom
+   bar and the menu already carry the links, and the full footer was half
+   the height of the Today page. */
+.footer-member-links {
+    display: none;
+}
+
+@media (max-width: 1024px) {
+    .site-footer--member {
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+    }
+
+    .site-footer--member .footer-content,
+    .site-footer--member .footer-apps-row,
+    .site-footer--member .footer-support-banner {
+        display: none;
+    }
+
+    .site-footer--member .footer-member-links {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0 1.25rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .site-footer--member .footer-member-links a {
+        color: inherit;
+    }
+}
