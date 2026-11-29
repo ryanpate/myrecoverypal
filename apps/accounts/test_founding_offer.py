@@ -148,7 +148,10 @@ class BannerTests(TestCase):
             self.assertNotContains(self.client.get(reverse('core:index')), 'founding-offer-badge')
 
     def test_progress_card_offers_founding_price_on_web_only(self):
-        self.client.force_login(member('pc'))
+        from apps.accounts.test_premium_upsell import give_three_day_streak
+        user = member('pc')
+        give_three_day_streak(user)   # the card waits for a streak
+        self.client.force_login(user)
         html = self.client.get(reverse('accounts:progress')).content.decode()
         i = html.index('Founding member offer: 40% off')
         self.assertIn('stripe-only', html[html.rfind('<div', 0, i):i])
