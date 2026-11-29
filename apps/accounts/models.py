@@ -2191,3 +2191,6 @@ from apps.accounts.medallion_models import KeepsakeOrder, MedallionPackPurchase 
 from apps.accounts.gift_models import PremiumGift  # noqa: E402, F401
 
 from apps.accounts.announcement_models import AnnouncementDelivery  # noqa: E402, F401
+
+# Re-export the feature-use log so Django discovers it at app load
+from apps.accounts.event_models import FeatureEvent  # noqa: E402, F401
