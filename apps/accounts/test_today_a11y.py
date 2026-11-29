@@ -25,3 +25,12 @@ class TodayA11yTest(TestCase):
         html = self.client.get(reverse('accounts:recovery_coach')).content.decode()
         self.assertIn('<a href="tel:988" class="tap-target"', html)
         self.assertIn('<a href="tel:911" class="tap-target"', html)
+
+    def test_owner_is_told_what_limited_means_and_where_to_change_it(self):
+        url = reverse('accounts:profile', args=[self.user.username])
+        self.assertContains(self.client.get(url), 'Change in settings')
+
+    def test_a_visitor_gets_no_settings_link_on_someone_elses_profile(self):
+        other = User.objects.create_user('Brave5678', 'brave@example.com', 'pw')
+        url = reverse('accounts:profile', args=[other.username])
+        self.assertNotContains(self.client.get(url), 'Change in settings')
