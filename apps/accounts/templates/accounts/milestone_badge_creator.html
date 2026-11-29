@@ -45,7 +45,7 @@
     {% endif %}
 
     <!-- Badge style picker -->
-    <div class="form-group"><label>Badge Style{% if is_anonymous %} <span style="font-weight: 400; color: var(--text-muted, #888); font-size: 0.8rem;">— {{ free_styles|length }} free, {{ badge_styles|length|add:"-3" }} locked</span>{% endif %}</label></div>
+    <div class="form-group"><label>Badge Style{% if is_anonymous %} <span style="font-weight: 400; color: var(--text-muted); font-size: 0.8rem;">— {{ free_styles|length }} free, {{ badge_styles|length|add:"-3" }} locked</span>{% endif %}</label></div>
     <div class="style-picker">
         {% for key, info in badge_styles.items %}
         {% if is_anonymous and key not in free_styles %}
