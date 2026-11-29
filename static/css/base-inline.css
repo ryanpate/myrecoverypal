@@ -3535,3 +3535,12 @@ select:focus {
     background: #e9edf5 !important;
     color: #0e1322 !important;
 }
+
+/* Small text links and icon buttons still get a 44px touch area. */
+.tap-target {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+}

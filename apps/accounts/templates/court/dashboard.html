@@ -37,7 +37,7 @@
 <div style="background:var(--card-bg, #fff); padding:1.25rem 1.5rem; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,.05); margin-bottom:1.25rem;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:.75rem;">
         <h2 style="margin:0; font-size:1.1rem;">Recent Meetings</h2>
-        <a href="{% url 'accounts:court_attendance_list' %}" style="font-size:0.9rem;">View all →</a>
+        <a href="{% url 'accounts:court_attendance_list' %}" class="tap-target" style="font-size:0.9rem;">View all →</a>
     </div>
     {% if recent_attendances %}
         <ul style="list-style:none; padding:0; margin:0;">
@@ -56,7 +56,7 @@
 <div style="background:var(--card-bg, #fff); padding:1.25rem 1.5rem; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,.05);">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:.75rem;">
         <h2 style="margin:0; font-size:1.1rem;">Recent Reports</h2>
-        <a href="{% url 'accounts:court_report_list' %}" style="font-size:0.9rem;">View all →</a>
+        <a href="{% url 'accounts:court_report_list' %}" class="tap-target" style="font-size:0.9rem;">View all →</a>
     </div>
     {% if recent_reports %}
         <ul style="list-style:none; padding:0; margin:0;">
