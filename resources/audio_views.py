@@ -19,6 +19,7 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
+from apps.accounts.events import record
 
 from .access import user_has_premium
 from .audio_scripts import CATEGORIES
@@ -150,6 +151,7 @@ def audio_play(request, slug):
             return redirect(f"{reverse('accounts:login')}?next={reverse('resources:audio_detail', args=[slug])}")
         messages.info(request, 'The full audio library is part of Premium.')
         return redirect('accounts:pricing')
+    record(request.user, 'audio_play', track.slug)
     return redirect(track.audio.url)
 
 

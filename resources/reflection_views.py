@@ -14,6 +14,7 @@ from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
+from apps.accounts.events import record
 
 from apps.accounts.decorators import premium_required
 
@@ -61,6 +62,7 @@ def reflection_index(request):
 
 def reflection_detail(request, slug):
     reflection = _reflection_or_404(slug)
+    record(request.user, 'reflection_view', reflection.slug)
     is_today = reflection == todays_reflection()
     full_access = can_read_full(request.user, reflection)
     related = [r for _, _, rs in by_theme() for r in rs

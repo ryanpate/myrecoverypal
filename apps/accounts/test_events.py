@@ -43,3 +43,40 @@ class RecordTest(TestCase):
                 self.assertFalse(record(self.user, 'visit'))
             User.objects.filter(pk=self.user.pk).update(bio='still works')
         self.assertEqual(User.objects.get(pk=self.user.pk).bio, 'still works')
+
+
+from django.test import override_settings  # noqa: E402
+from django.urls import reverse  # noqa: E402
+
+from apps.accounts.models import CoachMessage, RecoveryCoachSession  # noqa: E402
+
+
+@override_settings(PREPEND_WWW=False, SECURE_SSL_REDIRECT=False)
+class CallSiteTest(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user('Friend1234', 'f@example.com', 'pw')
+        self.client.force_login(self.user)
+
+    def count(self, feature):
+        return FeatureEvent.objects.filter(user=self.user, feature=feature).count()
+
+    def test_opening_today_records_one_visit_a_day(self):
+        self.client.get(reverse('accounts:progress'))
+        self.client.get(reverse('accounts:progress'))
+        self.assertEqual(self.count('visit'), 1)
+
+    def test_craving_sos_records_for_members_and_works_signed_out(self):
+        self.client.get(reverse('core:craving_sos'))
+        self.assertEqual(self.count('sos_view'), 1)
+        self.client.logout()
+        self.assertEqual(self.client.get(reverse('core:craving_sos')).status_code, 200)
+        self.assertEqual(FeatureEvent.objects.count(), 1)
+
+    def test_hitting_the_free_anchor_limit_is_recorded(self):
+        session = RecoveryCoachSession.objects.create(user=self.user)
+        for _ in range(3):
+            CoachMessage.objects.create(session=session, role='user', content='hi')
+        response = self.client.post(
+            reverse('accounts:coach_send_message'), {'session_id': session.id, 'message': 'one more'})
+        self.assertEqual(response.status_code, 429)
+        self.assertEqual(self.count('anchor_cap_hit'), 1)

@@ -11,6 +11,7 @@ from django.db.models import Count, Q
 from django.urls import reverse
 from django.utils import timezone
 import json
+from apps.accounts.events import record
 
 from .models import (
     Resource, ResourceCategory, ResourceType,
@@ -54,6 +55,7 @@ class ResourceListView(ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        record(self.request.user, 'library_view')
 
         # Add search query
         context['query'] = self.query

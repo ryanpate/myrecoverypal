@@ -15,6 +15,7 @@ from django.db.models import Count
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
+from apps.accounts.events import record
 
 from apps.accounts.decorators import premium_required
 
@@ -216,4 +217,5 @@ def workbook_pdf(request):
 
     sections, range_key = parse_options(request.GET)
     pdf_bytes = render_workbook_pdf(request.user, sections, range_key)
+    record(request.user, 'workbook_download')
     return _pdf_response(pdf_bytes, 'my-recovery-workbook.pdf')
