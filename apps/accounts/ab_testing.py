@@ -125,12 +125,17 @@ class ABTestConversion(models.Model):
         ('began_checkout', 'Opened Premium checkout'),
         ('subscribed', 'Subscribed (card on file or Apple)'),
         ('converted_paid', 'First real payment'),
+        # welcome_flow (apps/accounts/welcome.py)
+        ('chose_name', 'Chose a name'),
+        ('first_pledge', 'First pledge'),
     ]
 
     # Which events each test reports (the dashboard shows only these).
     # A test not listed here reports every type.
     TEST_CONVERSIONS = {
         'premium_trial_type': ['started_trial', 'began_checkout', 'subscribed', 'converted_paid'],
+        'welcome_flow': ['completed_onboarding', 'chose_name', 'first_pledge', 'first_checkin',
+                         'day_1_return', 'day_7_return'],
         'onboarding_flow': ['started_onboarding', 'completed_step_1', 'completed_step_2', 'completed_step_3',
                             'completed_step_4', 'completed_step_5', 'completed_onboarding', 'followed_user',
                             'first_post', 'first_checkin', 'day_1_return', 'day_7_return'],

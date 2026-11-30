@@ -42,6 +42,7 @@ from .payment_models import Subscription
 from .ab_testing import ABTestingService
 from apps.core.analytics import queue_ga_event
 from . import dry_january
+from . import welcome
 
 
 def register_view(request):
@@ -78,6 +79,7 @@ def register_view(request):
                         'status': 'active',
                     }
                 )
+                welcome.variant_for(user)  # A/B: welcome screen or straight to Today
 
                 # Apply funnel promo if user came from /journal-bonus
                 journal_promo = request.session.pop('journal_promo', None)
@@ -153,11 +155,11 @@ def register_view(request):
                     return redirect('accounts:progress')
 
                 # Send them back to what they were doing (e.g. the court
-                # meeting log), else to the progress home.
+                # meeting log), else to the welcome screen or the progress home.
                 next_url = request.session.pop('register_next', '')
                 if next_url:
                     return redirect(next_url)
-                return redirect('accounts:progress')
+                return redirect(welcome.destination_after_signup(user))
         else:
             from django.utils.http import url_has_allowed_host_and_scheme
             next_url = request.GET.get('next', '')
@@ -194,6 +196,7 @@ def register_view(request):
                     'status': 'active',
                 }
             )
+            welcome.variant_for(user)  # A/B: welcome screen or straight to Today
 
             # Apply funnel promo if user came from /journal-bonus
             journal_promo = request.session.pop('journal_promo', None)
@@ -254,8 +257,7 @@ def register_view(request):
                 except Exception:
                     pass
 
-            # Redirect to social feed - onboarding is now progressive
-            return redirect('accounts:progress')
+            return redirect(welcome.destination_after_signup(user))
     else:
         # Pre-fill invite code if provided in URL
         initial = {'invite_code': invite_code} if invite_code else {}
@@ -348,6 +350,12 @@ def onboarding_view(request):
         context['recovery_stage_choices'] = []
 
     return render(request, 'accounts/onboarding.html', context)
+
+
+@login_required
+def welcome_view(request):
+    """One screen after signup for the welcome arm of the welcome_flow test."""
+    return redirect('accounts:progress')
 
 
 @login_required
@@ -837,6 +845,7 @@ def daily_checkin_view(request):
                 pledge_taken=pledge_taken,
                 pledge_time=timezone.now() if pledge_taken else None,
             )
+            welcome.track(request.user, 'first_checkin')
 
             if checkin.pledge_taken:
                 DailyPledge.objects.get_or_create(user=request.user, date=timezone.localdate())
@@ -924,6 +933,7 @@ def pledge_today(request):
     """One-tap daily pledge. Records a DailyPledge for today (idempotent).
     Deliberately does NOT touch DailyCheckIn / mood analytics."""
     DailyPledge.objects.get_or_create(user=request.user, date=timezone.localdate())
+    welcome.track(request.user, 'first_pledge')
     return JsonResponse({
         'success': True,
         'pledged': True,
@@ -1142,6 +1152,7 @@ def quick_checkin(request):
         goal=goal,
         is_shared=is_shared,
     )
+    welcome.track(request.user, 'first_checkin')
 
     # Optionally share check-in as a social post
     share_to_feed = request.POST.get('share_to_feed') == 'true'
@@ -1246,8 +1257,8 @@ def _evening_session(user):
 @login_required
 def progress_view(request):
     """Display progress visualizations for mood, craving, and energy trends"""
-    from .events import record
-    record(request.user, 'visit')
+    from .events import record_visit
+    record_visit(request.user)
     # Get time range from query param (default 30 days)
     try:
         days = int(request.GET.get('days', 30))

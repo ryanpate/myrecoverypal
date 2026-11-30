@@ -13,6 +13,20 @@ FEATURES = (
 )
 
 
+def record_visit(user):
+    """A member opened Today. Also marks the welcome test's return events:
+    a visit 1 to 3 days after signup, and one 7 to 13 days after."""
+    created = record(user, 'visit')
+    if getattr(user, 'is_authenticated', False):
+        from . import welcome
+        days = (timezone.localdate() - timezone.localtime(user.date_joined).date()).days
+        if 1 <= days <= 3:
+            welcome.track(user, 'day_1_return')
+        elif 7 <= days <= 13:
+            welcome.track(user, 'day_7_return')
+    return created
+
+
 def record(user, feature, slug=''):
     """Note that `user` used `feature` today. True when a new row was written.
 
