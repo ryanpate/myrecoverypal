@@ -59,7 +59,7 @@
     <ul class="rf-list">
         {% for day, r in recent %}
         <li><a href="{% url 'resources:reflection_detail' r.slug %}">
-            <strong><span>{{ r.title }}</span>{% if not has_premium %}<span class="rf-chip">Preview</span>{% endif %}</strong>
+            <strong><span>{{ r.title }}</span>{% if not has_premium %}<span class="rf-chip">Free preview</span>{% endif %}</strong>
             <small>{{ day|date:"l, M j" }} &middot; {{ r.theme_label }}</small>
         </a></li>
         {% endfor %}
@@ -84,7 +84,7 @@
         {% for r in items %}
         <li><a href="{% url 'resources:reflection_detail' r.slug %}">
             <strong><span>{% if r.slug in favorite_slugs %}♥ {% endif %}{{ r.title }}</span>
-                {% if not has_premium %}{% if r == todays %}<span class="rf-chip rf-chip--free">Free today</span>{% else %}<span class="rf-chip">Preview</span>{% endif %}{% endif %}</strong>
+                {% if not has_premium %}{% if r == todays %}<span class="rf-chip rf-chip--free">Free today</span>{% else %}<span class="rf-chip">Free preview</span>{% endif %}{% endif %}</strong>
             <small>{{ r.preview|truncatechars:110 }}</small>
         </a></li>
         {% endfor %}

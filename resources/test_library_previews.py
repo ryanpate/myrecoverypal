@@ -63,7 +63,8 @@ class LibraryPreviewsTest(TestCase):
         html = self.page('resources:reflections')
         self.assertNotIn('🔒', html)
         self.assertNotIn('rf-lock', html)
-        self.assertIn('>Preview<', html)
+        self.assertIn('>Free preview<', html)           # the same words as the audio list
+        self.assertNotIn('>Preview<', html)
         self.assertIn('Premium adds the rest', html)
 
     def test_audio_index_says_free_preview_or_premium(self):
@@ -85,8 +86,7 @@ class LibraryPreviewsTest(TestCase):
         make_premium(self.user)
         for name in ('resources:reflections', 'resources:audio'):
             html = self.page(name)
-            self.assertNotIn('rf-chip">Preview<', html, name)
-            self.assertNotIn('>Free preview<', html, name)
+            self.assertNotIn('rf-chip', html, name)         # not even "Free": it is all theirs
             self.assertNotIn('Premium adds the rest', html, name)
 
     def test_locked_pages_say_what_they_are_without_a_lock_icon(self):
