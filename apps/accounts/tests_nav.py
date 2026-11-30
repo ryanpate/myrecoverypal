@@ -236,15 +236,19 @@ class SimplifiedNavTest(TestCase):
 
     def test_web_bottom_bar(self):
         bar = _region(self.content, 'id="mobileBottomNav"', '</nav>')
-        for label in ('Today', 'Meetings', 'Community', 'Me'):
-            self.assertIn(f'<span>{label}</span>', bar)
+        labels = [part.split('</span>')[0] for part in bar.split('<span>')[1:]]
+        self.assertEqual(labels, ['Today', 'Meetings', 'Library', 'Community', 'Me'])
+        self.assertIn(f'href="{reverse("resources:list")}"', bar)
         self.assertNotIn('Anchor', bar)
 
     def test_native_tabs(self):
         tabs = _region(self.content, 'id="nativeBottomTabs"', '</nav>')
-        for tab in ('today', 'meetings', 'community', 'notifications', 'profile'):
-            self.assertIn(f'data-tab="{tab}"', tabs)
-        self.assertNotIn('data-tab="coach"', tabs)
+        import re
+        self.assertEqual(re.findall(r'data-tab="([a-z]+)"', tabs),
+                         ['today', 'meetings', 'library', 'community', 'profile'])
+        # The unread badge moved from the old Alerts tab onto Profile.
+        profile_tab = tabs[tabs.index('data-tab="profile"'):]
+        self.assertIn('id="nativeTabNotifBadge"', profile_tab)
 
 
 @override_settings(PREPEND_WWW=False, SECURE_SSL_REDIRECT=False)
@@ -385,3 +389,61 @@ class CourtLoggerReturnVisitTest(TestCase):
     def test_progress_home_has_no_court_card_without_court_activity(self):
         resp = self.client.get(reverse('accounts:progress'))
         self.assertNotContains(resp, 'id="courtCard"')
+
+
+@override_settings(PREPEND_WWW=False, SECURE_SSL_REDIRECT=False)
+class AnchorIsAFreeToolTest(TestCase):
+    """Free members get three Anchor messages a day, so every nav surface
+    lists it with the free tools; Premium adds more messages."""
+
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username='anchor_nav', email='anchor_nav@example.com', password='pw')
+        self.client.login(username='anchor_nav', password='pw')
+        self.content = self.client.get(reverse('accounts:progress')).content.decode()
+        self.coach = f'href="{reverse("accounts:recovery_coach")}"'
+
+    def free_part(self, region):
+        return region[region.index('Free Tools'):]
+
+    def premium_part(self, region):
+        return region[region.index('Premium Tools'):region.index('Free Tools')]
+
+    def test_tools_dropdown(self):
+        top = _region(self.content, 'id="navLinks"', '</ul>\n            </div>')
+        self.assertIn(self.coach, self.free_part(top))
+        self.assertIn('Anchor (free to try)', self.free_part(top))
+        self.assertIn('Anchor, 20 messages a day', self.premium_part(top))
+
+    def test_mobile_menu(self):
+        menu = _region(self.content, 'id="mobileSlideMenu"', 'mobile-menu-footer')
+        self.assertIn(self.coach, self.free_part(menu))
+        self.assertIn('Anchor, 20 messages a day', self.premium_part(menu))
+
+    def test_account_dropdown_premium_section_says_what_premium_adds(self):
+        dropdown = _region(self.content, 'id="userDropdown"', 'notification-dropdown')
+        self.assertIn('Anchor, 20 messages a day', dropdown)
+        self.assertNotIn('Anchor AI Coach', dropdown)
+
+    def test_library_hub_lists_anchor_with_the_free_toolkit(self):
+        html = self.client.get(reverse('resources:list')).content.decode()
+        toolkit = html[:html.index('id="premium-tools"')]
+        self.assertIn('3 free messages a day', toolkit)
+        self.assertIn(self.coach, toolkit)
+
+    def test_signed_out_dropdown_lists_anchor_with_the_free_tools(self):
+        self.client.logout()
+        html = self.client.get(reverse('core:crisis')).content.decode()
+        top = _region(html, 'id="navLinks"', '</ul>\n            </div>')
+        self.assertIn(f'href="{reverse("core:ai_recovery_coach")}"', self.free_part(top))
+
+    def test_own_profile_links_to_notifications(self):
+        html = self.client.get(reverse('accounts:profile', args=[self.user.username])).content.decode()
+        actions = html[html.index('class="profile-actions"'):]
+        self.assertIn(f'href="{reverse("accounts:notifications")}"', actions[:900])
+
+    def test_no_prices_in_any_nav_surface(self):
+        for marker, end in (('id="navLinks"', '</ul>\n            </div>'),
+                            ('id="mobileSlideMenu"', 'mobile-menu-footer'),
+                            ('id="mobileBottomNav"', '</nav>'), ('id="nativeBottomTabs"', '</nav>')):
+            self.assertNotIn('$', _region(self.content, marker, end), marker)

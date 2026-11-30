@@ -3604,3 +3604,9 @@ body.bare-page {
     padding-top: 0 !important;
     padding-bottom: 0 !important;
 }
+
+/* Five items in the member bottom bar: keep the labels on one line at 320px. */
+.mobile-bottom-nav--member a {
+    font-size: var(--text-xs);
+    min-width: 0;
+}
