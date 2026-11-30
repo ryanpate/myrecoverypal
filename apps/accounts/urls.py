@@ -31,6 +31,8 @@ urlpatterns = [
     path('onboarding/', views.onboarding_view, name='onboarding'),
     path('onboarding/skip/', views.skip_onboarding, name='skip_onboarding'),
     path('welcome/', views.welcome_view, name='welcome'),
+    path('setup/dismiss/', views.setup_dismiss, name='setup_dismiss'),
+    path('setup/<str:key>/', views.setup_item_view, name='setup_item'),
     path('login/', auth_views.LoginView.as_view(template_name='registration/login.html', authentication_form=LoginForm), name='login'),
     path('logout/', auth_views.LogoutView.as_view(next_page='core:index'), name='logout'),
 

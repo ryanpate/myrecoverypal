@@ -423,6 +423,19 @@ def welcome_view(request):
 
 
 @login_required
+def setup_item_view(request, key):
+    """One field from the "Make it yours" list on Today."""
+    return redirect('accounts:progress')
+
+
+@login_required
+@require_POST
+def setup_dismiss(request):
+    """Hide the "Make it yours" list for good."""
+    return redirect('accounts:progress')
+
+
+@login_required
 def skip_onboarding(request):
     """Allow users to skip onboarding and complete it later"""
     user = request.user
