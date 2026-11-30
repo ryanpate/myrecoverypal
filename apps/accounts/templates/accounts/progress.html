@@ -10,7 +10,52 @@
 {% block content %}
 {% if not user.sobriety_date %}{% include 'accounts/partials/_sobriety_date_prompt.html' %}{% endif %}
 {# Same width constraint as .pledge-card below so the two cards align #}
-<div style="max-width: 1000px; margin: 1.5rem auto 0; padding: 0 1rem;">
+<div class="today-top" style="max-width: 1000px; margin: 1.5rem auto 0; padding: 0 1rem;">
+    {% if user.sobriety_date %}
+    {% if is_milestone_day %}
+    <div class="milestone-card{% if is_milestone_day %} milestone-celebration{% endif %}">
+        <button class="section-share-btn" data-share="milestone" data-text="I'm {{ days_sober }} days sober! {% if is_milestone_day %}Milestone reached! {% endif %}#recovery #MyRecoveryPal" aria-label="Share"><i class="fas fa-share-nodes" aria-hidden="true"></i></button>
+        {% if is_milestone_day %}
+        <div class="milestone-celebration-banner">Milestone reached</div>
+        {% endif %}
+        <div class="milestone-header">
+            <div>
+                <div class="milestone-eyebrow">Days Sober</div>
+                <div class="milestone-days">{{ days_sober }}</div>
+                <div class="milestone-label">{% if years_sober %}{{ years_sober }} year{{ years_sober|pluralize }}{% if months_sober %}, {{ months_sober }} month{{ months_sober|pluralize }}{% endif %} strong{% else %}One day at a time{% endif %}</div>
+                {% if user.recovery_start_date and user.recovery_start_date != user.sobriety_date %}
+                <p style="color: rgba(255,255,255,0.8); font-size: 0.85rem; margin-top: 0.35rem; margin-bottom: 0;">
+                    <i class="fas fa-calendar-alt" aria-hidden="true"></i> In recovery since {{ user.recovery_start_date|date:"N j, Y" }}
+                </p>
+                {% endif %}
+            </div>
+            <div class="milestone-next">
+                {% if is_milestone_day %}
+                <div class="milestone-next-days">🏆 Congratulations!</div>
+                {% else %}
+                <div class="milestone-next-label">Next Milestone</div>
+                <div class="milestone-next-days">{{ next_milestone }} days</div>
+                {% endif %}
+            </div>
+        </div>
+        <div class="milestone-progress-bar">
+            <div class="milestone-progress-fill" style="width: {% if is_milestone_day %}100{% else %}{{ milestone_progress }}{% endif %}%"></div>
+        </div>
+        <a class="milestone-medallion-link tap-target" href="{% url 'accounts:milestone_badge_creator' %}">Make a medallion for today</a>
+        <div class="milestone-progress-text">
+            {% if is_milestone_day %}
+            You did it! {% if years_sober %}{{ years_sober }} year{{ years_sober|pluralize }}{% if months_sober %} {{ months_sober }} month{{ months_sober|pluralize }}{% endif %} — {% endif %}{{ days_sober }} days of recovery!
+            {% elif days_to_milestone > 0 %}
+            {{ days_to_milestone }} days until your next milestone
+            {% else %}
+            You've reached {{ next_milestone }} days! Amazing!
+            {% endif %}
+        </div>
+    </div>
+    {% else %}
+    {% include 'accounts/partials/_counter_strip.html' %}
+    {% endif %}
+    {% endif %}
     {% if anchor_followup %}
     <div class="anchor-followup-card">
         <strong>⚓ Anchor checked in on you</strong>
@@ -19,18 +64,9 @@
     </div>
     {% endif %}
     {% if milestone_medallion %}{% include 'accounts/partials/_milestone_medallion_card.html' %}{% endif %}
+    {% if court_card %}{% include 'accounts/partials/_court_card.html' %}{% endif %}
 </div>
 <h1 class="visually-hidden">Today</h1>
-<!-- ===== Tab Bar ===== -->
-<div class="landing-tabs">
-    <button class="landing-tab active" data-tab="progress" id="tabProgress">
-        <i class="fas fa-chart-line" aria-hidden="true"></i> My Progress
-    </button>
-    <a class="landing-tab" href="{% url 'accounts:social_feed' %}">
-        <i class="fas fa-comments" aria-hidden="true"></i> My Feed
-    </a>
-</div>
-
 <!-- ===== Daily Pledge Card ===== -->
 <div class="pledge-card" id="pledgeCard" data-pledged="{{ pledged_today|yesno:'1,0' }}">
     <div class="pledge-photo">
@@ -62,6 +98,7 @@
         <div class="pledge-done" id="pledgeDone" {% if not pledged_today %}hidden{% endif %}>
             ✅ Pledged today — see you tomorrow.
         </div>
+        {% include 'accounts/partials/_todays_reading.html' %}
 
         <p class="pledge-note-display" id="pledgeNoteDisplay" {% if not pledge_note %}hidden{% endif %}>{{ pledge_note }}</p>
         <div class="pledge-photo-display" id="pledgePhotoDisplay" {% if not pledge_photo_url %}hidden{% endif %}>
@@ -180,61 +217,10 @@
         </div>
     </div>
 
+    {% include 'accounts/partials/_next_action.html' %}
     {% include 'accounts/partials/_setup_checklist.html' %}
 
     <div class="progress-container">
-        {% if days_sober %}
-        <!-- Milestone Progress -->
-        <div class="milestone-card{% if is_milestone_day %} milestone-celebration{% endif %}">
-            <button class="section-share-btn" data-share="milestone" data-text="I'm {{ days_sober }} days sober! {% if is_milestone_day %}Milestone reached! {% endif %}#recovery #MyRecoveryPal" aria-label="Share"><i class="fas fa-share-nodes" aria-hidden="true"></i></button>
-            {% if is_milestone_day %}
-            <div class="milestone-celebration-banner">Milestone reached</div>
-            {% endif %}
-            <div class="milestone-header">
-                <div>
-                    <div class="milestone-eyebrow">Days Sober</div>
-                    <div class="milestone-days">{{ days_sober }}</div>
-                    <div class="milestone-label">{% if years_sober %}{{ years_sober }} year{{ years_sober|pluralize }}{% if months_sober %}, {{ months_sober }} month{{ months_sober|pluralize }}{% endif %} strong{% else %}One day at a time{% endif %}</div>
-                    {% if user.recovery_start_date and user.recovery_start_date != user.sobriety_date %}
-                    <p style="color: rgba(255,255,255,0.8); font-size: 0.85rem; margin-top: 0.35rem; margin-bottom: 0;">
-                        <i class="fas fa-calendar-alt" aria-hidden="true"></i> In recovery since {{ user.recovery_start_date|date:"N j, Y" }}
-                    </p>
-                    {% endif %}
-                </div>
-                <div class="milestone-next">
-                    {% if is_milestone_day %}
-                    <div class="milestone-next-days">🏆 Congratulations!</div>
-                    {% else %}
-                    <div class="milestone-next-label">Next Milestone</div>
-                    <div class="milestone-next-days">{{ next_milestone }} days</div>
-                    {% endif %}
-                </div>
-            </div>
-            <div class="milestone-progress-bar">
-                <div class="milestone-progress-fill" style="width: {% if is_milestone_day %}100{% else %}{{ milestone_progress }}{% endif %}%"></div>
-            </div>
-            <div class="milestone-progress-text">
-                {% if is_milestone_day %}
-                You did it! {% if years_sober %}{{ years_sober }} year{{ years_sober|pluralize }}{% if months_sober %} {{ months_sober }} month{{ months_sober|pluralize }}{% endif %} — {% endif %}{{ days_sober }} days of recovery!
-                {% elif days_to_milestone > 0 %}
-                {{ days_to_milestone }} days until your next milestone
-                {% else %}
-                You've reached {{ next_milestone }} days! Amazing!
-                {% endif %}
-            </div>
-        </div>
-        {% endif %}
-
-        {% if days_sober and days_sober > 0 %}
-        <div style="text-align: center; margin: 1rem 0;">
-            <a href="{% url 'accounts:milestone_badge_creator' %}"
-               style="display: inline-block; background: var(--primary-dark); color: white; border: none; padding: 0.75rem 1.5rem; border-radius: var(--radius-btn, 10px); font-weight: 600; cursor: pointer; font-size: 0.95rem; text-decoration: none; --heading-color: currentColor;">
-                <i class="fas fa-award" aria-hidden="true"></i> Create &amp; Share Badge
-            </a>
-        </div>
-        {% endif %}
-
-        {% if court_card %}{% include 'accounts/partials/_court_card.html' %}{% endif %}
         {% include 'accounts/_evening_card.html' %}
         {% program_progress_card %}
         {% include 'accounts/partials/_daily_thought.html' %}
@@ -566,6 +552,23 @@
             if (done) done.hidden = false;
             const actions = document.getElementById('pledgeActions');
             if (actions) actions.hidden = false;
+            // The pledge leads somewhere: today's reading opens in place.
+            const reading = document.getElementById('todaysReading');
+            if (reading) {
+                const title = document.getElementById('todaysReadingTitle');
+                if (data.reading) {
+                    // Use the reading for the member's day now, not the one
+                    // rendered when the page loaded.
+                    title.textContent = data.reading.title;
+                    document.getElementById('todaysReadingExcerpt').textContent = data.reading.excerpt;
+                    document.getElementById('todaysReadingRead').href = data.reading.url;
+                    const listen = document.getElementById('todaysReadingListen');
+                    listen.hidden = !data.reading.listen_url;
+                    if (data.reading.listen_url) listen.href = data.reading.listen_url;
+                }
+                reading.hidden = false;
+                title.focus({ preventScroll: true });
+            }
             if (window.MRPNative && window.MRPNative.hapticSuccess) {
                 window.MRPNative.hapticSuccess();
             }
@@ -1075,6 +1078,19 @@
                             if (typeof gtag === 'function') gtag('event', 'support_audio_play', { track: sa.slug, source: 'progress_checkin' });
                         });
                         saBox.style.display = '';
+                    }
+                } else if (data.next_action) {
+                    // The check-in leads somewhere: one suggested action.
+                    var next = document.getElementById('nextAction');
+                    if (next) {
+                        document.getElementById('nextActionTitle').textContent = data.next_action.title;
+                        document.getElementById('nextActionBody').textContent = data.next_action.body;
+                        var nextLink = document.getElementById('nextActionLink');
+                        nextLink.textContent = data.next_action.cta;
+                        nextLink.href = data.next_action.url;
+                        next.hidden = false;
+                        // The Check in button that had focus is gone now.
+                        document.getElementById('nextActionTitle').focus({ preventScroll: true });
                     }
                 }
             } else {
