@@ -2,7 +2,8 @@
 "A note from Anchor": tells a member that Anchor left them a note, and links
 to it. It deliberately says nothing about why (no check-in, mood or craving
 words) and does not include Anchor's message: an inbox can be read by others.
-Sent by tasks.send_coach_followups to members with email notifications on.
+Sent by tasks.send_coach_followups to members with email notifications and
+anchor_followup_emails on.
 {% endcomment %}<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -19,8 +20,8 @@ Sent by tasks.send_coach_followups to members with email notifications on.
         <p style="font-size:14px; line-height:1.5; color:#545c70; margin:0;">Anchor is the AI companion inside MyRecoveryPal. Replying to it is free.</p>
     </div>
     <p style="max-width:480px; margin:16px auto 0; font-size:12px; line-height:1.5; color:#545c70; text-align:center;">
-        You get these because email notifications are on.
-        <a href="{{ site_url }}{% url 'accounts:edit_profile' %}" style="color:#545c70;">Turn them off in Settings</a>, under Email Preferences.
+        To stop these, untick "Email me when Anchor leaves a note" in
+        <a href="{{ site_url }}{% url 'accounts:edit_profile' %}" style="color:#545c70;">Settings</a>, under Email Preferences.
     </p>
 </body>
 </html>

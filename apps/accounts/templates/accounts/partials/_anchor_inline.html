@@ -18,7 +18,8 @@ Styles are in base-inline.css (.anchor-inline).
         <textarea id="anchorInlineText" rows="2" maxlength="2000" placeholder="Write back, if you want to"></textarea>
         <button type="submit" class="anchor-inline-send" id="anchorInlineSend">Send to Anchor</button>
     </form>
-    <a class="anchor-inline-full tap-target" id="anchorInlineFull" href="{{ full_url|default:'#' }}">Open the full conversation</a>
+    {# Hidden until the opener is back: tapped earlier it started a second conversation. #}
+    <a class="anchor-inline-full tap-target" id="anchorInlineFull" href="{{ full_url|default:'#' }}" hidden>Open the full conversation</a>
     <p class="anchor-inline-notice">Anchor is an AI, not a counselor. In crisis, call or text 988.
         <a class="tap-target" href="tel:988">Call 988</a></p>
 </div>
@@ -32,6 +33,7 @@ Styles are in base-inline.css (.anchor-inline).
     var form = document.getElementById('anchorInlineForm');
     var input = document.getElementById('anchorInlineText');
     var send = document.getElementById('anchorInlineSend');
+    var full = document.getElementById('anchorInlineFull');
     var sessionId = null, sendUrl = null, opened = false;
     var SAVED = "I couldn't reply just now. Your message is saved: open the full conversation below.";
     var NOT_SENT = "That didn't send. Your words are back in the box: try again, or open the full conversation below.";
@@ -56,9 +58,11 @@ Styles are in base-inline.css (.anchor-inline).
                 sendUrl = data.send_url;
                 opener.textContent = data.opener;
                 form.hidden = false;
+                full.hidden = false;
             })
             .catch(function () {
                 opener.textContent = "I'm here. Open the full conversation below and we can talk.";
+                full.hidden = false;
             });
     };
 

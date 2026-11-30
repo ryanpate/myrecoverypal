@@ -282,7 +282,7 @@ class UserProfileForm(forms.ModelForm):
             'sobriety_date', 'recovery_goals', 'avatar',
             'pledge_reason', 'pledge_photo',
             'is_profile_public', 'show_sobriety_date', 'allow_messages',
-            'email_notifications', 'newsletter_subscriber',
+            'email_notifications', 'anchor_followup_emails', 'newsletter_subscriber',
             'marketing_emails_enabled', 'is_sponsor'
         ]
         widgets = {
@@ -292,6 +292,7 @@ class UserProfileForm(forms.ModelForm):
         }
         labels = {
             'is_profile_public': 'Make my full profile public',
+            'anchor_followup_emails': 'Notes from Anchor',
         }
         help_texts = {
             'bio': 'Tell the community about yourself (max 500 characters)',
@@ -308,6 +309,7 @@ class UserProfileForm(forms.ModelForm):
             'show_sobriety_date': 'Display your sobriety date and day count to other members',
             'allow_messages': 'Allow other members to send you private messages',
             'email_notifications': 'Receive email notifications for messages and milestones',
+            'anchor_followup_emails': 'Email me when Anchor leaves a note',
             'newsletter_subscriber': 'Receive our weekly recovery newsletter',
             'marketing_emails_enabled': 'Receive the Friday "New in the Shop" digest and celebration emails when you hit a sobriety milestone',
         }

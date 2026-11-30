@@ -105,7 +105,7 @@
                         <i class="fas fa-clock-rotate-left" aria-hidden="true"></i> History
                     </button>
                 </div>
-                <div class="msg-counter {% if messages_used >= message_limit %}counter-empty{% elif message_limit > 0 and messages_used >= message_limit|add:"-2" %}counter-low{% endif %}" id="messagesCounter">
+                <div class="msg-counter{% if is_support_session %}{% elif messages_used >= message_limit %} counter-empty{% elif message_limit > 0 and messages_used >= message_limit|add:"-2" %} counter-low{% endif %}" id="messagesCounter">
                     <i class="fas fa-message"></i>
                     <span class="counter-short">{% if is_support_session %}Free, no limit{% else %}{{ messages_remaining }} left today{% endif %}</span>
                 </div>

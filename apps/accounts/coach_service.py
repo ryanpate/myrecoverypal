@@ -246,6 +246,13 @@ def send_coach_message(user, session, user_message):
         return None, "Something went wrong. Please try again."
 
 
+CHECKIN_OPENER_FALLBACK = ("I saw your check-in — sounds like today's been heavy. "
+                           "I'm here. What's going on right now?")
+# The member is waiting on this with no reply box yet, so give up quickly and
+# show the static opener instead (the SDK default is 10 minutes and 2 retries).
+CHECKIN_OPENER_TIMEOUT_SECONDS = 12
+
+
 def generate_checkin_opener(user, checkin):
     """Anchor's proactive opening message for a check-in-triggered session.
 
@@ -253,8 +260,7 @@ def generate_checkin_opener(user, checkin):
     """
     import anthropic
 
-    fallback = ("I saw your check-in — sounds like today's been heavy. "
-                "I'm here. What's going on right now?")
+    fallback = CHECKIN_OPENER_FALLBACK
     api_key = settings.ANTHROPIC_API_KEY
     if not api_key:
         return fallback
@@ -270,7 +276,8 @@ def generate_checkin_opener(user, checkin):
             + " Open the conversation: gently acknowledge how they're doing right "
               "now and invite them to talk. 2-3 sentences, warm, no lists."
         )
-        client = anthropic.Anthropic(api_key=api_key)
+        client = anthropic.Anthropic(
+            api_key=api_key, timeout=CHECKIN_OPENER_TIMEOUT_SECONDS, max_retries=0)
         response = client.messages.create(
             model="claude-haiku-4-5-20251001",
             max_tokens=300,

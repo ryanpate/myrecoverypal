@@ -137,7 +137,7 @@ python manage.py test_email recipient@example.com --resend-api
 - `send_welcome_emails_day_3`: Daily at 10:00 AM
 - `send_welcome_emails_day_7`: Daily at 10:15 AM
 - `send_checkin_reminders`: hourly; each member is reminded at 5 PM in their own time zone (US Central if unknown)
-- `send_coach_followups`: hourly at :15; the morning after a hard check-in (`needs_support()`), Anchor reaches out at 10 AM member-local time (new `followup` session + in-app notification + generic push + since 2026-11-30 a generic "A note from Anchor" email that carries no reason and none of Anchor's words)
+- `send_coach_followups`: hourly at :15; the morning after a hard check-in (`needs_support()`), Anchor reaches out at 10 AM member-local time (new `followup` session + in-app notification + generic push + since 2026-11-30 a generic "A note from Anchor" email that carries no reason and none of Anchor's words; members turn it off with `anchor_followup_emails` in Settings)
 - `send_weekly_digests`: Sundays at 10:30 AM
 - `gifted_premium_daily`: daily at 9:05 AM; gifted years of Premium get a reminder a week before the end, then expire to Free (`apps/accounts/gifts.py`)
 - `send_counter_milestone_emails`: hourly at :25; milestone-day emails (7/30/60/90/180/270/365 days, then anniversaries) from 9 AM local for calculator visitors who left an email but have no account (`apps/accounts/counter_emails.py`, `CounterEmail`; double opt-in, unsubscribe deletes the row, members are skipped)
@@ -199,7 +199,8 @@ AI-powered conversational coach for recovery support, powered by Claude Haiku vi
 - **Crisis-triggered sessions are exempt** — a coach session opened from a
   struggling/high-craving check-in (`trigger='checkin_support'`) is never
   limited and its messages don't count toward the daily total, so a user is
-  never paywalled mid-struggle.
+  never paywalled mid-struggle. Both entry points check `needs_support()`:
+  any other check-in opens the ordinary, limited coach.
 - **Next-day follow-up** (`tasks.send_coach_followups`): Anchor messages first
   the morning after a hard check-in (`trigger='followup'`, free for everyone,
   also rate-limit exempt). Unanswered follow-ups show as a card on the progress

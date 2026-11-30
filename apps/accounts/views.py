@@ -5605,9 +5605,16 @@ def _checkin_support_session(user, checkin):
 
 @login_required
 def coach_start_from_checkin(request, checkin_id):
-    """Open (or reuse) a crisis-support coach session for a check-in."""
+    """Open (or reuse) a crisis-support coach session for a hard check-in.
+    Any other check-in opens the ordinary coach, with its daily limit: the
+    unlimited conversation is for a hard moment, not for any check-in id."""
+    from apps.accounts.models import RecoveryCoachSession
+
     checkin = get_object_or_404(DailyCheckIn, id=checkin_id, user=request.user)
-    _checkin_support_session(request.user, checkin)
+    already_open = RecoveryCoachSession.objects.filter(
+        user=request.user, trigger='checkin_support', triggering_checkin=checkin).exists()
+    if checkin.needs_support() or already_open:
+        _checkin_support_session(request.user, checkin)
     return redirect('accounts:recovery_coach')
 
 
@@ -5622,9 +5629,14 @@ def coach_open_from_checkin(request, checkin_id):
         return JsonResponse({'error': 'This check-in does not need support.'}, status=400)
     session = _checkin_support_session(request.user, checkin)
     opener = session.messages.filter(role='assistant').order_by('created_at').first()
+    if opener is None:  # a session left without Anchor's first message
+        from apps.accounts.coach_service import CHECKIN_OPENER_FALLBACK
+        from apps.accounts.models import CoachMessage
+        opener = CoachMessage.objects.create(
+            session=session, role='assistant', content=CHECKIN_OPENER_FALLBACK)
     return JsonResponse({
         'session_id': session.id,
-        'opener': opener.content if opener else '',
+        'opener': opener.content,
         'send_url': reverse('accounts:coach_send_message'),
     })
 
