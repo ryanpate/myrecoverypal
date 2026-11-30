@@ -1473,7 +1473,12 @@ def progress_view(request):
     sub = getattr(request.user, 'subscription', None)
     is_premium = bool(sub and sub.is_premium())
     context['is_premium'] = is_premium
-    context['show_premium_cta'] = not is_premium and not (sub and sub.is_supporter())
+    can_upsell = not is_premium and not (sub and sub.is_supporter())
+    context['can_upsell'] = can_upsell
+    # No upgrade card until the member has a streak to protect: a brand-new
+    # member has been given nothing yet.
+    context['show_premium_cta'] = can_upsell and max(
+        context['pledge_streak'], context['current_streak']) >= 3
     context['evening_session'] = _evening_session(request.user)
     # Streak protection: make the perk visible when it worked, and show free
     # members the streak it would have saved at the moment they lose it.
@@ -1481,7 +1486,7 @@ def progress_view(request):
         context['streak_protected'] = (
             context['pledge_streak'] != request.user.get_pledge_streak(protect=False)
             or context['current_streak'] != request.user.get_checkin_streak(protect=False))
-    elif context['show_premium_cta']:
+    elif can_upsell:
         context['streak_saved_by_premium'] = request.user.streak_premium_would_save()
     # Anchor's unanswered next-day follow-up after a hard check-in
     from apps.accounts.models import RecoveryCoachSession
@@ -1503,7 +1508,7 @@ def progress_view(request):
     has_supporter_link = SupporterLink.objects.filter(
         member=request.user, status__in=['pending', 'active', 'paused']
     ).exists()
-    context['show_supporter_cta'] = (not context['show_premium_cta']) and not has_supporter_link
+    context['show_supporter_cta'] = (not can_upsell) and not has_supporter_link
 
     # Daily thought + reading card (shared partial with the social feed).
     from apps.accounts.daily_content import get_daily_thought, get_daily_reading

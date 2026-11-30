@@ -823,7 +823,7 @@
     </main>
 
     <!-- Footer -->
-    <footer>
+    <footer class="site-footer{% if user.is_authenticated %} site-footer--member{% endif %}">
         <div class="footer-content">
             <div class="footer-brand">
                 <a href="{% url 'core:index' %}" class="footer-brand-top">
@@ -903,6 +903,17 @@
             </div>
         </div>
         <div class="footer-bottom">
+            {% if user.is_authenticated %}
+            <nav class="footer-member-links" aria-label="Help and legal">
+                <a class="tap-target" href="{% url 'core:crisis' %}">Crisis Help</a>
+                <a class="tap-target" href="{% url 'core:guidelines' %}">Guidelines</a>
+                <a class="tap-target" href="{% url 'core:dry_january' %}">Dry January Tracker</a>
+                <a class="tap-target" href="{% url 'core:privacy' %}">Privacy</a>
+                <a class="tap-target" href="{% url 'core:terms' %}">Terms</a>
+                <a class="tap-target" href="{% url 'core:cookies' %}">Cookies</a>
+                <a class="tap-target" href="{% url 'core:contact' %}">Contact</a>
+            </nav>
+            {% endif %}
             <p>&copy; 2026 MyRecoveryPal. All rights reserved. · Recovery is possible.</p>
             <div class="footer-social">
                 <a href="https://www.instagram.com/getmyrecoverypal" target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>

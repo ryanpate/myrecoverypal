@@ -237,7 +237,7 @@ body {
     display: block;
     text-align: center;
     margin-top: 0.75rem;
-    color: var(--text-faint, #aaa);
+    color: var(--text-faint);
     font-size: 0.875rem;
     text-decoration: none;
     cursor: pointer;
@@ -315,7 +315,7 @@ body {
 
 .completion-note {
     font-size: 0.8rem;
-    color: var(--text-faint, #aaa);
+    color: var(--text-faint);
     margin-top: 0.75rem;
 }
 
