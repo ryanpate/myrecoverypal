@@ -43,25 +43,33 @@ def create_user_subscription(sender, instance, created, **kwargs):
         assign_at_signup(instance, subscription)
 
 
+def queue_welcome_email(user):
+    """Queue the first welcome email (E1) for `user`, five minutes out so they
+    can look around first. E2 to E6 follow from E1's send date. True when it
+    was queued or sent; False when the member already has it. Never raises."""
+    if user.welcome_email_1_sent:
+        return False
+    try:
+        from .tasks import send_welcome_email_day_1
+        send_welcome_email_day_1.apply_async(args=[user.id], countdown=300)
+        logger.info(f"Queued welcome email for user {user.id}")
+    except Exception as e:
+        # Celery broker unavailable - send email directly as fallback
+        logger.warning(f"Could not queue welcome email for user {user.id}: {e}. Sending directly...")
+        try:
+            _send_welcome_email_directly(user)
+        except Exception as direct_error:
+            logger.error(f"Failed to send welcome email directly for user {user.id}: {direct_error}")
+    return True
+
+
 @receiver(post_save, sender=User)
 def send_welcome_email_on_registration(sender, instance, created, **kwargs):
-    """Send welcome email after user completes onboarding, not immediately after registration.
-    This gives users time to complete onboarding before receiving email prompts."""
+    """Queue the welcome email when a member finishes the old onboarding
+    wizard. New signups get it from register_view (queue_welcome_email): the
+    wizard is no longer linked, so this path alone reached nobody."""
     if not created and instance.has_completed_onboarding:
-        # Only send if they just completed onboarding and email hasn't been sent yet
-        if not instance.welcome_email_1_sent:
-            try:
-                from .tasks import send_welcome_email_day_1
-                # Delay 5 minutes to let them explore first
-                send_welcome_email_day_1.apply_async(args=[instance.id], countdown=300)
-                logger.info(f"Queued welcome email for user {instance.id}")
-            except Exception as e:
-                # Celery broker unavailable - send email directly as fallback
-                logger.warning(f"Could not queue welcome email for user {instance.id}: {e}. Sending directly...")
-                try:
-                    _send_welcome_email_directly(instance)
-                except Exception as direct_error:
-                    logger.error(f"Failed to send welcome email directly for user {instance.id}: {direct_error}")
+        queue_welcome_email(instance)
 
 
 def _send_welcome_email_directly(user):
