@@ -51,11 +51,15 @@
     <p><a href="{% url 'resources:reflection_favorites' %}">♥ My favorite readings</a></p>
     {% endif %}
 
+    {% if not has_premium %}
+    <p class="rf-free-note">Free: today's reading, every craving and calm session, and the first days of each program. Premium adds the rest. <a href="{% url 'accounts:pricing' %}">See Premium</a></p>
+    {% endif %}
+
     <h2 class="rf-theme">This past week</h2>
     <ul class="rf-list">
         {% for day, r in recent %}
         <li><a href="{% url 'resources:reflection_detail' r.slug %}">
-            <strong><span>{{ r.title }}</span>{% if not has_premium %}<span class="rf-lock" title="Premium">🔒</span>{% endif %}</strong>
+            <strong><span>{{ r.title }}</span>{% if not has_premium %}<span class="rf-chip">Preview</span>{% endif %}</strong>
             <small>{{ day|date:"l, M j" }} &middot; {{ r.theme_label }}</small>
         </a></li>
         {% endfor %}
@@ -80,7 +84,7 @@
         {% for r in items %}
         <li><a href="{% url 'resources:reflection_detail' r.slug %}">
             <strong><span>{% if r.slug in favorite_slugs %}♥ {% endif %}{{ r.title }}</span>
-                {% if not has_premium and r != todays %}<span class="rf-lock" title="Premium">🔒</span>{% endif %}</strong>
+                {% if not has_premium %}{% if r == todays %}<span class="rf-chip rf-chip--free">Free today</span>{% else %}<span class="rf-chip">Preview</span>{% endif %}{% endif %}</strong>
             <small>{{ r.preview|truncatechars:110 }}</small>
         </a></li>
         {% endfor %}

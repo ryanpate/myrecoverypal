@@ -2,6 +2,33 @@
 grouped together, and every program/class listed so none of them is more than
 one tap from the hub. Expects program_cards, has_audio, plus the subscription
 context (is_premium_user).{% endcomment %}
+{% if for_you %}
+<section class="tk-section" id="for-you">
+    <h2 class="tk-title">For you today</h2>
+    <ul class="tk-list">
+        <li>
+            <a class="tk-name" href="{{ for_you.reading.url }}" data-promo="hub_foryou_reading">{{ for_you.reading.title }}</a>
+            <span class="tk-tag">Today's reading · Free</span>
+            <p class="tk-desc">{{ for_you.reading.excerpt }}</p>
+        </li>
+        {% if for_you.lesson %}
+        <li>
+            <a class="tk-name" href="{{ for_you.lesson.url }}" data-promo="hub_foryou_lesson">{{ for_you.lesson.title }}</a>
+            <span class="tk-tag">5 min</span>
+            <p class="tk-desc">{{ for_you.lesson.body }}</p>
+        </li>
+        {% endif %}
+        {% if for_you.audio %}
+        <li>
+            <a class="tk-name" href="{% url 'resources:audio_detail' for_you.audio.slug %}" data-promo="hub_foryou_audio">{{ for_you.audio.title }}</a>
+            <span class="tk-tag">{{ for_you.audio.minutes }} min · Free</span>
+            <p class="tk-desc">Press play and follow along when a craving hits.</p>
+        </li>
+        {% endif %}
+    </ul>
+</section>
+{% endif %}
+
 <section class="tk-section" id="toolkit">
     <h2 class="tk-title">Your recovery toolkit</h2>
     <p class="tk-sub">Everything in the library, one tap away.</p>

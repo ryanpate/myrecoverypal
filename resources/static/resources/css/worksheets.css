@@ -168,7 +168,13 @@
 .rf-list a:hover { box-shadow: var(--shadow-hover); color: inherit; }
 .rf-list strong { display: flex; justify-content: space-between; gap: 0.5rem; }
 .rf-list small { display: block; opacity: 0.75; margin-top: 0.25rem; line-height: 1.4; }
-.rf-lock { opacity: 0.6; font-size: 0.85rem; white-space: nowrap; }
+/* What a row is, in words: "Preview" (Premium, with a free taste), "Premium",
+   or "Free". Replaces the old lock icon, which read as "not for you". */
+.rf-chip { font-size: var(--text-xs, 0.75rem); font-weight: 600; white-space: nowrap; color: var(--text-muted);
+    border: 1px solid var(--border-color); border-radius: 999px; padding: 0.1rem 0.55rem; }
+.rf-chip--free { color: var(--green-text); border-color: currentColor; }
+.rf-free-note { font-size: var(--text-sm, 0.875rem); color: var(--text-muted); margin: 0 0 1rem; }
+.rf-locked-label { font-size: var(--text-sm, 0.875rem); font-weight: 700; color: var(--text-muted); margin: 0; }
 .rf-locked-fade { position: relative; }
 .rf-locked-fade::after {
     content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2.5rem;

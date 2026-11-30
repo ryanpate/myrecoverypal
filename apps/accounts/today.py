@@ -31,8 +31,6 @@ def next_action(user, checkin):
     {'kind', 'title', 'body', 'url', 'cta'}, all strings. First match wins:
     support after a hard check-in, the court log when behind this week,
     today's program lesson, then two lines in the journal."""
-    from resources.models import ProgramEnrollment
-    from resources.program_service import active_enrollment, get_progress, suggested_program
     from .court_service import progress_card
 
     if checkin is not None and checkin.needs_support():
@@ -61,10 +59,37 @@ def next_action(user, checkin):
             'cta': 'Log a meeting',
         }
 
-    enrollment = active_enrollment(user)
-    if enrollment is not None:
-        progress = get_progress(enrollment, user)
-        if progress.next_status == 'current':
+    lesson = lesson_action(user)
+    if lesson is not None:
+        return lesson
+
+    return {
+        'kind': 'journal',
+        'title': 'Two lines about today',
+        'body': 'Write it down while it is fresh. Only you can read your journal.',
+        'url': reverse('journal:create_entry'),
+        'cta': 'Open journal',
+    }
+
+
+def lesson_action(user):
+    """The program lesson to offer `user` today, as a next_action dict, or
+    None: the open lesson of the program they are in, else Day 1 of the one
+    program that fits them. A lesson that is done for today, waiting, behind
+    Premium or finished gives None, never an upgrade prompt. A signed-out
+    visitor is offered First 30 Days."""
+    from resources.models import ProgramEnrollment
+    from resources.program_service import active_enrollment, get_progress, suggested_program
+    from resources.programs import get_program
+
+    if not getattr(user, 'is_authenticated', False):
+        program = get_program('first-30-days')
+    else:
+        enrollment = active_enrollment(user)
+        if enrollment is not None:
+            progress = get_progress(enrollment, user)
+            if progress.next_status != 'current':
+                return None
             lesson = enrollment.program.lesson(progress.next_day)
             return {
                 'kind': 'lesson',
@@ -73,21 +98,15 @@ def next_action(user, checkin):
                 'url': reverse('resources:program_day', args=[enrollment.program.slug, progress.next_day]),
                 'cta': 'Start · 5 min',
             }
-    elif not ProgramEnrollment.objects.filter(user=user).exists():
+        if ProgramEnrollment.objects.filter(user=user).exists():
+            return None
         program = suggested_program(user)
-        if program is not None:
-            return {
-                'kind': 'lesson',
-                'title': f'{program.title}: start Day 1',
-                'body': f'One short lesson and one small action a day. The first {program.free_days} days are free.',
-                'url': reverse('resources:program_detail', args=[program.slug]),
-                'cta': 'Start · 5 min',
-            }
-
+    if program is None:
+        return None
     return {
-        'kind': 'journal',
-        'title': 'Two lines about today',
-        'body': 'Write it down while it is fresh. Only you can read your journal.',
-        'url': reverse('journal:create_entry'),
-        'cta': 'Open journal',
+        'kind': 'lesson',
+        'title': f'{program.title}: start Day 1',
+        'body': f'One short lesson and one small action a day. The first {program.free_days} days are free.',
+        'url': reverse('resources:program_detail', args=[program.slug]),
+        'cta': 'Start · 5 min',
     }

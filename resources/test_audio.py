@@ -211,10 +211,11 @@ class AudioViewTests(TestCase):
     def play(self, track):
         return self.client.get(reverse('resources:audio_play', args=[track.slug]))
 
-    def test_index_lists_tracks_with_locks(self):
+    def test_index_lists_tracks_with_what_each_one_is(self):
         resp = self.client.get(reverse('resources:audio'))
         self.assertContains(resp, 'Urge-Surfing')
-        self.assertContains(resp, '🔒')
+        self.assertContains(resp, 'rf-chip')      # Free / Preview / Premium, not a lock icon
+        self.assertNotContains(resp, '🔒')
         self.assertContains(resp, '☀ Today:')
 
     def test_empty_library(self):
