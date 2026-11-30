@@ -42,7 +42,8 @@ class TodayA11yTest(TestCase):
         html = self.client.get(reverse('accounts:progress')).content.decode()
         self.assertIn('site-footer--member', html)
         links = html[html.index('footer-member-links'):]
-        for name in ('core:crisis', 'core:privacy', 'core:terms', 'core:contact'):
+        for name in ('core:crisis', 'core:guidelines', 'core:privacy', 'core:terms',
+                     'core:cookies', 'core:contact', 'core:dry_january'):
             self.assertIn(f'href="{reverse(name)}"', links)
 
     def test_signed_out_footer_is_the_full_one(self):
@@ -60,3 +61,7 @@ class TodayA11yTest(TestCase):
         for i in range(3):
             DailyPledge.objects.create(user=self.user, date=timezone.localdate() - timedelta(days=i))
         self.assertTrue(self.client.get(reverse('accounts:progress')).context['show_premium_cta'])
+
+    def test_anchor_notice_has_its_own_focus_colour(self):
+        html = self.client.get(reverse('accounts:recovery_coach')).content.decode()
+        self.assertIn('class="anchor-notice"', html)

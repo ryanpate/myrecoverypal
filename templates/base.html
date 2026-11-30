@@ -906,8 +906,11 @@
             {% if user.is_authenticated %}
             <nav class="footer-member-links" aria-label="Help and legal">
                 <a class="tap-target" href="{% url 'core:crisis' %}">Crisis Help</a>
+                <a class="tap-target" href="{% url 'core:guidelines' %}">Guidelines</a>
+                <a class="tap-target" href="{% url 'core:dry_january' %}">Dry January Tracker</a>
                 <a class="tap-target" href="{% url 'core:privacy' %}">Privacy</a>
                 <a class="tap-target" href="{% url 'core:terms' %}">Terms</a>
+                <a class="tap-target" href="{% url 'core:cookies' %}">Cookies</a>
                 <a class="tap-target" href="{% url 'core:contact' %}">Contact</a>
             </nav>
             {% endif %}

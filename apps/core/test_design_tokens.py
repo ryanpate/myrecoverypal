@@ -21,3 +21,16 @@ class DesignTokenTest(SimpleTestCase):
         self.assertNotIn('#aaa', (CSS / 'pages' / 'accounts__onboarding.css').read_text())
         template = (settings.BASE_DIR / 'apps/accounts/templates/accounts/onboarding.html').read_text()
         self.assertNotIn('#aaa', template)
+
+    def test_focus_ring_leaves_text_fields_to_their_own_focus_style(self):
+        main = (CSS / 'main.css').read_text()
+        self.assertIn(':focus-visible:not(input, textarea, select)', main)
+        self.assertRegex(main, r'input:is\([^)]*\[type="checkbox"\][^)]*\):focus-visible')
+
+    def test_focus_ring_is_light_on_dark_surfaces(self):
+        base = (CSS / 'base-inline.css').read_text()
+        self.assertRegex(base, r':is\(footer,[^{]*\)\s*\{\s*--focus-ring:\s*#fff;')
+
+    def test_member_footer_keeps_the_support_banner(self):
+        base = (CSS / 'base-inline.css').read_text()
+        self.assertNotIn('.site-footer--member .footer-support-banner', base)

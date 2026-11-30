@@ -3536,6 +3536,16 @@ select:focus {
     color: #0e1322 !important;
 }
 
+/* The focus ring is brand blue, which disappears on ink and blue surfaces. */
+:is(footer, .ar-hero, .sg-hero, .sc-hero, .aic-hero, .cta-section, .final-cta, .calc-cta, .smm-bottom-cta, .encouragement-section, .upgrade-prompt-card, .milestone-card, .rf-today, .ws-upsell, .rnw-top, .daily-thought-panel, .evening-card) {
+    --focus-ring: #fff;
+}
+
+/* Amber notice on the Anchor page: a light box in both themes. */
+.anchor-notice {
+    --focus-ring: #92400e;
+}
+
 /* Small text links and icon buttons still get a 44px touch area. */
 .tap-target {
     display: inline-flex;
@@ -3559,8 +3569,7 @@ select:focus {
     }
 
     .site-footer--member .footer-content,
-    .site-footer--member .footer-apps-row,
-    .site-footer--member .footer-support-banner {
+    .site-footer--member .footer-apps-row {
         display: none;
     }
 

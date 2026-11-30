@@ -1060,8 +1060,11 @@ li {
 }
 
 /* Keyboard focus is always visible. !important because many page
-   stylesheets set outline: none on their own controls. */
-:focus-visible {
+   stylesheets set outline: none on their own controls. Text fields and
+   selects are left out: browsers match :focus-visible on them for every
+   tap, and they already draw their own border-and-glow focus state. */
+:focus-visible:not(input, textarea, select),
+input:is([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="reset"], [type="file"]):focus-visible {
     outline: 2px solid var(--focus-ring) !important;
     outline-offset: 2px;
 }
