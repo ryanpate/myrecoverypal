@@ -93,7 +93,8 @@ class FeedEngagementTest(TestCase):
     def test_today_feed_tab_opens_the_real_feed(self):
         """One feed only: the Today page links to it rather than embedding a copy."""
         html = self.client.get(reverse('accounts:progress')).content.decode()
-        self.assertIn(f'<a class="landing-tab" href="{reverse("accounts:social_feed")}">', html)
+        bar = html[html.index('id="mobileBottomNav"'):]
+        self.assertIn(f'href="{reverse("accounts:social_feed")}"', bar[:bar.index('</nav>')])
         self.assertNotIn('fragment=1', html)
 
     def test_reply_chips_show_on_other_peoples_posts_only(self):

@@ -1,0 +1,18 @@
+{% comment %}
+The day counter on Today, kept to one compact band so the pledge and the
+check-in sit right under it. On a milestone day progress.html shows the full
+celebration card in its place. Styles are in accounts__progress.css.
+{% endcomment %}
+<div class="counter-strip">
+    <div class="counter-strip-main">
+        <span class="counter-strip-days">Day {{ days_sober }}</span>
+        <span class="counter-strip-next">
+            {% if days_to_milestone > 0 %}{{ days_to_milestone }} day{{ days_to_milestone|pluralize }} to {{ next_milestone }} days{% else %}One day at a time{% endif %}
+        </span>
+    </div>
+    <div class="counter-strip-bar" aria-hidden="true"><span style="width: {{ milestone_progress }}%"></span></div>
+    {% if user.recovery_start_date and user.recovery_start_date != user.sobriety_date %}
+    <p class="counter-strip-since">In recovery since {{ user.recovery_start_date|date:"N j, Y" }}</p>
+    {% endif %}
+    <a class="counter-strip-link tap-target" href="{% url 'accounts:milestone_badge_creator' %}">Make a medallion</a>
+</div>
