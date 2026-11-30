@@ -162,7 +162,7 @@ python manage.py test_email recipient@example.com --resend-api
 
 ### Audio Library
 
-`/resources/audio/`. Scripts live in `resources/audio_scripts.py`, and narrations of the 30 daily reflections are generated from `resources/reflections.py`. After editing a script, run `python manage.py generate_audio --dry-run` and then `python manage.py generate_audio` in a Railway shell. Only changed tracks are re-voiced. Craving and calm sessions are always free; see `resources/audio_views.py::can_listen`. Locked Premium sessions play a free preview (the opening, cut at a natural pause). `generate_audio` builds previews automatically, and `generate_audio --previews` rebuilds them from the stored MP3s without calling ElevenLabs.
+`/resources/audio/`. Scripts live in `resources/audio_scripts.py`, and narrations of the 30 daily reflections are generated from `resources/reflections.py`. After editing a script, run `python manage.py generate_audio --dry-run` and then `python manage.py generate_audio` in a Railway shell. Only changed tracks are re-voiced. Sessions marked `free=True` in the scripts are always free (every craving session and three of the five calm ones); see `resources/audio_views.py::can_listen`. Locked Premium sessions play a free preview (the opening, cut at a natural pause). `generate_audio` builds previews automatically, and `generate_audio --previews` rebuilds them from the stored MP3s without calling ElevenLabs.
 
 ### Announcement Emails
 

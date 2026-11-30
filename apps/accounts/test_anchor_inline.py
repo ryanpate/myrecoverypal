@@ -119,3 +119,57 @@ class AnchorPageInASupportSessionTest(TestCase):
         html = self.page('checkin_support')
         self.assertIn('class="anchor-notice"', html)
         self.assertNotIn("getItem('anchor_disclaimer_accepted')", html)
+
+    def test_the_crisis_notice_stays_above_the_scrolling_thread(self):
+        """Inside the scrolling thread it leaves the screen after two replies."""
+        html = self.page('checkin_support')
+        self.assertLess(html.index('class="anchor-notice"'), html.index('id="chatMessages"'))
+
+
+@override_settings(ANTHROPIC_API_KEY='test-key-not-real')
+class ReplyInAConversationAnchorOpenedTest(TestCase):
+    """Anchor speaks first in check-in, SOS and follow-up conversations; the
+    API needs the member's turn first and should see their message once."""
+
+    def sent(self, session, text):
+        from apps.accounts import coach_service
+        with mock.patch('anthropic.Anthropic') as client:
+            create = client.return_value.messages.create
+            create.return_value = mock.MagicMock(content=[mock.MagicMock(text='I hear you.')])
+            reply, error = coach_service.send_coach_message(session.user, session, text)
+        self.assertEqual((reply, error), ('I hear you.', None))
+        return create.call_args.kwargs['messages']
+
+    def test_history_starts_with_a_user_turn_and_keeps_anchors_opener(self):
+        user = User.objects.create_user('Friend1234', 'f@example.com', 'pw')
+        session = RecoveryCoachSession.objects.create(user=user, trigger='checkin_support')
+        CoachMessage.objects.create(session=session, role='assistant', content='I saw your check-in.')
+        CoachMessage.objects.create(session=session, role='user', content='Rough night.')  # as the view saves it
+        messages = self.sent(session, 'Rough night.')
+        self.assertEqual(messages[0]['role'], 'user')
+        self.assertIn({'role': 'assistant', 'content': 'I saw your check-in.'}, messages)
+        self.assertEqual(messages[-1], {'role': 'user', 'content': 'Rough night.'})
+        self.assertEqual([m['content'] for m in messages].count('Rough night.'), 1)
+
+    def test_a_long_conversation_whose_window_starts_mid_exchange(self):
+        user = User.objects.create_user('Friend1234', 'f@example.com', 'pw')
+        session = RecoveryCoachSession.objects.create(user=user)
+        for i in range(15):                                 # the free window keeps the last 10
+            CoachMessage.objects.create(session=session, role='assistant' if i % 2 else 'user',
+                                        content=f'message {i}')
+        messages = self.sent(session, 'hello')
+        self.assertEqual(messages[0]['role'], 'user')
+        self.assertEqual(messages[-1], {'role': 'user', 'content': 'hello'})
+
+
+@override_settings(PREPEND_WWW=False, SECURE_SSL_REDIRECT=False)
+class InlineCardFailureCopyTest(TestCase):
+    def test_a_message_that_did_not_send_is_not_called_saved(self):
+        user = User.objects.create_user('Friend1234', 'f@example.com', 'pw')
+        self.client.force_login(user)
+        html = self.client.get(reverse('accounts:progress')).content.decode()
+        script = html[html.index("getElementById('anchorInline')"):]
+        script = script[:script.index('</script>')]
+        self.assertIn("That didn't send", script)
+        self.assertIn('input.value = text;', script)        # the words go back in the box
+        self.assertIn('res.status === 500', script)         # "saved" only when the server kept it

@@ -33,7 +33,7 @@
     {% endif %}
 
     {% if not has_premium %}
-    <p class="rf-free-note">Free: today's reading, every craving and calm session, and the first days of each program. Premium adds the rest. <a href="{% url 'accounts:pricing' %}">See Premium</a></p>
+    <p class="rf-free-note">Free: today's reading, every craving session and several calm sessions, and the first days of each program. Premium adds the rest. <a href="{% url 'accounts:pricing' %}">See Premium</a></p>
     {% endif %}
     {% for key, label, items in groups %}
     <h2 class="rf-theme" id="{{ key }}">{{ label }}</h2>

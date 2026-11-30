@@ -74,6 +74,13 @@ class LibraryPreviewsTest(TestCase):
         self.assertIn('>Free preview<', row('sleep-wind-down'))
         self.assertIn('>Premium<', row('body-scan'))
 
+    def test_the_free_line_does_not_promise_every_calm_session(self):
+        """Body scan and Self-compassion are calm sessions and are Premium."""
+        for name in ('resources:audio', 'resources:reflections'):
+            html = self.page(name)
+            self.assertNotIn('every craving and calm session', html, name)
+            self.assertIn('every craving session and several calm sessions', html, name)
+
     def test_premium_member_sees_no_chips_or_explainer(self):
         make_premium(self.user)
         for name in ('resources:reflections', 'resources:audio'):

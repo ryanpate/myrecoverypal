@@ -125,7 +125,12 @@ class CoachMemoryTests(TestCase):
         with patch('anthropic.Anthropic') as MockClient:
             create = _mock_anthropic(MockClient)
             coach_service.send_coach_message(user, session, 'hello')
-        self.assertEqual(len(create.call_args.kwargs['messages']), 11)
+        sent = [m['content'] for m in create.call_args.kwargs['messages']]
+        # the last 10 stored messages and the new one (plus a leading note,
+        # because this window starts with one of Anchor's replies)
+        self.assertEqual([c for c in sent if c.startswith('message ')],
+                         [f'message {i}' for i in range(5, 15)])
+        self.assertEqual(sent[-1], 'hello')
 
     def test_premium_new_session_carries_previous_context(self):
         user = make_user('contprem', tier='premium')

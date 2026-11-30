@@ -793,7 +793,7 @@ On every read, check the court guard: members logging attendance and paying cour
 
 ## Execution notes (2026-11-30)
 
-Phases 0A, 0B, 1 and 2 are merged and live (PRs 248, 249, 250, 251, 252). The `welcome_flow` test was started on production on 2026-11-30. Phase 3 is in progress. Where the work differs from the text above:
+Phases 0A, 0B, 1 and 2 are merged and live (PRs 248, 249, 250, 251, 252). The `welcome_flow` test was started on production on 2026-11-30. Phase 3 is built and waiting to be merged. Where the work differs from the text above:
 
 **Phase 0**
 - Task 0.1: the global `h1`/`h2`/`h3` sizes were left out. They would have shrunk headings on every page that relies on Bootstrap's defaults. The focus ring skips text fields and is white on ink and blue surfaces.
@@ -816,5 +816,11 @@ Phases 0A, 0B, 1 and 2 are merged and live (PRs 248, 249, 250, 251, 252). The `w
 - The court log is the suggested action only for a member with a Court plan, a court profile or the court focus.
 - The full check-in page shows no Premium pitch after a hard check-in.
 
-**Carried into Phase 3**
-- The Anchor chat page still shows "N left today" and upgrade toasts inside never-limited crisis sessions. Fix it with Task 3.3.
+**Phase 3** (built 2026-11-30 on branch `engagement-phase-3`)
+- Task 3.1: the Library hub's Premium row for Anchor reads "More time with Anchor". A member's own profile links to Notifications, because Library took the Alerts tab.
+- Task 3.2: the explainer says "the first days of each program" (tracks have 3 free days, First 30 Days has 7) and "every craving session and several calm sessions" (two calm sessions are Premium). A Premium session with no preview file is labelled "Premium"; today's reading is "Free today".
+- Task 3.3: the inline card is one shared partial used by Today and the full check-in page. After a reload, Today shows the Phase 2 link card, not the thread. The chat page shows "Free, no limit" in check-in, SOS and follow-up conversations. The AI and crisis notice is pinned above the thread; the first-visit dialog no longer opens by itself.
+- Task 3.3: the history sent to the API now always starts with a user turn and carries the member's message once. Before this, a conversation Anchor opened began with Anchor's own message. Not yet confirmed with a real API call.
+- Task 3.4: the email uses its own small template, not the marketing base, and links to the email setting.
+- Also fixed: fixed 300px grid columns that made the Library hub scroll sideways on screens under 364px.
+- Not done (from the review, all small): a time limit on generating the opener; a second session if "Open the full conversation" is tapped while the opener loads; the follow-up email being skipped if the push call raises; no way to turn off the follow-up email without turning off all notifications.

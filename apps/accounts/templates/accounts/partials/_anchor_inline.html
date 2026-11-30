@@ -33,7 +33,8 @@ Styles are in base-inline.css (.anchor-inline).
     var input = document.getElementById('anchorInlineText');
     var send = document.getElementById('anchorInlineSend');
     var sessionId = null, sendUrl = null, opened = false;
-    var QUIET = "I couldn't reply just now. Your message is saved: open the full conversation below.";
+    var SAVED = "I couldn't reply just now. Your message is saved: open the full conversation below.";
+    var NOT_SENT = "That didn't send. Your words are back in the box: try again, or open the full conversation below.";
 
     function say(text, who) {
         var p = document.createElement('p');
@@ -65,7 +66,7 @@ Styles are in base-inline.css (.anchor-inline).
         e.preventDefault();
         var text = input.value.trim();
         if (!text || !sessionId) return;
-        say(text, 'you');
+        var mine = say(text, 'you');
         input.value = '';
         send.disabled = true;
         var reply = say('…', 'anchor');
@@ -73,9 +74,18 @@ Styles are in base-inline.css (.anchor-inline).
         body.append('session_id', sessionId);
         body.append('message', text);
         fetch(sendUrl, { method: 'POST', headers: { 'X-CSRFToken': csrf }, body: body })
-            .then(function (r) { return r.json(); })
-            .then(function (data) { reply.textContent = data.response || QUIET; })
-            .catch(function () { reply.textContent = QUIET; })
+            .then(function (r) { return r.json().then(function (data) { return { status: r.status, data: data }; }); })
+            .then(function (res) {
+                if (res.data.response) { reply.textContent = res.data.response; return; }
+                // A 500 means the message was stored and only Anchor's reply failed.
+                if (res.status === 500) { reply.textContent = SAVED; return; }
+                throw new Error('not sent');
+            })
+            .catch(function () {
+                mine.remove();
+                reply.textContent = NOT_SENT;
+                input.value = text;
+            })
             .then(function () { send.disabled = false; });
     });
 

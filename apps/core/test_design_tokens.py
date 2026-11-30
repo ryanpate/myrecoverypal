@@ -46,3 +46,11 @@ class DesignTokenTest(SimpleTestCase):
         css = (settings.BASE_DIR / 'resources/static/resources/css/resources.css').read_text()
         self.assertNotIn('minmax(300px, 1fr)', css)
         self.assertIn('minmax(min(300px, 100%), 1fr)', css)
+
+    def test_pinned_anchor_notice_clears_the_floating_sessions_button(self):
+        """On phones a fixed 40px button sits at the top left of the chat page."""
+        css = (CSS / 'pages' / 'accounts__recovery_coach.css').read_text()
+        self.assertRegex(css, r'\.chat-main > \.anchor-notice\s*\{[^}]*margin:\s*0\.5rem 0\.75rem 0;')
+        self.assertRegex(
+            css, r'\.sidebar-toggle-btn\s*\{\s*display:\s*flex;\s*\}\s*'
+                 r'body:not\(\.ios-native-app, \.android-native-app\) \.chat-main > \.anchor-notice\s*\{\s*margin-left:\s*68px;')
