@@ -7,7 +7,7 @@ and sets Media Session metadata for the lock screen / Control Center.
 {% endcomment %}
 <div class="au-player" data-slug="{{ track.slug }}" data-title="{{ track.title }}"
      data-artwork="{% static 'images/favicon_512.png' %}">
-    <audio controls preload="metadata" src="{% url 'resources:audio_play' track.slug %}"></audio>
+    <audio controls preload="none" src="{% url 'resources:audio_play' track.slug %}"></audio>
     <button type="button" class="ws-btn-secondary au-resume" hidden></button>
 </div>
 <script nonce="{{ csp_nonce }}">

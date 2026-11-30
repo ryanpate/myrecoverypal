@@ -1,7 +1,7 @@
 """Record that a member used a feature today. See event_models.FeatureEvent."""
 import logging
 
-from django.db import transaction
+from django.db import InterfaceError, OperationalError, transaction
 from django.utils import timezone
 
 logger = logging.getLogger(__name__)
@@ -16,7 +16,10 @@ FEATURES = (
 def record(user, feature, slug=''):
     """Note that `user` used `feature` today. True when a new row was written.
 
-    Never raises: logging must not be able to break the page that calls it.
+    Logging must not be able to break the page that calls it, so every error
+    is swallowed except a dropped database connection. That one is re-raised:
+    the request middleware retries it, and hiding it here would leave the
+    view with a transaction it can no longer use.
     """
     if not getattr(user, 'is_authenticated', False) or feature not in FEATURES:
         return False
@@ -28,6 +31,8 @@ def record(user, feature, slug=''):
             _, created = FeatureEvent.objects.get_or_create(
                 user=user, feature=feature, slug=slug[:120], day=timezone.localdate())
         return created
+    except (OperationalError, InterfaceError):
+        raise
     except Exception:
         logger.warning('could not record feature event %s', feature)
         return False

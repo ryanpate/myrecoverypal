@@ -36,6 +36,15 @@ class RecordTest(TestCase):
         self.assertTrue(record(self.user, 'program_day_view', 'x' * 300))
         self.assertEqual(len(FeatureEvent.objects.get().slug), 120)
 
+    def test_a_dropped_connection_is_not_swallowed(self):
+        """The request middleware retries OperationalError / InterfaceError.
+        Swallowing one here would leave a broken transaction for the view."""
+        from django.db import InterfaceError, OperationalError
+        for error in (OperationalError, InterfaceError):
+            with mock.patch.object(FeatureEvent.objects, 'get_or_create', side_effect=error):
+                with self.assertRaises(error):
+                    record(self.user, 'visit')
+
     def test_never_raises_and_does_not_break_the_callers_transaction(self):
         with transaction.atomic():
             with mock.patch.object(
@@ -80,3 +89,14 @@ class CallSiteTest(TestCase):
             reverse('accounts:coach_send_message'), {'session_id': session.id, 'message': 'one more'})
         self.assertEqual(response.status_code, 429)
         self.assertEqual(self.count('anchor_cap_hit'), 1)
+
+    def test_the_upgrade_card_on_the_anchor_page_is_recorded(self):
+        session = RecoveryCoachSession.objects.create(user=self.user)
+        for _ in range(3):
+            CoachMessage.objects.create(session=session, role='user', content='hi')
+        self.client.get(reverse('accounts:recovery_coach'))
+        self.assertEqual(self.count('anchor_cap_hit'), 1)
+
+    def test_anchor_page_under_the_limit_records_no_cap_hit(self):
+        self.client.get(reverse('accounts:recovery_coach'))
+        self.assertEqual(self.count('anchor_cap_hit'), 0)

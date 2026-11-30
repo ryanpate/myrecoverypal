@@ -39,9 +39,10 @@ EXEMPT_TRIGGERS = ('checkin_support', 'sos', 'followup')
 COUNTER = ('check-in', 'pledge')
 FREE_DAILY_CAP = 3
 
-# Feature events that count as using a feature. A 'visit' is only opening
-# Today, and the rest are setup or limit markers, so they stay out of the
-# "used another feature" groups.
+# Recorded views of a feature. They are reported beside the groups built
+# from written rows (check-ins, posts, enrolments...), never mixed into them,
+# so those groups stay comparable with the 2026-11-29 baseline. A 'visit' is
+# only opening Today, and the rest are setup or limit markers.
 EVENT_FEATURES = ('audio_play', 'reflection_view', 'program_day_view',
                   'library_view', 'sos_view', 'workbook_download')
 
@@ -90,6 +91,7 @@ class Command(BaseCommand):
         self.joined = {m['id']: as_date(m['date_joined']) for m in members}
         self.activity = self.load_activity()
         self.visits = self.load_visits()
+        self.views = self.load_views()
 
         self.out(f'MyRecoveryPal engagement report, {self.now:%Y-%m-%d %H:%M} UTC')
         self.out(f'Members (active, non-staff): {len(members)}')
@@ -135,8 +137,6 @@ class Command(BaseCommand):
             ('relapse plan', RelapsePreventionPlan.objects, 'user_id', 'created_at'),
             ('medallion', SavedBadge.objects, 'user_id', 'created_at'),
         ]
-        sources += [(feature, FeatureEvent.objects.filter(feature=feature), 'user_id', 'day')
-                    for feature in EVENT_FEATURES]
         activity = defaultdict(lambda: defaultdict(list))
         for feature, qs, user_field, date_field in sources:
             for uid, when in qs.values_list(user_field, date_field):
@@ -155,10 +155,25 @@ class Command(BaseCommand):
                 visits[uid].append(day)
         return visits
 
-    def visited_between(self, uid, first_offset, last_offset):
+    def load_views(self):
+        """{user_id: [day, ...]} for recorded feature views (EVENT_FEATURES)."""
+        views = defaultdict(list)
+        for uid, day in (FeatureEvent.objects.filter(feature__in=EVENT_FEATURES)
+                         .values_list('user_id', 'day')):
+            if uid in self.members:
+                views[uid].append(day)
+        return views
+
+    def _between(self, days_by_user, uid, first_offset, last_offset):
         start = self.joined[uid] + timedelta(days=first_offset)
         end = self.joined[uid] + timedelta(days=last_offset)
-        return any(start <= day <= end for day in self.visits.get(uid, ()))
+        return any(start <= day <= end for day in days_by_user.get(uid, ()))
+
+    def visited_between(self, uid, first_offset, last_offset):
+        return self._between(self.visits, uid, first_offset, last_offset)
+
+    def viewed_between(self, uid, first_offset, last_offset):
+        return self._between(self.views, uid, first_offset, last_offset)
 
     def active_between(self, uid, first_offset, last_offset, features=None):
         start = self.joined[uid] + timedelta(days=first_offset)
@@ -386,13 +401,26 @@ class Command(BaseCommand):
             if ids:
                 back = sum(1 for u in ids if self.active_between(u, 7, 13))
                 self.out(f'  {feature:<22}{pct(back, len(ids))}')
-        self.out('Small groups: read these as counts, not rates. A member who only '
-                 'listens to audio or reads reflections looks like "counter only" or '
-                 '"nothing" because those are not tracked.')
+        self.out('Small groups: read these as counts, not rates. The groups above use '
+                 'written rows only (check-ins, posts, enrolments and so on), as on '
+                 '2026-11-29, so a member who only reads or listens still shows as '
+                 '"counter only" or "nothing" there.')
+        counter_users = [u for u in self.members
+                         if self.active_between(u, 0, 6, set(COUNTER))]
+        wrote_more = [u for u in counter_users
+                      if self.features_between(u, 0, 6) - set(COUNTER)]
+        self.out('First-week counter users who also used another feature:')
+        self.out('  written rows only (comparable with the 2026-11-29 baseline): '
+                 f'{pct(len(wrote_more), len(counter_users))}')
         began = FeatureEvent.objects.order_by('day').values_list('day', flat=True).first()
         if began is None:
             self.out('No visits or feature events have been recorded yet.')
         else:
+            since = [u for u in counter_users if self.joined[u] >= began]
+            more = [u for u in since
+                    if self.features_between(u, 0, 6) - set(COUNTER) or self.viewed_between(u, 0, 6)]
+            self.out(f'  counting recorded views too (joined on or after {began}): '
+                     f'{pct(len(more), len(since))}')
             self.out(f'Visit and feature logging began {began}. Members who joined on or after '
                      'that date:')
             for label, first, last in (('week 1', 7, 13), ('week 4', 28, 34)):

@@ -62,9 +62,10 @@ def reflection_index(request):
 
 def reflection_detail(request, slug):
     reflection = _reflection_or_404(slug)
-    record(request.user, 'reflection_view', reflection.slug)
     is_today = reflection == todays_reflection()
     full_access = can_read_full(request.user, reflection)
+    if full_access:  # a locked teaser is not a reading
+        record(request.user, 'reflection_view', reflection.slug)
     related = [r for _, _, rs in by_theme() for r in rs
                if r.theme == reflection.theme and r != reflection]
     return render(request, 'resources/reflections/detail.html', {

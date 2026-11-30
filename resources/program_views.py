@@ -181,7 +181,8 @@ def program_day(request, slug, day):
         messages.info(request, f'Nice work today. Day {day} opens tomorrow.')
         return redirect('resources:program_detail', slug=slug)
 
-    record(request.user, 'program_day_view', f'{slug}:{day}')
+    if progress.can_read(day):  # the Premium lock panel is not a lesson
+        record(request.user, 'program_day_view', f'{slug}:{day}')
     just_completed = request.GET.get('done') == '1' and status == 'done'
     return render(request, 'resources/programs/day.html', {
         'program': program,

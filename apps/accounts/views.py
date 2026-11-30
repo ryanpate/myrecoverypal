@@ -5241,6 +5241,10 @@ def recovery_coach(request):
 
     messages_list = session.messages.order_by('created_at')
     allowed, reason = can_send_message(request.user, session)
+    if reason == 'upgrade_required':
+        # The page shows the upgrade card in place of the message box.
+        from .events import record
+        record(request.user, 'anchor_cap_hit')
 
     message_limit = 20 if is_premium else 3
     messages_used = get_message_count_today(request.user)
