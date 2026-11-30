@@ -216,11 +216,13 @@
         </div>
     </div>
 
+    {% include 'accounts/partials/_next_action.html' %}
     {% include 'accounts/partials/_setup_checklist.html' %}
 
     <div class="progress-container">
         {% include 'accounts/_evening_card.html' %}
         {% program_progress_card %}
+        {% include 'accounts/partials/_daily_thought.html' %}
         {% if dry_january %}{% include 'accounts/partials/_dry_january_card.html' %}{% endif %}
 
         <span id="analytics" aria-hidden="true"></span>
@@ -1065,6 +1067,17 @@
                             if (typeof gtag === 'function') gtag('event', 'support_audio_play', { track: sa.slug, source: 'progress_checkin' });
                         });
                         saBox.style.display = '';
+                    }
+                } else if (data.next_action) {
+                    // The check-in leads somewhere: one suggested action.
+                    var next = document.getElementById('nextAction');
+                    if (next) {
+                        document.getElementById('nextActionTitle').textContent = data.next_action.title;
+                        document.getElementById('nextActionBody').textContent = data.next_action.body;
+                        var nextLink = document.getElementById('nextActionLink');
+                        nextLink.textContent = data.next_action.cta;
+                        nextLink.href = data.next_action.url;
+                        next.hidden = false;
                     }
                 }
             } else {

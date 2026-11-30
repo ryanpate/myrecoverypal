@@ -1,0 +1,12 @@
+{% comment %}
+The one suggested action after a check-in (apps/accounts/today.py::next_action).
+Rendered filled in when the member has already checked in today; otherwise
+hidden, and the check-in script fills it from the response. After a hard
+check-in in this session the script shows the Anchor and audio block above
+in its place.
+{% endcomment %}
+<div class="next-action" id="nextAction" {% if not next_action %}hidden{% endif %}>
+    <h3 class="next-action-title" id="nextActionTitle" tabindex="-1">{{ next_action.title }}</h3>
+    <p class="next-action-body" id="nextActionBody">{{ next_action.body }}</p>
+    <a class="next-action-btn" id="nextActionLink" href="{{ next_action.url|default:'#' }}">{{ next_action.cta }}</a>
+</div>

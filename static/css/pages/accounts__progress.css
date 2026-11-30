@@ -1800,3 +1800,47 @@
     font-weight: 600;
     color: var(--text-link);
 }
+
+/* ---- One suggested action after the check-in (partials/_next_action.html) ---- */
+.next-action {
+    max-width: 1000px;
+    margin: 0 auto 1.25rem;
+    padding: 1.1rem 1.25rem 1.25rem;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+}
+
+.next-action-title {
+    font-size: var(--text-md);
+    margin: 0 0 0.25rem;
+    color: var(--text-dark);
+}
+
+.next-action-title:focus {
+    outline: none;
+}
+
+.next-action-body {
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+    margin: 0 0 0.9rem;
+}
+
+.next-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 1.5rem;
+    font-weight: 700;
+    color: #fff;
+    background: var(--cta-bg);
+    border-radius: var(--radius-btn);
+    text-decoration: none;
+}
+
+.next-action-btn:hover {
+    color: #fff;
+    background: var(--cta-bg-hover);
+}

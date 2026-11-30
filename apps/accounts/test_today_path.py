@@ -46,10 +46,14 @@ class TodayOrderTest(TestCase):
         self.assertIn('class="counter-strip"', html)
         self.assertIn('Day 0', html)
 
-    def test_tabs_and_quote_card_are_gone_from_today(self):
+    def test_tabs_are_gone_and_the_quote_card_sits_below_the_path(self):
+        """The quote card is only shown on Today (the feed leaves it to Today),
+        so it stays, under the pledge and the check-in."""
+        from apps.accounts.models import DailyRecoveryThought
+        DailyRecoveryThought.objects.create(quote='Easy does it.', date=timezone.localdate())
         html = self.today(self.member('Steady7730', days_sober=45))
         self.assertNotIn('landing-tabs', html)
-        self.assertNotIn('daily-thought-panel', html)
+        self.assertLess(html.index('id="nextAction"'), html.index('class="daily-thought-panel"'))
 
     def test_member_without_a_date_sees_the_prompt_not_the_strip(self):
         html = self.today(self.member('Friend4821'))
@@ -107,3 +111,78 @@ class PledgeRevealsReadingTest(TestCase):
         excerpt = todays_reading()['excerpt']
         self.assertLessEqual(len(excerpt), 141)
         self.assertTrue(self.reflection.preview.startswith(excerpt.rstrip('…').rstrip()))
+
+
+@override_settings(PREPEND_WWW=False, SECURE_SSL_REDIRECT=False)
+class NextActionTest(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user('Friend1234', 'f@example.com', 'pw')
+        self.today = timezone.localdate()
+
+    def checkin(self, mood=4, craving=0, user=None):
+        from apps.accounts.models import DailyCheckIn
+        return DailyCheckIn.objects.create(user=user or self.user, date=self.today, mood=mood,
+                                           craving_level=craving, energy_level=3)
+
+    def action(self, checkin=None):
+        from apps.accounts.today import next_action
+        return next_action(self.user, checkin or self.checkin())
+
+    def test_a_hard_day_gets_support_first_even_for_a_court_member(self):
+        Subscription.objects.filter(user=self.user).update(tier='court', status='active')
+        action = self.action(self.checkin(mood=1, craving=4))
+        self.assertEqual(action['kind'], 'support')
+        self.assertEqual(action['url'], reverse('accounts:coach_start_from_checkin',
+                                                args=[self.user.daily_checkins.get().id]))
+
+    def test_court_member_behind_on_meetings_is_asked_to_log_one(self):
+        Subscription.objects.filter(user=self.user).update(tier='court', status='active')
+        self.user = User.objects.get(pk=self.user.pk)   # drop the cached free subscription
+        action = self.action()
+        self.assertEqual((action['kind'], action['title'], action['cta']),
+                         ('court', '0 of 3 meetings logged this week', 'Log a meeting'))
+        self.assertEqual(action['url'], reverse('accounts:court_attendance_create'))
+
+    def test_enrolled_member_gets_todays_lesson(self):
+        from resources.models import ProgramEnrollment
+        ProgramEnrollment.objects.create(user=self.user, program_slug='first-30-days')
+        action = self.action()
+        self.assertEqual(action['kind'], 'lesson')
+        self.assertTrue(action['title'].startswith('Day 1: '))
+        self.assertEqual(action['url'], reverse('resources:program_day', args=['first-30-days', 1]))
+
+    def test_new_member_with_nothing_else_is_offered_first_30_days(self):
+        action = self.action()
+        self.assertEqual((action['kind'], action['title']), ('lesson', 'First 30 Days: start Day 1'))
+        self.assertEqual(action['url'], reverse('resources:program_detail', args=['first-30-days']))
+
+    def test_a_lesson_already_done_today_falls_through_to_the_journal(self):
+        from resources.models import ProgramDayCompletion, ProgramEnrollment
+        enrollment = ProgramEnrollment.objects.create(user=self.user, program_slug='first-30-days')
+        ProgramDayCompletion.objects.create(enrollment=enrollment, day=1, completed_on=self.today)
+        self.assertEqual(self.action()['kind'], 'journal')
+
+    def test_long_term_member_gets_the_journal(self):
+        self.user.sobriety_date = self.today - timedelta(days=400)
+        self.user.save()
+        action = self.action()
+        self.assertEqual((action['kind'], action['url']), ('journal', reverse('journal:create_entry')))
+
+    def test_every_action_has_all_five_fields(self):
+        for value in self.action().values():
+            self.assertIsInstance(value, str)
+        self.assertEqual(sorted(self.action(self.user.daily_checkins.first())), ['body', 'cta', 'kind', 'title', 'url'])
+
+    def test_quick_checkin_returns_the_action_and_today_shows_it_on_reload(self):
+        self.client.force_login(self.user)
+        data = self.client.post(reverse('accounts:quick_checkin'), {'mood': 4, 'craving_level': 0}).json()
+        self.assertEqual(data['next_action']['kind'], 'lesson')
+        html = self.client.get(reverse('accounts:progress')).content.decode()
+        block = html[html.index('id="nextAction"'):]
+        self.assertIn('First 30 Days: start Day 1', block[:1200])
+
+    def test_no_action_block_content_before_a_checkin(self):
+        self.client.force_login(self.user)
+        html = self.client.get(reverse('accounts:progress')).content.decode()
+        start = html.index('id="nextAction"')
+        self.assertIn('hidden', html[html.rindex('<', 0, start):html.index('>', start)])

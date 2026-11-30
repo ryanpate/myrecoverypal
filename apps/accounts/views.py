@@ -352,6 +352,11 @@ def onboarding_view(request):
     return render(request, 'accounts/onboarding.html', context)
 
 
+def _next_action(user, checkin):
+    from .today import next_action
+    return next_action(user, checkin)
+
+
 @login_required
 def welcome_view(request):
     """One screen after signup for the welcome arm of the welcome_flow test:
@@ -1381,6 +1386,7 @@ def quick_checkin(request):
         'coach_url': reverse('accounts:coach_start_from_checkin', args=[checkin.id]),
         'support_audio': _support_audio_payload(checkin),
         'current_streak': request.user.get_checkin_streak(),
+        'next_action': _next_action(request.user, checkin),
     })
 
 
@@ -1731,8 +1737,14 @@ def progress_view(request):
     context['court_card'] = court_card(request.user)
     from apps.accounts.setup_checklist import setup_summary
     context['setup'] = setup_summary(request.user)
-    from apps.accounts.today import todays_reading
+    from apps.accounts.today import next_action, todays_reading
     context['todays_reading'] = todays_reading()
+    # One suggested action once today's check-in is in (todays_checkin can be
+    # yesterday's row, kept for the client-side date comparison).
+    checked_in = context.get('todays_checkin')
+    context['next_action'] = (
+        next_action(request.user, checked_in)
+        if checked_in and checked_in.date == timezone.localdate() else None)
 
     return render(request, 'accounts/progress.html', context)
 
