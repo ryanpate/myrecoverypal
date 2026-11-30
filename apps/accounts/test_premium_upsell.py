@@ -1,11 +1,22 @@
+from datetime import timedelta
+
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.contrib.auth import get_user_model
+from django.utils import timezone
 
+from apps.accounts.models import DailyPledge
 from apps.accounts.payment_models import Subscription
 from apps.accounts.supporter_models import SupporterLink
 
 User = get_user_model()
+
+
+def give_three_day_streak(user):
+    """The upsell card waits until a member has a streak to protect."""
+    for days_ago in range(3):
+        DailyPledge.objects.create(
+            user=user, date=timezone.localdate() - timedelta(days=days_ago))
 
 
 @override_settings(PREPEND_WWW=False, SECURE_SSL_REDIRECT=False)
@@ -26,6 +37,7 @@ class PremiumUpsellCardTests(TestCase):
         self.sub.tier = 'free'
         self.sub.status = 'expired'
         self.sub.save()
+        give_three_day_streak(self.user)
         resp = self._get()
         self.assertTrue(resp.context['show_premium_cta'])
         self.assertContains(resp, 'premiumUpsellCard')
@@ -71,6 +83,7 @@ class SupporterInviteCardTests(TestCase):
         self.sub.tier = 'free'
         self.sub.status = 'expired'
         self.sub.save()
+        give_three_day_streak(self.user)
         resp = self._get()
         self.assertTrue(resp.context['show_premium_cta'])
         self.assertFalse(resp.context['show_supporter_cta'])  # one card max

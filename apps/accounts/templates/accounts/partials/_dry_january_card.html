@@ -23,7 +23,7 @@ Dry January card on the progress home (apps/accounts/dry_january.py).
         <strong class="dj-title">You made it through January</strong>
         <p>You pledged {{ dry_january.pledged_days }} of 31 days. That&rsquo;s worth marking.</p>
         <a class="dj-btn" href="{% url 'accounts:milestone_badge_creator' %}?days=31&amp;time_format=days&amp;utm_source=progress&amp;utm_medium=card&amp;utm_campaign=dry_january">Make your 31-day medallion</a>
-        {% if show_premium_cta %}
+        {% if can_upsell %}
         <p class="dj-premium">Want to keep going? Premium protects your streak on a hard day and shows what changed across your sober days.
             <a class="dj-link" href="{% url 'accounts:pricing' %}?from=dry_january">See Premium &rarr;</a></p>
         {% endif %}

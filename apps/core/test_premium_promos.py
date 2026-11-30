@@ -111,8 +111,10 @@ class WhatsNewPopupTests(TestCase):
 @override_settings(PREPEND_WWW=False, SECURE_SSL_REDIRECT=False)
 class UpsellCardTests(TestCase):
     def test_card_lists_new_features_and_is_accurate(self):
+        from apps.accounts.test_premium_upsell import give_three_day_streak
         user = member()
         make_free(user)
+        give_three_day_streak(user)   # the card waits for a streak
         self.client.force_login(user)
         resp = self.client.get(reverse('accounts:progress'))
         # 2026-10-26 re-pitch: the card leads with streak protection, then

@@ -70,13 +70,13 @@
                         </table>
 
                         {% if data.total_users == 0 %}
-                        <p style="text-align: center; color: #999; padding: 20px;">No users assigned yet</p>
+                        <p style="text-align: center; color: #545c70; padding: 20px;">No users assigned yet</p>
                         {% endif %}
                     </div>
                     {% endfor %}
                 </div>
                 {% else %}
-                <p style="text-align: center; color: #999;">No variants configured for this test.</p>
+                <p style="text-align: center; color: #545c70;">No variants configured for this test.</p>
                 {% endif %}
 
                 {% if item.trial_summary %}
@@ -89,7 +89,7 @@
                     {% if not s.enough_data %}too early to call (needs 100+ members in each group).
                     {% elif s.significant %}significant difference (p={{ s.p_paid|floatformat:3 }}). Check week-2 retention before switching everyone.
                     {% else %}no significant difference yet{% if s.p_paid is not None %} (p={{ s.p_paid|floatformat:2 }}){% endif %}.{% endif %}
-                    <br><span style="color:#777;">Apple purchases count as "Subscribed"; "First real payment" counts Stripe payments only.</span>
+                    <br><span style="color:#545c70;">Apple purchases count as "Subscribed"; "First real payment" counts Stripe payments only.</span>
                 </div>
                 {% endwith %}
                 {% endif %}

@@ -143,7 +143,7 @@
                 <button type="button" class="btn-checkin-prompt" id="inlineCheckinSubmit" disabled>
                     <i class="far fa-circle-check" aria-hidden="true"></i> Check in
                 </button>
-                <a href="{% url 'accounts:daily_checkin' %}" class="checkin-add-details">Add more details <i class="fas fa-arrow-right" style="font-size:0.8rem;" aria-hidden="true"></i></a>
+                <a href="{% url 'accounts:daily_checkin' %}" class="checkin-add-details tap-target">Add more details <i class="fas fa-arrow-right" style="font-size:0.8rem;" aria-hidden="true"></i></a>
             </div>
         </div>
     </div>
@@ -513,7 +513,7 @@
 
 <!-- Log a Slip link -->
 <div style="text-align: center; margin: 2rem 0; padding: 1rem; border-top: 1px solid var(--border-color, #eee);">
-    <a href="{% url 'accounts:log_slip' %}" style="color: var(--text-faint, #999); text-decoration: none; font-size: 0.9rem;">
+    <a href="{% url 'accounts:log_slip' %}" class="tap-target" style="color: var(--text-faint, #999); text-decoration: none; font-size: 0.9rem;">
         <i class="fas fa-pen-to-square" aria-hidden="true"></i> Had a slip? Log it privately
     </a>
 </div>
