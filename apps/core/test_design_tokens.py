@@ -34,3 +34,15 @@ class DesignTokenTest(SimpleTestCase):
     def test_member_footer_keeps_the_support_banner(self):
         base = (CSS / 'base-inline.css').read_text()
         self.assertNotIn('.site-footer--member .footer-support-banner', base)
+
+    def test_five_item_bottom_bar_fits_a_320px_screen(self):
+        """Five labels only fit when a slot may be narrower than its label."""
+        base = (CSS / 'base-inline.css').read_text()
+        self.assertRegex(
+            base, r'\.mobile-bottom-nav--member a\s*\{[^}]*flex:\s*1 1 auto;[^}]*min-width:\s*0;')
+
+    def test_library_rows_fit_a_320px_screen(self):
+        """A fixed 300px column is wider than the page on screens under 364px."""
+        css = (settings.BASE_DIR / 'resources/static/resources/css/resources.css').read_text()
+        self.assertNotIn('minmax(300px, 1fr)', css)
+        self.assertIn('minmax(min(300px, 100%), 1fr)', css)

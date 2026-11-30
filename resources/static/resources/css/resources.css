@@ -253,7 +253,7 @@
 
 .featured-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
     gap: 1.5rem;
 }
 
@@ -446,7 +446,7 @@
 .tk-title { font-size: 1.4rem; margin: 0 0 0.2rem; }
 .tk-sub { margin: 0 0 1rem; color: var(--text-muted, #4b5563); }
 .tk-sub a { font-weight: 600; }
-.tk-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem 3.5rem; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.tk-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem 3.5rem; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
 .tk-list li { display: grid; grid-template-columns: 1fr auto; column-gap: 0.75rem; align-items: baseline; align-content: start; }
 .tk-name { font-weight: 700; font-size: 1.05rem; text-decoration: underline; text-underline-offset: 3px; padding-block: 0.55rem; }
 .tk-tag { font-size: 0.85rem; font-weight: 600; color: var(--text-muted, #4b5563); white-space: nowrap; }

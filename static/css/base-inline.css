@@ -3605,10 +3605,14 @@ body.bare-page {
     padding-bottom: 0 !important;
 }
 
-/* Five items in the member bottom bar: keep the labels on one line at 320px. */
+/* Five items in the member bottom bar. Equal slots are 64px at 320px and
+   "Community" needs 68px, so slots follow their label and share the rest. */
 .mobile-bottom-nav--member a {
     font-size: var(--text-xs);
+    flex: 1 1 auto;
     min-width: 0;
+    padding: 0 4px;
+    white-space: nowrap;
 }
 
 /* ---- Anchor replying in place after a hard check-in (partials/_anchor_inline.html) ---- */
