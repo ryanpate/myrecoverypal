@@ -106,3 +106,23 @@ class EngagementReportTest(TestCase):
         self.assertIn('written rows only (comparable with the 2026-11-29 baseline): 0/1 (0%)', report)
         self.assertIn(f'counting recorded views too (joined on or after {today - timedelta(days=40)}): 1/1 (100%)',
                       report)
+
+    def test_welcome_test_section(self):
+        from apps.accounts import welcome
+        from apps.accounts.ab_testing import ABTestAssignment
+        test = welcome.setup_test()
+        today = timezone.now().date()
+        chooser = self.member('SteadyHeron', 20, sobriety_date=today - timedelta(days=30))
+        idle = self.member('Friend1234', 20)
+        control = self.member('Brave5678', 20)
+        for user, arm in ((chooser, 'welcome'), (idle, 'welcome'), (control, 'control')):
+            ABTestAssignment.objects.create(user=user, test=test, variant=test.variants.get(name=arm))
+        DailyPledge.objects.create(user=chooser, date=today - timedelta(days=20))
+        FeatureEvent.objects.create(user=chooser, feature='visit', day=today - timedelta(days=12))
+        report = run()
+        section = report[report.index('WELCOME TEST'):]
+        self.assertRegex(section, r'welcome\s+2\s+1/2 \(50%\)\s+1/2 \(50%\)\s+1/2 \(50%\)\s+1/2 \(50%\)')
+        self.assertRegex(section, r'control\s+1\s+0/1 \(0%\)\s+0/1 \(0%\)\s+1/1 \(100%\)\s+0/1 \(0%\)')
+
+    def test_welcome_test_section_before_the_test_starts(self):
+        self.assertIn('welcome_flow has no members assigned yet.', run())

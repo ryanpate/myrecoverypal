@@ -106,6 +106,7 @@ class Command(BaseCommand):
         self.counter_only()
         self.conversion()
         self.feature_events()
+        self.welcome_test()
 
         self.head('NOT TRACKED TODAY')
         for name, why in NOT_TRACKED:
@@ -512,3 +513,29 @@ class Command(BaseCommand):
         self.out(f'  {"feature":<22}{"last 30 days":<18}since logging began')
         for feature in sorted(ever, key=lambda f: -len(ever[f])):
             self.out(f'  {feature:<22}{pct(len(recent[feature]), total):<18}{pct(len(ever[feature]), total)}')
+
+    def welcome_test(self):
+        self.head('8. WELCOME TEST (welcome_flow: welcome screen + setup list vs straight to Today)')
+        arms = defaultdict(list)
+        for uid, variant in (ABTestAssignment.objects.filter(test__name='welcome_flow')
+                             .values_list('user_id', 'variant__name')):
+            if uid in self.members:
+                arms[variant].append(uid)
+        if not arms:
+            self.out('welcome_flow has no members assigned yet.')
+            return
+        self.out(f'  {"arm":<10}{"members":<9}{"chose a name":<16}{"start date":<16}'
+                 f'{"nothing in 7 days":<20}week-1 visit')
+        for variant in sorted(arms):
+            ids = arms[variant]
+            named = sum(1 for u in ids if not is_default_username(self.members[u]['username']))
+            dated = sum(1 for u in ids if self.members[u]['sobriety_date'])
+            week_old = [u for u in ids if (self.today - self.joined[u]).days >= 7]
+            idle = sum(1 for u in week_old
+                       if not self.active_between(u, 0, 6) and not self.viewed_between(u, 0, 6))
+            two_weeks_old = [u for u in ids if (self.today - self.joined[u]).days >= 14]
+            back = sum(1 for u in two_weeks_old if self.visited_between(u, 7, 13))
+            self.out(f'  {variant:<10}{len(ids):<9}{pct(named, len(ids)):<16}{pct(dated, len(ids)):<16}'
+                     f'{pct(idle, len(week_old)):<20}{pct(back, len(two_weeks_old))}')
+        self.out('Small arms: read these as counts. "Nothing in 7 days" is no written row and no '
+                 'recorded view in the first week; opening Today alone does not count as something.')
