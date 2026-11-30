@@ -26,7 +26,7 @@ from apps.accounts.models import (
 )
 from apps.accounts.payment_models import Subscription, Transaction
 from apps.accounts.plan_models import RelapsePreventionPlan
-from apps.accounts.username_generator import WORDLIST
+from apps.accounts.username_generator import is_default_username
 from apps.journal.models import JournalEntry
 from apps.support_services.models import UserBookmark
 from resources.models import (
@@ -34,7 +34,6 @@ from resources.models import (
     WorksheetEntry,
 )
 
-DEFAULT_USERNAME = re.compile(r'^(%s)\d{4,8}$' % '|'.join(WORDLIST))
 EXEMPT_TRIGGERS = ('checkin_support', 'sos', 'followup')
 COUNTER = ('check-in', 'pledge')
 FREE_DAILY_CAP = 3
@@ -194,7 +193,7 @@ class Command(BaseCommand):
     def profile(self, members):
         self.head('1. PROFILE FIELDS')
         checks = [
-            ('non-default username', lambda m: not DEFAULT_USERNAME.match(m['username'])),
+            ('non-default username', lambda m: not is_default_username(m['username'])),
             ('first name', lambda m: bool(m['first_name'])),
             ('avatar', lambda m: bool(m['avatar'])),
             ('bio', lambda m: bool(m['bio'])),

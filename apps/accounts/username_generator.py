@@ -6,8 +6,10 @@ The default username is intentionally not derived from the user's email
 (less intimidating in the social feed).
 """
 import random
+import re
 
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 
 User = get_user_model()
 
@@ -47,3 +49,49 @@ def generate_unique_username() -> str:
         candidate = f'Friend{random.randint(10_000_000, 99_999_999)}'
         if not User.objects.filter(username=candidate).exists():
             return candidate
+
+
+# ---- Names a member chooses ------------------------------------------------
+
+DEFAULT_USERNAME_RE = re.compile(r'^(%s)\d{4,8}$' % '|'.join(WORDLIST))
+HANDLE_RE = re.compile(r'^[A-Za-z0-9_]+$')
+RESERVED_HANDLES = {'admin', 'support', 'staff', 'moderator', 'anchor', 'myrecoverypal'}
+
+# Calm, plain words. Nothing tied to a substance, a diagnosis or a faith.
+HANDLE_ADJECTIVES = [
+    'Steady', 'Quiet', 'Bright', 'Gentle', 'Patient', 'Brave', 'Kind', 'Clear',
+    'Calm', 'Open', 'Early', 'Rooted', 'Sturdy', 'Warm', 'Honest', 'Hopeful',
+    'Rested', 'Willing', 'Present', 'Level',
+]
+HANDLE_NOUNS = [
+    'Heron', 'River', 'Cedar', 'Harbor', 'Meadow', 'Sparrow', 'Maple', 'Tide',
+    'Lantern', 'Trail', 'Orchard', 'Finch', 'Summit', 'Willow', 'Canyon',
+    'Morning', 'Compass', 'Juniper', 'Prairie', 'Birch',
+]
+
+
+def is_default_username(username):
+    """True for a name this module generated at signup (e.g. 'Friend1234')."""
+    return bool(DEFAULT_USERNAME_RE.match(username or ''))
+
+
+def suggest_handles(n=3):
+    """`n` unused names like 'SteadyHeron': no digits, nothing personal."""
+    taken = {name.lower() for name in User.objects.values_list('username', flat=True)}
+    names = [a + b for a in HANDLE_ADJECTIVES for b in HANDLE_NOUNS
+             if (a + b).lower() not in taken]
+    return random.sample(names, min(n, len(names)))
+
+
+def clean_handle(raw, user):
+    """The name `user` asked for, stripped, or ValidationError saying why not."""
+    name = (raw or '').strip()
+    if not 3 <= len(name) <= 20:
+        raise ValidationError('Use 3 to 20 characters.')
+    if not HANDLE_RE.match(name):
+        raise ValidationError('Use letters, numbers and underscores only.')
+    if name.lower() in RESERVED_HANDLES:
+        raise ValidationError("That name isn't available.")
+    if User.objects.filter(username__iexact=name).exclude(pk=user.pk).exists():
+        raise ValidationError('That name is taken. Try another.')
+    return name
