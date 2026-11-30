@@ -157,8 +157,12 @@ class WelcomeScreenTest(TestCase):
         user = self.fresh()
         self.assertEqual((user.username, str(user.sobriety_date), str(user.recovery_start_date)),
                          ('SteadyHeron', '2026-11-01', '2026-11-01'))
-        self.assertTrue(user.has_completed_onboarding)
         self.assertEqual(self.conversions(), {'chose_name', 'completed_onboarding'})
+        # Finishing the screen must not switch on the welcome email sequence:
+        # control members get none, so the arms would differ by six emails.
+        self.assertFalse(user.has_completed_onboarding)
+        self.assertIsNone(user.welcome_email_1_sent)
+        self.assertRedirects(self.client.get(self.url), reverse('accounts:progress'), fetch_redirect_response=False)
 
     def test_bad_name_shows_the_message_and_keeps_what_was_typed(self):
         response = self.client.post(self.url, {'handle': 'a b', 'sobriety_date': '2026-11-01'})
@@ -168,17 +172,26 @@ class WelcomeScreenTest(TestCase):
         self.assertEqual(self.fresh().username, 'Friend1234')
         self.assertFalse(self.fresh().has_completed_onboarding)
 
-    def test_starting_today_sets_todays_date(self):
-        self.client.post(self.url, {'start_today': '1'})
-        self.assertEqual(self.fresh().sobriety_date, timezone.localdate())
+    def test_enter_in_a_field_submits_the_main_button_not_starting_today(self):
+        html = self.client.get(self.url).content.decode()
+        start = html.index('class="welcome-form"')
+        form = html[start:html.index('</form>', start)]
+        submits = [tag for tag in form.split('<button')[1:] if 'type="submit"' in tag.split('>')[0]]
+        self.assertIn('welcome-primary', submits[0])
+        self.assertIn('type="button" class="welcome-secondary"', form)
+
+    def test_a_carried_date_survives_a_stray_start_today(self):
+        User.objects.filter(pk=self.user.pk).update(sobriety_date='2024-03-01')
+        self.client.post(self.url, {'handle': 'SteadyHeron', 'sobriety_date': '2024-03-01', 'start_today': '1'})
+        self.assertEqual(str(self.fresh().sobriety_date), '2024-03-01')
 
     def test_skip_ignores_the_fields_and_is_recorded(self):
         response = self.client.post(self.url, {'skip': '1', 'handle': 'SteadyHeron'})
         self.assertRedirects(response, reverse('accounts:progress'), fetch_redirect_response=False)
         self.assertEqual(self.fresh().username, 'Friend1234')
-        self.assertTrue(self.fresh().has_completed_onboarding)
         self.assertTrue(FeatureEvent.objects.filter(feature='welcome_skipped').exists())
         self.assertEqual(self.conversions(), set())
+        self.assertRedirects(self.client.get(self.url), reverse('accounts:progress'), fetch_redirect_response=False)
 
     def test_a_blank_form_counts_as_a_skip(self):
         self.client.post(self.url, {})
@@ -187,7 +200,7 @@ class WelcomeScreenTest(TestCase):
     def test_future_and_malformed_dates_are_ignored(self):
         future = (timezone.localdate() + timedelta(days=30)).isoformat()
         for raw in (future, 'not-a-date'):
-            User.objects.filter(pk=self.user.pk).update(has_completed_onboarding=False)
+            FeatureEvent.objects.all().delete()       # let the screen be used again
             self.client.post(self.url, {'sobriety_date': raw})
             self.assertIsNone(self.fresh().sobriety_date)
 
@@ -202,3 +215,15 @@ class WelcomeScreenTest(TestCase):
     def test_signed_out_visitor_is_sent_to_login(self):
         self.client.logout()
         self.assertEqual(self.client.get(self.url).status_code, 302)
+
+    def test_copy_makes_no_false_privacy_promise(self):
+        html = self.client.get(self.url).content.decode()
+        self.assertNotIn('real name', html)
+        self.assertIn('Members can see your day count', html)
+
+    def test_losing_a_race_for_a_name_is_a_message_not_an_error_page(self):
+        from unittest import mock
+        from django.db import IntegrityError
+        with mock.patch.object(User, 'save', side_effect=IntegrityError):
+            response = self.client.post(self.url, {'handle': 'SteadyHeron'})
+        self.assertContains(response, 'That name is taken. Try another.')

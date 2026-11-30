@@ -152,7 +152,7 @@ class SetupPagesTest(TestCase):
         self.assertEqual((card['week_count'], card['required_per_week']), (0, 3))
 
     def test_an_empty_submission_asks_again_and_saves_nothing(self):
-        for key, data in (('reason', {'pledge_reason': '  '}), ('focus', {}), ('picture', {})):
+        for key, data in (('reason', {'pledge_reason': '  '}), ('picture', {})):
             self.assertEqual(self.post(key, data).status_code, 200)
         self.assertEqual(FeatureEvent.objects.filter(feature='setup_item').count(), 0)
 
@@ -173,3 +173,56 @@ class SetupPagesTest(TestCase):
         response = self.client.post(reverse('accounts:edit_profile'), data)
         self.assertContains(response, 'Use letters, numbers and underscores only.')
         self.assertEqual(self.fresh().username, 'Friend1234')
+
+    def test_a_member_with_an_older_style_name_can_still_save_settings(self):
+        for legacy in ('john.smith', 'a-b', 'x' * 25, 'admin_old', 'jo'):
+            user = User.objects.create_user(legacy, f'{len(legacy)}{legacy[:2]}@example.com', 'pw')
+            self.client.force_login(user)
+            self.client.post(reverse('accounts:edit_profile'),
+                             {'handle': legacy, 'email': user.email, 'bio': 'saved'})
+            user.refresh_from_db()
+            self.assertEqual((user.username, user.bio), (legacy, 'saved'), legacy)
+
+    def test_edit_profile_says_which_name_members_see_and_links_the_other_pages(self):
+        html = self.client.get(reverse('accounts:edit_profile')).content.decode()
+        self.assertIn('members see it in place of your name', html)
+        self.assertIn(reverse('accounts:setup_item', args=['focus']), html)
+        self.assertIn(reverse('accounts:setup_item', args=['picture']), html)
+
+    def test_name_page_tells_a_member_with_a_first_name_what_others_see(self):
+        User.objects.filter(pk=self.user.pk).update(first_name='Dana')
+        html = self.client.get(reverse('accounts:setup_item', args=['name'])).content.decode()
+        self.assertIn('Members currently see', html)
+        self.assertNotIn('real name', html)
+
+    def test_focus_can_be_cleared_which_removes_the_court_card(self):
+        self.post('focus', {'focus': ['court']})
+        self.assertRedirects(self.post('focus', {}), reverse('accounts:progress'), fetch_redirect_response=False)
+        self.assertEqual(self.fresh().interests, [])
+        self.assertIsNone(self.client.get(reverse('accounts:progress')).context['court_card'])
+
+    def test_copy_is_accurate_about_who_sees_what(self):
+        self.assertContains(self.client.get(reverse('accounts:setup_item', args=['focus'])),
+                            'Other members never see this')
+        self.assertContains(self.client.get(reverse('accounts:setup_item', args=['date'])),
+                            'Members can see your day count')
+
+    def test_a_replaced_picture_is_deleted(self):
+        import os
+        self.post('picture', {'medallion': 'dove'})
+        first = self.fresh().avatar.path
+        self.assertTrue(os.path.exists(first))
+        self.post('picture', {'medallion': 'lighthouse'})
+        self.assertFalse(os.path.exists(first))
+        self.assertTrue(os.path.exists(self.fresh().avatar.path))
+
+    def test_losing_a_race_for_a_name_is_a_message_not_an_error_page(self):
+        from unittest import mock
+        from django.db import IntegrityError
+        with mock.patch.object(User, 'save', side_effect=IntegrityError):
+            response = self.post('name', {'handle': 'SteadyHeron'})
+        self.assertContains(response, 'That name is taken. Try another.')
+
+    def test_suggested_members_page_works_after_choosing_a_focus(self):
+        self.post('focus', {'focus': ['opioids', 'court']})
+        self.assertEqual(self.client.get(reverse('accounts:suggested_users')).status_code, 200)

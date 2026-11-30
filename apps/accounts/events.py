@@ -9,7 +9,7 @@ logger = logging.getLogger(__name__)
 FEATURES = (
     'visit', 'audio_play', 'reflection_view', 'program_day_view',
     'library_view', 'sos_view', 'workbook_download', 'anchor_cap_hit',
-    'welcome_shown', 'welcome_skipped', 'setup_item', 'setup_dismissed',
+    'welcome_shown', 'welcome_done', 'welcome_skipped', 'setup_item', 'setup_dismissed',
 )
 
 

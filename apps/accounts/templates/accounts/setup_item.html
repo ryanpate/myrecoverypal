@@ -23,7 +23,7 @@
         <input type="text" id="handle" name="handle" value="{{ handle }}" maxlength="20" autocomplete="off"
                autocapitalize="off" spellcheck="false" aria-describedby="handleHelp{% if error %} setupError{% endif %}"
                {% if error %}aria-invalid="true"{% endif %}>
-        <p class="setup-help" id="handleHelp">Other members see this name, never your email or real name. Letters, numbers and underscores, 3 to 20 characters.</p>
+        <p class="setup-help" id="handleHelp">{% if user.first_name or user.last_name %}Members currently see "{{ user.get_full_name }}", because you added a first or last name in Settings. Remove it there to show this name. {% else %}Other members see this name, never your email. {% endif %}Letters, numbers and underscores, 3 to 20 characters.</p>
         <div class="setup-suggestions" aria-label="Name ideas">
             {% for name in suggestions %}
             <button type="button" class="setup-chip" data-handle="{{ name }}">{{ name }}</button>
@@ -35,7 +35,7 @@
         <label class="visually-hidden" for="sobriety_date">Your start date</label>
         <input type="date" id="sobriety_date" name="sobriety_date" value="{{ date_value }}" max="{{ today }}"
                aria-describedby="dateHelp{% if error %} setupError{% endif %}" {% if error %}aria-invalid="true"{% endif %}>
-        <p class="setup-help" id="dateHelp">Today counts. You control who sees your date in Settings.</p>
+        <p class="setup-help" id="dateHelp">Today counts. Members can see your day count; you can hide it in Settings.</p>
 
         {% elif item.key == 'reason' %}
         <label class="visually-hidden" for="pledge_reason">Who or what you are doing this for</label>
@@ -69,7 +69,7 @@
             </label>
             {% endfor %}
         </fieldset>
-        <p class="setup-help">Choose any that fit. Only you see this. It picks the program we suggest, and the court option adds a meeting log to Today.</p>
+        <p class="setup-help">Choose any that fit, or none. Other members never see this. It picks the program we suggest and is shared with Anchor, and the court option adds a meeting log to Today.</p>
         {% endif %}
 
         <button type="submit" class="setup-save">Save</button>

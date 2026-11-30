@@ -52,3 +52,21 @@ class HandleTest(TestCase):
         self.assertTrue(is_default_username(generate_unique_username()))
         self.assertFalse(is_default_username('SteadyHeron'))
         self.assertFalse(is_default_username('Friend'))
+
+    def test_names_that_look_official_or_anonymous_are_refused(self):
+        me = User.objects.create_user('Friend1234', 'b@example.com', 'pw')
+        for raw in ('Admin_', 'Support1', 'Support_Team', 'MyRecoveryPal_', 'MyRecoveryPaI',
+                    'Moderator1', 'ProbationOfficer', 'Anonymous', 'someone', 'Staff_Sam', 'Official_News'):
+            with self.assertRaisesMessage(ValidationError, "That name isn't available.", msg=raw):
+                clean_handle(raw, me)
+
+    def test_a_generated_looking_name_cannot_be_claimed(self):
+        """A member who renames frees 'Friend1234'; old links still point at it."""
+        me = User.objects.create_user('SteadyHeron', 'b@example.com', 'pw')
+        with self.assertRaisesMessage(ValidationError, "That name isn't available."):
+            clean_handle('Friend1234', me)
+
+    def test_ordinary_names_near_the_reserved_words_still_work(self):
+        me = User.objects.create_user('Friend1234', 'b@example.com', 'pw')
+        for raw in ('AnchoredSam', 'Sam_91', 'QuietRiver', 'Stanford'):
+            self.assertEqual(clean_handle(raw, me), raw)

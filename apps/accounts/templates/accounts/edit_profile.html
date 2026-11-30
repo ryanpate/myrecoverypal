@@ -44,6 +44,10 @@
             {{ form.location|as_crispy_field }}
             {{ form.bio|as_crispy_field }}
             {{ form.avatar|as_crispy_field }}
+            <p class="help-text">
+                No photo needed: <a href="{% url 'accounts:setup_item' 'picture' %}">use a medallion as your picture</a>.
+                You can also <a href="{% url 'accounts:setup_item' 'focus' %}">change what you're working on</a>.
+            </p>
             {% if user.avatar %}
             <p class="help-text">
                 <i class="fas fa-info-circle"></i>

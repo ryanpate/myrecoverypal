@@ -55,7 +55,25 @@ def generate_unique_username() -> str:
 
 DEFAULT_USERNAME_RE = re.compile(r'^(%s)\d{4,8}$' % '|'.join(WORDLIST))
 HANDLE_RE = re.compile(r'^[A-Za-z0-9_]+$')
-RESERVED_HANDLES = {'admin', 'support', 'staff', 'moderator', 'anchor', 'myrecoverypal'}
+# Names nobody may take. A member-chosen name is new to the product: until
+# now every @name was machine-generated and could not claim to be anyone.
+# RESERVED_STEMS match anywhere in the name, ignoring case, digits and
+# underscores and treating a capital I as an l ('MyRecoveryPaI', 'Support_1').
+RESERVED_STEMS = ('admin', 'support', 'staff', 'moderator', 'official', 'helpdesk',
+                  'recoverypal', 'probation', 'officer')
+# RESERVED_HANDLES match the whole name: the coach's name, and the labels the
+# app prints on anonymous posts.
+RESERVED_HANDLES = {'anchor', 'anonymous', 'someone', 'system', 'everyone'}
+
+
+def _looks_reserved(name):
+    from django.conf import settings
+    lowered = name.lower()
+    official = (getattr(settings, 'OFFICIAL_POST_USERNAME', '') or '').lower()
+    if lowered in RESERVED_HANDLES or (official and lowered == official):
+        return True
+    squashed = re.sub(r'[_0-9]', '', lowered).replace('i', 'l')
+    return any(stem.replace('i', 'l') in squashed for stem in RESERVED_STEMS)
 
 # Calm, plain words. Nothing tied to a substance, a diagnosis or a faith.
 HANDLE_ADJECTIVES = [
@@ -90,8 +108,27 @@ def clean_handle(raw, user):
         raise ValidationError('Use 3 to 20 characters.')
     if not HANDLE_RE.match(name):
         raise ValidationError('Use letters, numbers and underscores only.')
-    if name.lower() in RESERVED_HANDLES:
+    if _looks_reserved(name):
+        raise ValidationError("That name isn't available.")
+    # A generated-looking name ('Friend1234') can only be a member's own: one
+    # that another member gave up may still be in old notification links.
+    if is_default_username(name) and name.lower() != user.username.lower():
         raise ValidationError("That name isn't available.")
     if User.objects.filter(username__iexact=name).exclude(pk=user.pk).exists():
         raise ValidationError('That name is taken. Try another.')
     return name
+
+
+def save_handle(user, name):
+    """Give `user` the (already cleaned) name. False when another member took
+    the same spelling in the moment between the check and the save."""
+    from django.db import IntegrityError, transaction
+    previous = user.username
+    user.username = name
+    try:
+        with transaction.atomic():
+            user.save(update_fields=['username'])
+    except IntegrityError:
+        user.username = previous
+        return False
+    return True

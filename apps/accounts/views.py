@@ -355,14 +355,20 @@ def onboarding_view(request):
 @login_required
 def welcome_view(request):
     """One screen after signup for the welcome arm of the welcome_flow test:
-    pick a name, add a start date. Both are optional."""
+    pick a name, add a start date. Both are optional.
+
+    Finishing it does NOT set has_completed_onboarding: that flag starts the
+    welcome email sequence, which control-arm members do not get, and the two
+    arms must differ only by this screen and the setup list.
+    """
     from datetime import date as date_cls
     from django.core.exceptions import ValidationError
     from .events import record
-    from .username_generator import clean_handle, suggest_handles
+    from .username_generator import clean_handle, save_handle, suggest_handles
 
     user = request.user
-    if user.has_completed_onboarding:
+    if user.has_completed_onboarding or user.feature_events.filter(
+            feature__in=('welcome_done', 'welcome_skipped')).exists():
         return redirect('accounts:progress')
 
     handle = ''
@@ -373,17 +379,14 @@ def welcome_view(request):
         skipping = 'skip' in request.POST
         handle = '' if skipping else request.POST.get('handle', '').strip()
         date_value = '' if skipping else request.POST.get('sobriety_date', '').strip()
-        today = timezone.localdate()
 
         new_date = None
-        if 'start_today' in request.POST:
-            new_date = today
-        elif date_value:
+        if date_value:
             try:
                 parsed = date_cls.fromisoformat(date_value)
             except ValueError:
                 parsed = None
-            if parsed and parsed <= today:   # a future or malformed date is ignored
+            if parsed and parsed <= timezone.localdate():   # a future or malformed date is ignored
                 new_date = parsed
 
         new_name = None
@@ -392,20 +395,21 @@ def welcome_view(request):
                 new_name = clean_handle(handle, user)
             except ValidationError as error:
                 handle_error = error.messages[0]
+            else:
+                if new_name != user.username and not save_handle(user, new_name):
+                    handle_error = 'That name is taken. Try another.'
 
         if not handle_error:
-            if new_name and new_name != user.username:
-                user.username = new_name
-            if new_date:
+            if new_date and new_date != user.sobriety_date:
                 user.sobriety_date = new_date
                 if not user.recovery_start_date:
                     user.recovery_start_date = new_date
-            user.has_completed_onboarding = True
-            user.save()
+                user.save(update_fields=['sobriety_date', 'recovery_start_date'])
             if new_name or new_date:
                 if new_name:
                     welcome.track(user, 'chose_name')
                 welcome.track(user, 'completed_onboarding')
+                record(user, 'welcome_done')
             else:
                 record(user, 'welcome_skipped')
             return redirect('accounts:progress')
@@ -434,7 +438,7 @@ def setup_item_view(request, key):
     from .events import record
     from .image_utils import validate_image
     from .setup_checklist import FOCUS_CHOICES, FOCUS_KEYS, MEDALLIONS, setup_items
-    from .username_generator import clean_handle, is_default_username, suggest_handles
+    from .username_generator import clean_handle, is_default_username, save_handle, suggest_handles
 
     user = request.user
     item = next((i for i in setup_items(user) if i['key'] == key), None)
@@ -448,13 +452,15 @@ def setup_item_view(request, key):
         if key == 'name':
             typed['handle'] = request.POST.get('handle', '').strip()
             try:
-                user.username = clean_handle(typed['handle'], user)
+                name = clean_handle(typed['handle'], user)
             except ValidationError as problem:
                 error = problem.messages[0]
             else:
-                user.save(update_fields=['username'])
-                welcome.track(user, 'chose_name')
-                saved = True
+                if save_handle(user, name):
+                    welcome.track(user, 'chose_name')
+                    saved = True
+                else:
+                    error = 'That name is taken. Try another.'
         elif key == 'date':
             typed['sobriety_date'] = request.POST.get('sobriety_date', '').strip()
             try:
@@ -485,11 +491,18 @@ def setup_item_view(request, key):
                     return HttpResponseBadRequest('Unknown picture')
                 path = finders.find(f'images/badges/home/{medallion}.webp')
                 with open(path, 'rb') as source:
-                    user.avatar.save(f'medallion-{medallion}.webp', ContentFile(source.read()))
+                    data = source.read()
+                # Remove the picture being replaced: a member swapping a photo
+                # for a medallion expects the photo to be gone.
+                if user.avatar:
+                    user.avatar.delete(save=False)
+                user.avatar.save(f'medallion-{medallion}.webp', ContentFile(data))
                 saved = True
             elif photo:
                 is_valid, problem = validate_image(photo)
                 if is_valid:
+                    if user.avatar:
+                        user.avatar.delete(save=False)
                     user.avatar = photo
                     user.save(update_fields=['avatar'])
                     saved = True
@@ -500,12 +513,13 @@ def setup_item_view(request, key):
         elif key == 'focus':
             picked = request.POST.getlist('focus')
             chosen = [k for k in FOCUS_KEYS if k in picked]
-            if chosen:
-                user.interests = chosen
-                user.save(update_fields=['interests'])
-                saved = True
-            else:
-                error = 'Choose at least one.'
+            # An empty choice is allowed: it is how a member takes the court
+            # log back off Today.
+            user.interests = chosen
+            user.save(update_fields=['interests'])
+            if not chosen:
+                return redirect('accounts:progress')
+            saved = True
         if saved:
             record(user, 'setup_item', key)
             return redirect('accounts:progress')
@@ -1811,7 +1825,12 @@ def suggested_users(request):
 
     # 3. Get users with similar interests
     if hasattr(request.user, 'interests') and request.user.interests:
-        user_interests = [i.strip().lower() for i in request.user.interests.split(',') if i.strip()]
+        raw = request.user.interests
+        if isinstance(raw, str):     # very old rows stored a comma-separated string
+            raw = raw.split(',')
+        # 'court' is private: never match members to each other on it.
+        user_interests = [str(i).strip().lower() for i in raw
+                          if str(i).strip() and str(i).strip().lower() != 'court']
         if user_interests:
             from django.db.models import Q
             interest_q = Q()

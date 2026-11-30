@@ -18,7 +18,7 @@
 
         <div class="welcome-field">
             <label for="handle">What should we call you?</label>
-            <p class="welcome-help" id="handleHelp">Other members see this name, never your email or real name. Pick one you'd be glad to hear at a meeting.</p>
+            <p class="welcome-help" id="handleHelp">Other members see this name, never your email. Pick one you'd be glad to hear at a meeting.</p>
             <input type="text" id="handle" name="handle" value="{{ handle }}" maxlength="20"
                    autocomplete="off" autocapitalize="off" spellcheck="false"
                    aria-describedby="handleHelp{% if handle_error %} handleError{% endif %}"
@@ -34,17 +34,17 @@
 
         <div class="welcome-field">
             <label for="sobriety_date">When did you start?</label>
-            <p class="welcome-help" id="dateHelp">Today counts. You can change this any time.</p>
+            <p class="welcome-help" id="dateHelp">Today counts. Members can see your day count; you can hide it in Settings.</p>
             <input type="date" id="sobriety_date" name="sobriety_date" value="{{ date_value }}" max="{{ today }}"
                    aria-describedby="dateHelp">
-            <button type="submit" name="start_today" value="1" class="welcome-secondary">I'm starting today</button>
+            <button type="button" class="welcome-secondary" id="startToday" data-today="{{ today }}">I'm starting today</button>
         </div>
 
         <button type="submit" class="welcome-primary">Go to Today</button>
         <button type="submit" name="skip" value="1" class="welcome-skip tap-target">Skip for now</button>
     </form>
 
-    <p class="welcome-footnote">Members see your name. You control who sees your date in Settings.</p>
+    <p class="welcome-footnote">You can change both of these later in Settings.</p>
     <p class="welcome-footnote"><a class="tap-target" href="{% url 'core:crisis' %}">Need help right now? Crisis resources</a></p>
 </div>
 {% endblock %}
@@ -57,6 +57,11 @@
             input.value = button.dataset.handle;
             input.focus();
         });
+    });
+    // Fills the date; the member still presses "Go to Today" to save it.
+    var startToday = document.getElementById('startToday');
+    startToday.addEventListener('click', function () {
+        document.getElementById('sobriety_date').value = startToday.dataset.today;
     });
 </script>
 {% endblock %}
