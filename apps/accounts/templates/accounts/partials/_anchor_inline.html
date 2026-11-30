@@ -1,0 +1,84 @@
+{% comment %}
+Anchor replying in place after a hard check-in (views.coach_open_from_checkin).
+Free and never limited: it opens a `checkin_support` session.
+
+  open_url  the POST endpoint for this check-in, when it is known at render time
+  autoload  open it as soon as the page loads (the full check-in page)
+
+On Today the check-in script calls window.openAnchorInline(url) instead.
+Styles are in base-inline.css (.anchor-inline).
+{% endcomment %}
+<div class="anchor-inline" id="anchorInline" data-open-url="{{ open_url|default:'' }}" {% if autoload %}data-autoload="1"{% else %}hidden{% endif %}>
+    <h3 class="anchor-inline-title">Anchor</h3>
+    <div class="anchor-inline-thread" id="anchorInlineThread" aria-live="polite">
+        <p class="anchor-inline-msg anchor-inline-msg--anchor" id="anchorInlineOpener">Anchor is reading your check-in…</p>
+    </div>
+    <form class="anchor-inline-form" id="anchorInlineForm" hidden>
+        <label class="visually-hidden" for="anchorInlineText">Write back to Anchor</label>
+        <textarea id="anchorInlineText" rows="2" maxlength="2000" placeholder="Write back, if you want to"></textarea>
+        <button type="submit" class="anchor-inline-send" id="anchorInlineSend">Send to Anchor</button>
+    </form>
+    <a class="anchor-inline-full tap-target" id="anchorInlineFull" href="{{ full_url|default:'#' }}">Open the full conversation</a>
+    <p class="anchor-inline-notice">Anchor is an AI, not a counselor. In crisis, call or text 988.
+        <a class="tap-target" href="tel:988">Call 988</a></p>
+</div>
+<script nonce="{{ csp_nonce }}">
+(function () {
+    var box = document.getElementById('anchorInline');
+    if (!box) return;
+    var csrf = '{{ csrf_token }}';
+    var thread = document.getElementById('anchorInlineThread');
+    var opener = document.getElementById('anchorInlineOpener');
+    var form = document.getElementById('anchorInlineForm');
+    var input = document.getElementById('anchorInlineText');
+    var send = document.getElementById('anchorInlineSend');
+    var sessionId = null, sendUrl = null, opened = false;
+    var QUIET = "I couldn't reply just now. Your message is saved: open the full conversation below.";
+
+    function say(text, who) {
+        var p = document.createElement('p');
+        p.className = 'anchor-inline-msg anchor-inline-msg--' + who;
+        p.textContent = text;
+        thread.appendChild(p);
+        return p;
+    }
+
+    window.openAnchorInline = function (url) {
+        if (opened || !url) return;
+        opened = true;
+        box.hidden = false;
+        fetch(url, { method: 'POST', headers: { 'X-CSRFToken': csrf } })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (!data.session_id) throw new Error('no session');
+                sessionId = data.session_id;
+                sendUrl = data.send_url;
+                opener.textContent = data.opener;
+                form.hidden = false;
+            })
+            .catch(function () {
+                opener.textContent = "I'm here. Open the full conversation below and we can talk.";
+            });
+    };
+
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var text = input.value.trim();
+        if (!text || !sessionId) return;
+        say(text, 'you');
+        input.value = '';
+        send.disabled = true;
+        var reply = say('…', 'anchor');
+        var body = new FormData();
+        body.append('session_id', sessionId);
+        body.append('message', text);
+        fetch(sendUrl, { method: 'POST', headers: { 'X-CSRFToken': csrf }, body: body })
+            .then(function (r) { return r.json(); })
+            .then(function (data) { reply.textContent = data.response || QUIET; })
+            .catch(function () { reply.textContent = QUIET; })
+            .then(function () { send.disabled = false; });
+    });
+
+    if (box.dataset.autoload === '1') window.openAnchorInline(box.dataset.openUrl);
+})();
+</script>

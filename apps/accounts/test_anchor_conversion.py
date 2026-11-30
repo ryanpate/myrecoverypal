@@ -185,7 +185,9 @@ class CheckinConfirmationTest(TestCase):
         self.client.force_login(self.user)
         resp = self.client.get(reverse('accounts:checkin_confirmation') + f'?checkin={checkin.id}')
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, 'talk it through with Anchor')
+        # Anchor now replies in place on this page (partials/_anchor_inline.html).
+        self.assertContains(resp, 'id="anchorInline"')
+        self.assertContains(resp, reverse('accounts:coach_open_from_checkin', args=[checkin.id]))
 
     def test_card_hidden_when_calm(self):
         from django.urls import reverse

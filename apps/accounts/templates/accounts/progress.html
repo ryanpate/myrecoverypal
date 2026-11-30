@@ -206,9 +206,7 @@
 
     <div id="homeAnchorPrompt" style="display:none; border:1px solid #1e4d8b; background:var(--bg-light, #f4f8fc); border-radius:12px; padding:14px; margin:0 auto 14px; text-align:center;">
         <div style="color:var(--brand-text, #1e4d8b); font-weight:600; margin-bottom:6px;">Today sounds heavy.</div>
-        <a id="homeAnchorLink" href="#" style="background:var(--cta-bg, #1e4d8b); color:#fff; padding:9px 18px; border-radius:999px; text-decoration:none; font-weight:600; display:inline-block; --heading-color: currentColor;">
-            Talk it through with Anchor
-        </a>
+        {% include 'accounts/partials/_anchor_inline.html' %}
         <div id="homeSupportAudio" class="support-audio" style="display:none; margin-top:12px; padding-top:10px; border-top:1px solid rgba(30,77,139,0.18);">
             <p class="support-audio-or" style="font-size:0.9rem; margin:0 0 0.35rem; color:var(--brand-text, #1e4d8b);">Or press play and let a voice talk you through it:</p>
             <p style="margin:0 0 0.6rem; font-size:0.95rem; color:var(--brand-text, #1e4d8b);"><i class="fas fa-headphones" aria-hidden="true"></i>
@@ -1061,11 +1059,13 @@
                 }
                 if (doneBar) { doneBar.style.display = ''; }
                 if (data.needs_support && data.coach_url) {
-                    var link = document.getElementById('homeAnchorLink');
+                    var link = document.getElementById('anchorInlineFull');
                     var prompt = document.getElementById('homeAnchorPrompt');
                     if (link && prompt) {
                         link.href = data.coach_url;
                         prompt.style.display = 'block';
+                        // Anchor replies here, in place.
+                        if (window.openAnchorInline) window.openAnchorInline(data.coach_open_url);
                     }
                     var sa = data.support_audio, saBox = document.getElementById('homeSupportAudio');
                     if (sa && saBox) {
