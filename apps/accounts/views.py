@@ -80,6 +80,8 @@ def register_view(request):
                     }
                 )
                 welcome.variant_for(user)  # A/B: welcome screen or straight to Today
+                from .signals import queue_welcome_email
+                queue_welcome_email(user)   # the six-email welcome sequence starts here
 
                 # Apply funnel promo if user came from /journal-bonus
                 journal_promo = request.session.pop('journal_promo', None)
@@ -197,6 +199,8 @@ def register_view(request):
                 }
             )
             welcome.variant_for(user)  # A/B: welcome screen or straight to Today
+            from .signals import queue_welcome_email
+            queue_welcome_email(user)   # the six-email welcome sequence starts here
 
             # Apply funnel promo if user came from /journal-bonus
             journal_promo = request.session.pop('journal_promo', None)
@@ -362,9 +366,10 @@ def welcome_view(request):
     """One screen after signup for the welcome arm of the welcome_flow test:
     pick a name, add a start date. Both are optional.
 
-    Finishing it does NOT set has_completed_onboarding: that flag starts the
-    welcome email sequence, which control-arm members do not get, and the two
-    arms must differ only by this screen and the setup list.
+    Finishing it does not set has_completed_onboarding (the old wizard's
+    flag): the screen is remembered with welcome_done / welcome_skipped
+    events, so the two arms differ only by this screen and the setup list.
+    Both arms get the welcome emails from signup.
     """
     from datetime import date as date_cls
     from django.core.exceptions import ValidationError

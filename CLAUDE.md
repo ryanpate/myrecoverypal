@@ -131,6 +131,8 @@ send_email(
 python manage.py test_email recipient@example.com --resend-api
 ```
 
+**Welcome sequence:** every new signup gets it since 2026-11-30. `register_view` calls `signals.queue_welcome_email(user)`, which queues E1 five minutes out; E2 to E6 follow from E1's send date (`email_sequences.ONBOARDING_EMAILS`). Before that date it only started when the old onboarding wizard was finished, and nothing linked to the wizard, so no new member received it.
+
 **Celery Beat Schedule:**
 - `send_welcome_emails_day_3`: Daily at 10:00 AM
 - `send_welcome_emails_day_7`: Daily at 10:15 AM
