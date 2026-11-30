@@ -1741,3 +1741,62 @@
     color: #fff;
     justify-content: flex-start;
 }
+
+/* ---- Today's reading, inside the pledge card (partials/_todays_reading.html) ---- */
+.todays-reading {
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border-color);
+    text-align: left;
+}
+
+.todays-reading-title {
+    font-size: var(--text-md);
+    margin: 0;
+    color: var(--text-dark);
+}
+
+.todays-reading-title:focus {
+    outline: none;
+}
+
+.todays-reading-meta {
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+    margin: 0.15rem 0 0.6rem;
+}
+
+.todays-reading-excerpt {
+    font-size: var(--text-base);
+    color: var(--text-dark);
+    margin: 0 0 1rem;
+}
+
+.todays-reading-actions {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.todays-reading-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 1.5rem;
+    font-weight: 700;
+    color: #fff;
+    background: var(--cta-bg);
+    border-radius: var(--radius-btn);
+    text-decoration: none;
+}
+
+.todays-reading-btn:hover {
+    color: #fff;
+    background: var(--cta-bg-hover);
+}
+
+.todays-reading-link {
+    font-weight: 600;
+    color: var(--text-link);
+}

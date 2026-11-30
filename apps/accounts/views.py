@@ -1122,10 +1122,12 @@ def pledge_today(request):
     Deliberately does NOT touch DailyCheckIn / mood analytics."""
     DailyPledge.objects.get_or_create(user=request.user, date=timezone.localdate())
     welcome.track(request.user, 'first_pledge')
+    from .today import todays_reading
     return JsonResponse({
         'success': True,
         'pledged': True,
         'streak': request.user.get_pledge_streak(),
+        'reading': todays_reading(),
     })
 
 
@@ -1729,6 +1731,8 @@ def progress_view(request):
     context['court_card'] = court_card(request.user)
     from apps.accounts.setup_checklist import setup_summary
     context['setup'] = setup_summary(request.user)
+    from apps.accounts.today import todays_reading
+    context['todays_reading'] = todays_reading()
 
     return render(request, 'accounts/progress.html', context)
 

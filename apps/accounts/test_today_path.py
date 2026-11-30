@@ -61,3 +61,49 @@ class TodayOrderTest(TestCase):
         self.assertIn('milestone-celebration', html)
         self.assertNotIn('class="counter-strip"', html)
         self.assertLess(html.index('milestone-celebration'), html.index('id="pledgeCard"'))
+
+
+@override_settings(PREPEND_WWW=False, SECURE_SSL_REDIRECT=False)
+class PledgeRevealsReadingTest(TestCase):
+    def setUp(self):
+        from resources.reflections import todays_reflection
+        self.reflection = todays_reflection()
+        self.user = User.objects.create_user('Friend1234', 'f@example.com', 'pw')
+        self.client.force_login(self.user)
+
+    def reading_block(self):
+        html = self.client.get(reverse('accounts:progress')).content.decode()
+        start = html.index('id="todaysReading"')
+        return html[html.rindex('<', 0, start):html.index('id="pledgeActions"')]
+
+    def test_reading_is_hidden_until_the_pledge(self):
+        block = self.reading_block()
+        self.assertIn('hidden', block[:block.index('>')])
+        self.assertIn(self.reflection.title, block)
+
+    def test_reading_shows_after_the_pledge_and_sits_inside_the_pledge_card(self):
+        self.client.post(reverse('accounts:pledge_today'))
+        html = self.client.get(reverse('accounts:progress')).content.decode()
+        block = self.reading_block()
+        self.assertNotIn('hidden', block[:block.index('>')])
+        self.assertIn("Today's reading", block)
+        self.assertIn(reverse('resources:reflection_detail', args=[self.reflection.slug]), block)
+        self.assertLess(html.index('id="pledgeDone"'), html.index('id="todaysReading"'))
+        self.assertLess(html.index('id="todaysReading"'), html.index('id="checkinFormCard"'))
+
+    def test_no_lock_or_premium_label_on_todays_reading(self):
+        block = self.reading_block()
+        self.assertNotIn('Premium', block)
+        self.assertNotIn('🔒', block)
+
+    def test_pledge_response_carries_the_reading(self):
+        data = self.client.post(reverse('accounts:pledge_today')).json()
+        self.assertEqual(data['reading']['url'],
+                         reverse('resources:reflection_detail', args=[self.reflection.slug]))
+        self.assertEqual(data['reading']['title'], self.reflection.title)
+
+    def test_excerpt_is_short_and_ends_on_a_word(self):
+        from apps.accounts.today import todays_reading
+        excerpt = todays_reading()['excerpt']
+        self.assertLessEqual(len(excerpt), 141)
+        self.assertTrue(self.reflection.preview.startswith(excerpt.rstrip('…').rstrip()))

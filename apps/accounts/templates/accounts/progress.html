@@ -97,6 +97,7 @@
         <div class="pledge-done" id="pledgeDone" {% if not pledged_today %}hidden{% endif %}>
             ✅ Pledged today — see you tomorrow.
         </div>
+        {% include 'accounts/partials/_todays_reading.html' %}
 
         <p class="pledge-note-display" id="pledgeNoteDisplay" {% if not pledge_note %}hidden{% endif %}>{{ pledge_note }}</p>
         <div class="pledge-photo-display" id="pledgePhotoDisplay" {% if not pledge_photo_url %}hidden{% endif %}>
@@ -548,6 +549,13 @@
             if (done) done.hidden = false;
             const actions = document.getElementById('pledgeActions');
             if (actions) actions.hidden = false;
+            // The pledge leads somewhere: today's reading opens in place.
+            const reading = document.getElementById('todaysReading');
+            if (reading) {
+                reading.hidden = false;
+                const title = document.getElementById('todaysReadingTitle');
+                if (title) title.focus({ preventScroll: true });
+            }
             if (window.MRPNative && window.MRPNative.hapticSuccess) {
                 window.MRPNative.hapticSuccess();
             }
