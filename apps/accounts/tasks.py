@@ -393,8 +393,10 @@ COACH_FOLLOWUP_LOCAL_HOUR = 10
 def _email_coach_followup(user, link):
     """Tell the member by email that Anchor left a note: most members never
     reopen the app to see the card, and web members get no push. The email
-    carries no reason and none of Anchor's words. Never raises."""
-    if not user.email_notifications or not user.email:
+    carries no reason and none of Anchor's words. Never raises. It has its
+    own off switch (anchor_followup_emails) so a member can stop these
+    without losing reminders and push."""
+    if not (user.email_notifications and user.anchor_followup_emails and user.email):
         return
     try:
         site_url = getattr(settings, 'SITE_URL', 'https://www.myrecoverypal.com')
@@ -402,13 +404,16 @@ def _email_coach_followup(user, link):
             'note_url': f'{site_url}{link}',
             'site_url': site_url,
         })
-        send_email(
+        ok, error = send_email(
             subject='A note from Anchor',
             plain_message=(f'Anchor left you a note on MyRecoveryPal.\n\nRead it: {site_url}{link}\n\n'
-                           f'Turn these emails off in Settings, under Email Preferences: {site_url}/accounts/edit-profile/'),
+                           f'To stop these, untick "Email me when Anchor leaves a note" in Settings, '
+                           f'under Email Preferences: {site_url}/accounts/edit-profile/'),
             html_message=html_message,
             recipient_email=user.email,
         )
+        if not ok:
+            logger.error(f"Anchor follow-up email not sent for user {user.id}: {error}")
     except Exception as e:
         logger.error(f"Anchor follow-up email failed for user {user.id}: {e}")
 
@@ -462,10 +467,13 @@ def send_coach_followups():
                 title='Anchor checked in on you', message='How are you doing today?',
                 link=link,
             )
-            PushNotificationService._send_push(
-                recipient=user, notification_type='coach_followup',
-                data={'type': 'coach_followup', 'link': link},
-            )
+            try:
+                PushNotificationService._send_push(
+                    recipient=user, notification_type='coach_followup',
+                    data={'type': 'coach_followup', 'link': link},
+                )
+            except Exception as e:  # the email below must not depend on the push
+                logger.error(f"Anchor follow-up push failed for user {user.id}: {e}")
             _email_coach_followup(user, link)
             sent += 1
         except Exception as e:

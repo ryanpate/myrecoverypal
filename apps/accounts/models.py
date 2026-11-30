@@ -127,6 +127,8 @@ class User(AbstractUser):
 
     # Email settings
     email_notifications = models.BooleanField(default=True)
+    # The emailed "A note from Anchor" the morning after a hard check-in.
+    anchor_followup_emails = models.BooleanField(default=True)
     newsletter_subscriber = models.BooleanField(default=True)
     marketing_emails_enabled = models.BooleanField(
         default=True,
