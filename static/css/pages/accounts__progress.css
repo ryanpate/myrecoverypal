@@ -1609,11 +1609,13 @@
 
 /* ---- "Make it yours" setup list (partials/_setup_checklist.html) ---- */
 .setup-card {
+    width: calc(100% - 2rem);
+    max-width: 968px;
     background: var(--card-bg);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-lg);
     padding: 1rem 1.25rem 0.5rem;
-    margin: 0 0 1.25rem;
+    margin: 0 auto 1.25rem;
 }
 
 .setup-card-head {
@@ -1803,7 +1805,8 @@
 
 /* ---- One suggested action after the check-in (partials/_next_action.html) ---- */
 .next-action {
-    max-width: 1000px;
+    width: calc(100% - 2rem);
+    max-width: 968px;
     margin: 0 auto 1.25rem;
     padding: 1.1rem 1.25rem 1.25rem;
     background: var(--card-bg);
