@@ -57,23 +57,39 @@ DEFAULT_USERNAME_RE = re.compile(r'^(%s)\d{4,8}$' % '|'.join(WORDLIST))
 HANDLE_RE = re.compile(r'^[A-Za-z0-9_]+$')
 # Names nobody may take. A member-chosen name is new to the product: until
 # now every @name was machine-generated and could not claim to be anyone.
-# RESERVED_STEMS match anywhere in the name, ignoring case, digits and
-# underscores and treating a capital I as an l ('MyRecoveryPaI', 'Support_1').
+# RESERVED_STEMS match anywhere in the name, ignoring case and underscores,
+# reading look-alike digits as letters and a capital I as an l
+# ('MyRecoveryPaI', 'Support_1', 'Adm1n').
 RESERVED_STEMS = ('admin', 'support', 'staff', 'moderator', 'official', 'helpdesk',
                   'recoverypal', 'probation', 'officer')
-# RESERVED_HANDLES match the whole name: the coach's name, and the labels the
-# app prints on anonymous posts.
+# RESERVED_HANDLES match the whole name after the same clean-up ('Anchor_',
+# 'An0nymous'): the coach's name, and the labels the app prints on
+# anonymous posts.
 RESERVED_HANDLES = {'anchor', 'anonymous', 'someone', 'system', 'everyone'}
+
+
+# Digits that read as letters: 'Adm1n', '5upport', 'M0derator'.
+LOOKALIKE_DIGITS = str.maketrans('013457', 'oleast')
+
+
+def _name_forms(name):
+    """The spellings of `name` a reader could take it for: underscores gone,
+    look-alike digits read as letters or dropped, and i read as l."""
+    lowered = name.lower().replace('_', '')
+    as_letters = re.sub(r'\d', '', lowered.translate(LOOKALIKE_DIGITS))
+    digits_dropped = re.sub(r'\d', '', lowered)
+    return {form.replace('i', 'l') for form in (as_letters, digits_dropped)}
 
 
 def _looks_reserved(name):
     from django.conf import settings
-    lowered = name.lower()
-    official = (getattr(settings, 'OFFICIAL_POST_USERNAME', '') or '').lower()
-    if lowered in RESERVED_HANDLES or (official and lowered == official):
+    forms = _name_forms(name)
+    official = getattr(settings, 'OFFICIAL_POST_USERNAME', '') or ''
+    whole_names = set(RESERVED_HANDLES) | ({official.lower()} if official else set())
+    if any(_name_forms(reserved) & forms for reserved in whole_names):
         return True
-    squashed = re.sub(r'[_0-9]', '', lowered).replace('i', 'l')
-    return any(stem.replace('i', 'l') in squashed for stem in RESERVED_STEMS)
+    return any(stem.replace('i', 'l') in form for stem in RESERVED_STEMS for form in forms)
+
 
 # Calm, plain words. Nothing tied to a substance, a diagnosis or a faith.
 HANDLE_ADJECTIVES = [

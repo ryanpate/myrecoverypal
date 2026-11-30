@@ -70,3 +70,20 @@ class HandleTest(TestCase):
         me = User.objects.create_user('Friend1234', 'b@example.com', 'pw')
         for raw in ('AnchoredSam', 'Sam_91', 'QuietRiver', 'Stanford'):
             self.assertEqual(clean_handle(raw, me), raw)
+
+    def test_look_alike_digits_and_padding_do_not_get_past_the_reserved_names(self):
+        me = User.objects.create_user('Friend1234', 'b@example.com', 'pw')
+        for raw in ('Adm1n', 'adm1n_team', '5upport', 'Supp0rt', '5taff', 'M0derator', '0fficial',
+                    'MyRec0veryPal', 'Anchor_', 'Anchor1', '_anchor_', 'An0nymous', 'S0me0ne', 'Sy5tem'):
+            with self.assertRaisesMessage(ValidationError, "That name isn't available.", msg=raw):
+                clean_handle(raw, me)
+
+    def test_generated_names_and_suggestions_are_not_caught_by_the_look_alike_check(self):
+        from apps.accounts.username_generator import (
+            HANDLE_ADJECTIVES, HANDLE_NOUNS, WORDLIST, _looks_reserved)
+        for word in WORDLIST:
+            for digits in ('1234', '4057', '5731', '0000', '13457'):
+                self.assertFalse(_looks_reserved(word + digits), word + digits)
+        for adjective in HANDLE_ADJECTIVES:
+            for noun in HANDLE_NOUNS:
+                self.assertFalse(_looks_reserved(adjective + noun), adjective + noun)
