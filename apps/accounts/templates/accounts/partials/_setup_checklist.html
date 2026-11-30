@@ -1,0 +1,34 @@
+{% comment %}
+"Make it yours" on Today: five small profile items for the welcome arm of the
+welcome_flow test (apps/accounts/setup_checklist.py). `setup` is None when
+there is nothing to show. Styles are in accounts__progress.css.
+{% endcomment %}
+{% if setup %}
+<section class="setup-card" aria-labelledby="setupTitle">
+    <div class="setup-card-head">
+        <h2 class="setup-card-title" id="setupTitle">Make it yours · {{ setup.done }} of {{ setup.total }}</h2>
+        <form method="post" action="{% url 'accounts:setup_dismiss' %}">
+            {% csrf_token %}
+            <button type="submit" class="setup-card-hide tap-target" aria-label="Hide this list">&times;</button>
+        </form>
+    </div>
+    <ul class="setup-list">
+        {% for item in setup.items %}
+        <li class="setup-item{% if item.done %} is-done{% endif %}">
+            {% if item.done %}
+            <span class="setup-item-row">
+                <i class="fas fa-circle-check" aria-hidden="true"></i>
+                <span class="setup-item-text"><span class="setup-item-label">{{ item.label }}</span><span class="visually-hidden"> (done)</span></span>
+            </span>
+            {% else %}
+            <a class="setup-item-row" href="{{ item.url }}">
+                <i class="far fa-circle" aria-hidden="true"></i>
+                <span class="setup-item-text"><span class="setup-item-label">{{ item.label }}</span><span class="setup-item-hint">{{ item.hint }}</span></span>
+                <i class="fas fa-chevron-right setup-item-go" aria-hidden="true"></i>
+            </a>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}

@@ -183,7 +183,7 @@
     <link rel="stylesheet" href="{% static 'css/base-inline.css' %}">
 </head>
 
-<body>
+<body{% if bare_page %} class="bare-page"{% endif %}>
     <!-- Native App Loading Overlay (hidden on web) -->
     <div id="nativeSplashOverlay" class="native-splash-overlay" style="display:none;">
         <div class="native-splash-content">

@@ -9,8 +9,22 @@ logger = logging.getLogger(__name__)
 FEATURES = (
     'visit', 'audio_play', 'reflection_view', 'program_day_view',
     'library_view', 'sos_view', 'workbook_download', 'anchor_cap_hit',
-    'welcome_shown', 'welcome_skipped', 'setup_item', 'setup_dismissed',
+    'welcome_shown', 'welcome_done', 'welcome_skipped', 'setup_item', 'setup_dismissed',
 )
+
+
+def record_visit(user):
+    """A member opened Today. Also marks the welcome test's return events:
+    a visit 1 to 3 days after signup, and one 7 to 13 days after."""
+    created = record(user, 'visit')
+    if getattr(user, 'is_authenticated', False):
+        from . import welcome
+        days = (timezone.localdate() - timezone.localtime(user.date_joined).date()).days
+        if 1 <= days <= 3:
+            welcome.track(user, 'day_1_return')
+        elif 7 <= days <= 13:
+            welcome.track(user, 'day_7_return')
+    return created
 
 
 def record(user, feature, slug=''):

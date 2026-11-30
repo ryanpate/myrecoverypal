@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Welcome - MyRecoveryPal{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/accounts__welcome.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="welcome">
+    <img class="welcome-logo" src="{% static 'images/icon-180.png' %}" alt="MyRecoveryPal" width="56" height="56">
+    <h1 class="welcome-title">Two quick things, then you're in</h1>
+
+    <form method="post" class="welcome-form" novalidate>
+        {% csrf_token %}
+
+        <div class="welcome-field">
+            <label for="handle">What should we call you?</label>
+            <p class="welcome-help" id="handleHelp">Other members see this name, never your email. Pick one you'd be glad to hear at a meeting.</p>
+            <input type="text" id="handle" name="handle" value="{{ handle }}" maxlength="20"
+                   autocomplete="off" autocapitalize="off" spellcheck="false"
+                   aria-describedby="handleHelp{% if handle_error %} handleError{% endif %}"
+                   {% if handle_error %}aria-invalid="true"{% endif %}>
+            {% if handle_error %}<p class="welcome-error" id="handleError" role="alert">{{ handle_error }}</p>{% endif %}
+            <div class="welcome-suggestions" aria-label="Name ideas">
+                {% for name in suggestions %}
+                <button type="button" class="welcome-suggestion" data-handle="{{ name }}">{{ name }}</button>
+                {% endfor %}
+                <a class="welcome-more tap-target" href="{% url 'accounts:welcome' %}">Show three more</a>
+            </div>
+        </div>
+
+        <div class="welcome-field">
+            <label for="sobriety_date">When did you start?</label>
+            <p class="welcome-help" id="dateHelp">Today counts. Members can see your day count; you can hide it in Settings.</p>
+            <input type="date" id="sobriety_date" name="sobriety_date" value="{{ date_value }}" max="{{ today }}"
+                   aria-describedby="dateHelp">
+            <button type="button" class="welcome-secondary" id="startToday" data-today="{{ today }}">I'm starting today</button>
+        </div>
+
+        <button type="submit" class="welcome-primary">Go to Today</button>
+        <button type="submit" name="skip" value="1" class="welcome-skip tap-target">Skip for now</button>
+    </form>
+
+    <p class="welcome-footnote">You can change both of these later in Settings.</p>
+    <p class="welcome-footnote"><a class="tap-target" href="{% url 'core:crisis' %}">Need help right now? Crisis resources</a></p>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script nonce="{{ csp_nonce }}">
+    document.querySelectorAll('.welcome-suggestion').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var input = document.getElementById('handle');
+            input.value = button.dataset.handle;
+            input.focus();
+        });
+    });
+    // Fills the date; the member still presses "Go to Today" to save it.
+    var startToday = document.getElementById('startToday');
+    startToday.addEventListener('click', function () {
+        document.getElementById('sobriety_date').value = startToday.dataset.today;
+    });
+</script>
+{% endblock %}

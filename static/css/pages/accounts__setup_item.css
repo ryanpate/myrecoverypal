@@ -1,0 +1,159 @@
+/* Styles for accounts/setup_item.html: one profile field per page. */
+.setup-page {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 1rem 1.25rem 3rem;
+}
+
+.setup-back {
+    font-size: var(--text-sm);
+    color: var(--text-link);
+    gap: 0.4rem;
+    text-decoration: none;
+}
+
+.setup-title {
+    font-size: var(--text-xl);
+    margin: 0.75rem 0 0.25rem;
+}
+
+.setup-hint,
+.setup-help {
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+}
+
+.setup-hint {
+    margin: 0 0 1.5rem;
+}
+
+.setup-help {
+    margin: 0.6rem 0 0;
+}
+
+.setup-page input[type="text"],
+.setup-page input[type="date"] {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.6rem 0.9rem;
+    font-size: var(--text-base);
+    color: var(--text-dark);
+    background: var(--card-bg, #fff);
+    border: 1px solid var(--text-faint);
+    border-radius: 12px;
+}
+
+.setup-error {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--danger-text);
+    margin: 0 0 0.75rem;
+}
+
+.setup-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+.setup-chip {
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--text-dark);
+    background: transparent;
+    border: 1px solid var(--text-faint);
+    border-radius: var(--radius-btn);
+    cursor: pointer;
+}
+
+.setup-more {
+    font-size: var(--text-sm);
+    color: var(--text-link);
+}
+
+.setup-fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+}
+
+.setup-legend,
+.setup-upload-label {
+    display: block;
+    font-size: var(--text-base);
+    font-weight: 700;
+    color: var(--text-dark);
+    margin: 0 0 0.75rem;
+    padding: 0;
+}
+
+.setup-upload-label {
+    margin-top: 1.5rem;
+}
+
+.setup-medallions {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+    gap: 0.75rem;
+}
+
+.setup-medallion {
+    display: block;
+    cursor: pointer;
+    border-radius: 50%;
+    line-height: 0;
+}
+
+.setup-medallion img {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    border: 3px solid transparent;
+}
+
+.setup-medallion input:checked + img {
+    border-color: var(--cta-bg);
+}
+
+.setup-medallion input:focus-visible + img {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+.setup-check {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 48px;
+    font-size: var(--text-base);
+    color: var(--text-dark);
+    cursor: pointer;
+}
+
+.setup-check input {
+    width: 22px;
+    height: 22px;
+    flex: none;
+}
+
+.setup-save {
+    display: block;
+    width: 100%;
+    min-height: 52px;
+    margin-top: 1.75rem;
+    font-size: var(--text-base);
+    font-weight: 700;
+    color: #fff;
+    background: var(--cta-bg);
+    border: 0;
+    border-radius: var(--radius-btn);
+    cursor: pointer;
+}
+
+.setup-save:hover {
+    background: var(--cta-bg-hover);
+}

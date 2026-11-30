@@ -252,6 +252,8 @@ Tracks onboarding flow experiments with these variants:
 
 **Trial-type test** (`apps/accounts/trial_experiment.py`): card-required 7-day trial at checkout (control) vs. a 7-day no-card Premium trial at signup. Start it with `python manage.py init_trial_test` and stop it with `--stop`. Read results with `python manage.py trial_test_report`. Only members who sign up while it runs are assigned. Judge on paid conversion plus week-2 retention.
 
+**Welcome test** (`apps/accounts/welcome.py`): landing on Today after signup (control) vs. a one-screen welcome (pick a name, add a start date) plus a five-item "Make it yours" list on Today (`setup_checklist.py`). Start it with `python manage.py init_welcome_test` and stop it with `--stop`. Read it in section 8 of `python manage.py engagement_report`. Only members who sign up while it runs are assigned; a signup from a court page or a Dry January link keeps its destination. Decide on 2027-03-15: judge on chosen names, start dates, members with nothing in their first 7 days, and week-1 return visits.
+
 **Key conversions tracked:**
 - started_onboarding, completed_step_1-5, completed_onboarding
 - followed_user, first_post, first_checkin

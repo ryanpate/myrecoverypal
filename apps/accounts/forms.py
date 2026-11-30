@@ -249,6 +249,32 @@ class CustomUserCreationFormWithInvite(UserCreationForm):
 
         return user
 class UserProfileForm(forms.ModelForm):
+    # The member's username, shown to them as their name. Not a model field
+    # on this form, so it is validated and saved by hand below.
+    handle = forms.CharField(
+        required=False, max_length=150, label='Name',
+        help_text='The name other members see, unless you add a first or last name below. '
+                  'Letters, numbers and underscores, 3 to 20 characters.')
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['handle'].initial = self.instance.username
+        self.fields['first_name'].help_text = (
+            'Optional. If you add a first or last name, members see it in place of your name above.')
+
+    def clean_handle(self):
+        from apps.accounts.username_generator import clean_handle
+        raw = self.cleaned_data.get('handle', '').strip()
+        # Left blank or left alone: keep the current name. Names chosen before
+        # these rules existed (dots, dashes, longer ones) must keep saving.
+        if not raw or raw == self.instance.username:
+            return self.instance.username
+        return clean_handle(raw, self.instance)
+
+    def save(self, commit=True):
+        self.instance.username = self.cleaned_data['handle']
+        return super().save(commit=commit)
+
     class Meta:
         model = User
         fields = [

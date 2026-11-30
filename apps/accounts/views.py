@@ -42,6 +42,7 @@ from .payment_models import Subscription
 from .ab_testing import ABTestingService
 from apps.core.analytics import queue_ga_event
 from . import dry_january
+from . import welcome
 
 
 def register_view(request):
@@ -78,6 +79,7 @@ def register_view(request):
                         'status': 'active',
                     }
                 )
+                welcome.variant_for(user)  # A/B: welcome screen or straight to Today
 
                 # Apply funnel promo if user came from /journal-bonus
                 journal_promo = request.session.pop('journal_promo', None)
@@ -153,11 +155,11 @@ def register_view(request):
                     return redirect('accounts:progress')
 
                 # Send them back to what they were doing (e.g. the court
-                # meeting log), else to the progress home.
+                # meeting log), else to the welcome screen or the progress home.
                 next_url = request.session.pop('register_next', '')
                 if next_url:
                     return redirect(next_url)
-                return redirect('accounts:progress')
+                return redirect(welcome.destination_after_signup(user))
         else:
             from django.utils.http import url_has_allowed_host_and_scheme
             next_url = request.GET.get('next', '')
@@ -194,6 +196,7 @@ def register_view(request):
                     'status': 'active',
                 }
             )
+            welcome.variant_for(user)  # A/B: welcome screen or straight to Today
 
             # Apply funnel promo if user came from /journal-bonus
             journal_promo = request.session.pop('journal_promo', None)
@@ -254,8 +257,7 @@ def register_view(request):
                 except Exception:
                     pass
 
-            # Redirect to social feed - onboarding is now progressive
-            return redirect('accounts:progress')
+            return redirect(welcome.destination_after_signup(user))
     else:
         # Pre-fill invite code if provided in URL
         initial = {'invite_code': invite_code} if invite_code else {}
@@ -348,6 +350,200 @@ def onboarding_view(request):
         context['recovery_stage_choices'] = []
 
     return render(request, 'accounts/onboarding.html', context)
+
+
+@login_required
+def welcome_view(request):
+    """One screen after signup for the welcome arm of the welcome_flow test:
+    pick a name, add a start date. Both are optional.
+
+    Finishing it does NOT set has_completed_onboarding: that flag starts the
+    welcome email sequence, which control-arm members do not get, and the two
+    arms must differ only by this screen and the setup list.
+    """
+    from datetime import date as date_cls
+    from django.core.exceptions import ValidationError
+    from .events import record
+    from .username_generator import clean_handle, save_handle, suggest_handles
+
+    user = request.user
+    if user.has_completed_onboarding or user.feature_events.filter(
+            feature__in=('welcome_done', 'welcome_skipped')).exists():
+        return redirect('accounts:progress')
+
+    handle = ''
+    date_value = user.sobriety_date.isoformat() if user.sobriety_date else ''
+    handle_error = ''
+
+    if request.method == 'POST':
+        skipping = 'skip' in request.POST
+        handle = '' if skipping else request.POST.get('handle', '').strip()
+        date_value = '' if skipping else request.POST.get('sobriety_date', '').strip()
+
+        new_date = None
+        if date_value:
+            try:
+                parsed = date_cls.fromisoformat(date_value)
+            except ValueError:
+                parsed = None
+            if parsed and parsed <= timezone.localdate():   # a future or malformed date is ignored
+                new_date = parsed
+
+        new_name = None
+        if handle:
+            try:
+                new_name = clean_handle(handle, user)
+            except ValidationError as error:
+                handle_error = error.messages[0]
+            else:
+                if new_name != user.username and not save_handle(user, new_name):
+                    handle_error = 'That name is taken. Try another.'
+
+        if not handle_error:
+            if new_date and new_date != user.sobriety_date:
+                user.sobriety_date = new_date
+                if not user.recovery_start_date:
+                    user.recovery_start_date = new_date
+                user.save(update_fields=['sobriety_date', 'recovery_start_date'])
+            if new_name or new_date:
+                if new_name:
+                    welcome.track(user, 'chose_name')
+                welcome.track(user, 'completed_onboarding')
+                record(user, 'welcome_done')
+            else:
+                record(user, 'welcome_skipped')
+            return redirect('accounts:progress')
+    else:
+        record(user, 'welcome_shown')
+
+    return render(request, 'accounts/welcome.html', {
+        'bare_page': True,
+        'suggestions': suggest_handles(3),
+        'handle': handle,
+        'handle_error': handle_error,
+        'date_value': date_value,
+        'today': timezone.localdate().isoformat(),
+    })
+
+
+@login_required
+def setup_item_view(request, key):
+    """One field from the "Make it yours" list on Today. Open to every
+    member: the fields are ordinary profile fields."""
+    from datetime import date as date_cls
+    from django.contrib.staticfiles import finders
+    from django.core.exceptions import ValidationError
+    from django.core.files.base import ContentFile
+    from django.http import Http404, HttpResponseBadRequest
+    from .events import record
+    from .image_utils import validate_image
+    from .setup_checklist import FOCUS_CHOICES, FOCUS_KEYS, MEDALLIONS, setup_items
+    from .username_generator import clean_handle, is_default_username, save_handle, suggest_handles
+
+    user = request.user
+    item = next((i for i in setup_items(user) if i['key'] == key), None)
+    if item is None:
+        raise Http404('No such setup item')
+
+    error = ''
+    typed = {}
+    if request.method == 'POST':
+        saved = False
+        if key == 'name':
+            typed['handle'] = request.POST.get('handle', '').strip()
+            try:
+                name = clean_handle(typed['handle'], user)
+            except ValidationError as problem:
+                error = problem.messages[0]
+            else:
+                if save_handle(user, name):
+                    welcome.track(user, 'chose_name')
+                    saved = True
+                else:
+                    error = 'That name is taken. Try another.'
+        elif key == 'date':
+            typed['sobriety_date'] = request.POST.get('sobriety_date', '').strip()
+            try:
+                chosen = date_cls.fromisoformat(typed['sobriety_date'])
+            except ValueError:
+                chosen = None
+            if chosen and chosen <= timezone.localdate():
+                user.sobriety_date = chosen
+                if not user.recovery_start_date:
+                    user.recovery_start_date = chosen
+                user.save(update_fields=['sobriety_date', 'recovery_start_date'])
+                saved = True
+            else:
+                error = 'Choose today or an earlier date.'
+        elif key == 'reason':
+            reason = request.POST.get('pledge_reason', '').strip()[:120]
+            if reason:
+                user.pledge_reason = reason
+                user.save(update_fields=['pledge_reason'])
+                saved = True
+            else:
+                error = 'Add a few words first.'
+        elif key == 'picture':
+            medallion = request.POST.get('medallion', '')
+            photo = request.FILES.get('photo')
+            if medallion:
+                if medallion not in MEDALLIONS:
+                    return HttpResponseBadRequest('Unknown picture')
+                path = finders.find(f'images/badges/home/{medallion}.webp')
+                with open(path, 'rb') as source:
+                    data = source.read()
+                # Remove the picture being replaced: a member swapping a photo
+                # for a medallion expects the photo to be gone.
+                if user.avatar:
+                    user.avatar.delete(save=False)
+                user.avatar.save(f'medallion-{medallion}.webp', ContentFile(data))
+                saved = True
+            elif photo:
+                is_valid, problem = validate_image(photo)
+                if is_valid:
+                    if user.avatar:
+                        user.avatar.delete(save=False)
+                    user.avatar = photo
+                    user.save(update_fields=['avatar'])
+                    saved = True
+                else:
+                    error = problem or 'That file could not be used. Try a JPG or PNG.'
+            else:
+                error = 'Choose a picture first.'
+        elif key == 'focus':
+            picked = request.POST.getlist('focus')
+            chosen = [k for k in FOCUS_KEYS if k in picked]
+            # An empty choice is allowed: it is how a member takes the court
+            # log back off Today.
+            user.interests = chosen
+            user.save(update_fields=['interests'])
+            if not chosen:
+                return redirect('accounts:progress')
+            saved = True
+        if saved:
+            record(user, 'setup_item', key)
+            return redirect('accounts:progress')
+
+    return render(request, 'accounts/setup_item.html', {
+        'item': item,
+        'error': error,
+        'handle': typed.get('handle', '' if is_default_username(user.username) else user.username),
+        'suggestions': suggest_handles(3) if key == 'name' else [],
+        'date_value': typed.get('sobriety_date', user.sobriety_date.isoformat() if user.sobriety_date else ''),
+        'today': timezone.localdate().isoformat(),
+        'medallions': MEDALLIONS,
+        'focus_choices': FOCUS_CHOICES,
+        'focus_selected': user.interests or [],
+    })
+
+
+@login_required
+@require_POST
+def setup_dismiss(request):
+    """Hide the "Make it yours" list for good."""
+    from .events import record
+    record(request.user, 'setup_dismissed')
+    return redirect('accounts:progress')
 
 
 @login_required
@@ -837,6 +1033,7 @@ def daily_checkin_view(request):
                 pledge_taken=pledge_taken,
                 pledge_time=timezone.now() if pledge_taken else None,
             )
+            welcome.track(request.user, 'first_checkin')
 
             if checkin.pledge_taken:
                 DailyPledge.objects.get_or_create(user=request.user, date=timezone.localdate())
@@ -924,6 +1121,7 @@ def pledge_today(request):
     """One-tap daily pledge. Records a DailyPledge for today (idempotent).
     Deliberately does NOT touch DailyCheckIn / mood analytics."""
     DailyPledge.objects.get_or_create(user=request.user, date=timezone.localdate())
+    welcome.track(request.user, 'first_pledge')
     return JsonResponse({
         'success': True,
         'pledged': True,
@@ -1142,6 +1340,7 @@ def quick_checkin(request):
         goal=goal,
         is_shared=is_shared,
     )
+    welcome.track(request.user, 'first_checkin')
 
     # Optionally share check-in as a social post
     share_to_feed = request.POST.get('share_to_feed') == 'true'
@@ -1246,8 +1445,8 @@ def _evening_session(user):
 @login_required
 def progress_view(request):
     """Display progress visualizations for mood, craving, and energy trends"""
-    from .events import record
-    record(request.user, 'visit')
+    from .events import record_visit
+    record_visit(request.user)
     # Get time range from query param (default 30 days)
     try:
         days = int(request.GET.get('days', 30))
@@ -1528,6 +1727,8 @@ def progress_view(request):
     context['milestone_medallion'] = milestone_card(days_sober)
     from apps.accounts.court_service import progress_card as court_card
     context['court_card'] = court_card(request.user)
+    from apps.accounts.setup_checklist import setup_summary
+    context['setup'] = setup_summary(request.user)
 
     return render(request, 'accounts/progress.html', context)
 
@@ -1624,7 +1825,12 @@ def suggested_users(request):
 
     # 3. Get users with similar interests
     if hasattr(request.user, 'interests') and request.user.interests:
-        user_interests = [i.strip().lower() for i in request.user.interests.split(',') if i.strip()]
+        raw = request.user.interests
+        if isinstance(raw, str):     # very old rows stored a comma-separated string
+            raw = raw.split(',')
+        # 'court' is private: never match members to each other on it.
+        user_interests = [str(i).strip().lower() for i in raw
+                          if str(i).strip() and str(i).strip().lower() != 'court']
         if user_interests:
             from django.db.models import Q
             interest_q = Q()

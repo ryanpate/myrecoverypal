@@ -183,8 +183,9 @@ def generate_court_report(user, period_start: date, period_end: date) -> CourtRe
 
 def progress_card(user):
     """Card for the progress home: this week's logged meetings against the
-    member's weekly requirement. None unless they subscribe to Court or have
-    logged a meeting, so members with no court order never see it."""
+    member's weekly requirement. None unless they subscribe to Court, have
+    logged a meeting, or told us they need to log meetings for court, so
+    members with no court order never see it."""
     from django.db.models import Count, Q
 
     today = timezone.localdate()
@@ -194,7 +195,8 @@ def progress_card(user):
         week=Count('id', filter=Q(meeting_date__date__gte=monday)),
     )
     subscription = getattr(user, 'subscription', None)
-    if not counts['total'] and not (subscription and subscription.is_court()):
+    wants_court = 'court' in (user.interests or [])
+    if not counts['total'] and not wants_court and not (subscription and subscription.is_court()):
         return None
     profile = CourtReportProfile.objects.filter(user=user).first()
     return {

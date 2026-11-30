@@ -97,3 +97,29 @@ def active_enrollment(user):
         if enrollment.program is not None:
             return enrollment
     return None
+
+
+# What a member said they are working on (apps.accounts.setup_checklist
+# FOCUS_CHOICES) -> the program track for it.
+FOCUS_TRACKS = {
+    'alcohol': 'alcohol-14-days',
+    'opioids': 'opioids-14-days',
+    'stimulants': 'stimulants-14-days',
+    'cannabis': 'cannabis-14-days',
+    'gambling': 'gambling-14-days',
+    'family': 'family-and-friends',
+}
+EARLY_DAYS = 30
+
+
+def suggested_program(user):
+    """The one program to offer `user`: the track for their first matching
+    focus, else First 30 Days while they are 30 days in or less (or have no
+    start date), else None."""
+    from .programs import get_program
+    for focus in (user.interests or []):
+        if focus in FOCUS_TRACKS:
+            return get_program(FOCUS_TRACKS[focus])
+    if user.sobriety_date is None or user.get_days_sober() <= EARLY_DAYS:
+        return get_program('first-30-days')
+    return None
