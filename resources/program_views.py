@@ -10,6 +10,7 @@ from django.http import Http404
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
+from apps.accounts.events import record
 
 from .access import has_program_access, user_has_premium
 from .models import ProgramEnrollment
@@ -180,6 +181,8 @@ def program_day(request, slug, day):
         messages.info(request, f'Nice work today. Day {day} opens tomorrow.')
         return redirect('resources:program_detail', slug=slug)
 
+    if progress.can_read(day):  # the Premium lock panel is not a lesson
+        record(request.user, 'program_day_view', f'{slug}:{day}')
     just_completed = request.GET.get('done') == '1' and status == 'done'
     return render(request, 'resources/programs/day.html', {
         'program': program,

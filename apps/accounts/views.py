@@ -1246,6 +1246,8 @@ def _evening_session(user):
 @login_required
 def progress_view(request):
     """Display progress visualizations for mood, craving, and energy trends"""
+    from .events import record
+    record(request.user, 'visit')
     # Get time range from query param (default 30 days)
     try:
         days = int(request.GET.get('days', 30))
@@ -5244,6 +5246,10 @@ def recovery_coach(request):
 
     messages_list = session.messages.order_by('created_at')
     allowed, reason = can_send_message(request.user, session)
+    if reason == 'upgrade_required':
+        # The page shows the upgrade card in place of the message box.
+        from .events import record
+        record(request.user, 'anchor_cap_hit')
 
     message_limit = 20 if is_premium else 3
     messages_used = get_message_count_today(request.user)
@@ -5289,6 +5295,9 @@ def coach_send_message(request):
     # Check rate limits (session-aware)
     allowed, reason = can_send_message(request.user, session)
     if not allowed:
+        if reason == 'upgrade_required':
+            from .events import record
+            record(request.user, 'anchor_cap_hit')
         return JsonResponse({'error': reason, 'upgrade_required': reason == 'upgrade_required'}, status=429)
 
     # Save user message
