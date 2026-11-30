@@ -2,15 +2,32 @@
 The day counter on Today, kept to one compact band so the pledge and the
 check-in sit right under it. On a milestone day progress.html shows the full
 celebration card in its place. Styles are in accounts__progress.css.
+
+days_sober can be 0 (started today) or negative (a start date of tomorrow:
+logging a slip for today sets that), so those get their own wording and no
+progress bar.
 {% endcomment %}
 <div class="counter-strip">
     <div class="counter-strip-main">
+        {% if days_sober < 0 %}
+        <span class="counter-strip-days">A fresh start</span>
+        <span class="counter-strip-next">Your count starts tomorrow</span>
+        {% elif days_sober == 0 %}
+        <span class="counter-strip-days">Today is day one</span>
+        <span class="counter-strip-next">One day at a time</span>
+        {% else %}
         <span class="counter-strip-days">Day {{ days_sober }}</span>
         <span class="counter-strip-next">
-            {% if days_to_milestone > 0 %}{{ days_to_milestone }} day{{ days_to_milestone|pluralize }} to {{ next_milestone }} days{% else %}One day at a time{% endif %}
+            {% if days_to_milestone > 0 %}Next milestone: {{ next_milestone }} days · {{ days_to_milestone }} to go{% else %}One day at a time{% endif %}
         </span>
+        {% endif %}
     </div>
+    {% if days_sober > 0 %}
     <div class="counter-strip-bar" aria-hidden="true"><span style="width: {{ milestone_progress }}%"></span></div>
+    {% endif %}
+    {% if years_sober %}
+    <p class="counter-strip-since">{{ years_sober }} year{{ years_sober|pluralize }}{% if months_sober %}, {{ months_sober }} month{{ months_sober|pluralize }}{% endif %} strong</p>
+    {% endif %}
     {% if user.recovery_start_date and user.recovery_start_date != user.sobriety_date %}
     <p class="counter-strip-since">In recovery since {{ user.recovery_start_date|date:"N j, Y" }}</p>
     {% endif %}

@@ -1082,7 +1082,9 @@ def daily_checkin_view(request):
                 )
 
             messages.success(request, 'Daily check-in completed!')
-            if not (hasattr(request.user, 'subscription') and request.user.subscription.is_premium()):
+            # No Premium pitch after a hard check-in: never sell in a hard moment.
+            if not checkin.needs_support() and not (
+                    hasattr(request.user, 'subscription') and request.user.subscription.is_premium()):
                 streak = request.user.get_checkin_streak()
                 if streak >= 2:
                     pitch = (f'<a href="/accounts/pricing/?from=checkin" style="color: #667eea; '

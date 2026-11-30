@@ -1603,7 +1603,11 @@
 .ios-native-app .checkin-done-bar,
 .android-native-app .checkin-done-bar,
 .ios-native-app #homeAnchorPrompt,
-.android-native-app #homeAnchorPrompt {
+.android-native-app #homeAnchorPrompt,
+.ios-native-app .next-action,
+.android-native-app .next-action,
+.ios-native-app .setup-card,
+.android-native-app .setup-card {
     width: calc(100% - 1.5rem);
 }
 
@@ -1744,6 +1748,14 @@
     justify-content: flex-start;
 }
 
+/* a:hover in main.css is more specific than the rule above and would turn
+   this link dark blue on the ink band. */
+.counter-strip-link:hover,
+.counter-strip-link:focus {
+    color: #fff;
+    text-decoration: underline;
+}
+
 /* ---- Today's reading, inside the pledge card (partials/_todays_reading.html) ---- */
 .todays-reading {
     margin-top: 1.25rem;
@@ -1846,4 +1858,15 @@
 .next-action-btn:hover {
     color: #fff;
     background: var(--cta-bg-hover);
+}
+
+/* Medallion link on the amber milestone-day card: ink text in both themes,
+   because the card stays amber in dark mode and white on amber is 1.6:1. */
+.milestone-medallion-link,
+.milestone-medallion-link:hover,
+.milestone-medallion-link:focus {
+    color: #0e1322;
+    font-weight: 700;
+    text-decoration: underline;
+    --focus-ring: #0e1322;
 }

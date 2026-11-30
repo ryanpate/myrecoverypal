@@ -44,8 +44,15 @@ def next_action(user, checkin):
             'cta': 'Talk it through with Anchor',
         }
 
+    # The court log is the suggestion only for a member with a court
+    # requirement: a Court plan, a court profile, or the court focus. Someone
+    # who once logged a single meeting still sees the card, not this.
     court = progress_card(user)
-    if court and court['week_count'] < court['required_per_week']:
+    subscription = getattr(user, 'subscription', None)
+    has_requirement = bool(court) and (
+        court['has_profile'] or 'court' in (user.interests or [])
+        or bool(subscription and subscription.is_court()))
+    if has_requirement and court['week_count'] < court['required_per_week']:
         return {
             'kind': 'court',
             'title': f"{court['week_count']} of {court['required_per_week']} meetings logged this week",

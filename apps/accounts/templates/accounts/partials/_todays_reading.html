@@ -1,13 +1,18 @@
 {% comment %}
 Today's Library reading, shown inside the pledge card once the member has
 pledged (apps/accounts/today.py::todays_reading). Free for everyone.
+
+The pledge script refills this block from the pledge response: the page may
+have been rendered on a different local day (a first visit before the time
+zone is saved, or a page left open over midnight), and yesterday's or
+tomorrow's reading is locked for free members.
 {% endcomment %}
 <div class="todays-reading" id="todaysReading" {% if not pledged_today %}hidden{% endif %}>
     <h3 class="todays-reading-title" id="todaysReadingTitle" tabindex="-1">{{ todays_reading.title }}</h3>
     <p class="todays-reading-meta">Today's reading · 2 min</p>
-    <p class="todays-reading-excerpt">{{ todays_reading.excerpt }}</p>
+    <p class="todays-reading-excerpt" id="todaysReadingExcerpt">{{ todays_reading.excerpt }}</p>
     <div class="todays-reading-actions">
-        <a class="todays-reading-btn" href="{{ todays_reading.url }}">Read</a>
-        {% if todays_reading.listen_url %}<a class="todays-reading-link tap-target" href="{{ todays_reading.listen_url }}">Listen</a>{% endif %}
+        <a class="todays-reading-btn" id="todaysReadingRead" href="{{ todays_reading.url }}">Read</a>
+        <a class="todays-reading-link tap-target" id="todaysReadingListen" href="{{ todays_reading.listen_url|default:'#' }}" {% if not todays_reading.listen_url %}hidden{% endif %}>Listen</a>
     </div>
 </div>

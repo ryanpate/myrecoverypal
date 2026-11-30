@@ -41,6 +41,7 @@
         <div class="milestone-progress-bar">
             <div class="milestone-progress-fill" style="width: {% if is_milestone_day %}100{% else %}{{ milestone_progress }}{% endif %}%"></div>
         </div>
+        <a class="milestone-medallion-link tap-target" href="{% url 'accounts:milestone_badge_creator' %}">Make a medallion for today</a>
         <div class="milestone-progress-text">
             {% if is_milestone_day %}
             You did it! {% if years_sober %}{{ years_sober }} year{{ years_sober|pluralize }}{% if months_sober %} {{ months_sober }} month{{ months_sober|pluralize }}{% endif %} — {% endif %}{{ days_sober }} days of recovery!
@@ -554,9 +555,19 @@
             // The pledge leads somewhere: today's reading opens in place.
             const reading = document.getElementById('todaysReading');
             if (reading) {
-                reading.hidden = false;
                 const title = document.getElementById('todaysReadingTitle');
-                if (title) title.focus({ preventScroll: true });
+                if (data.reading) {
+                    // Use the reading for the member's day now, not the one
+                    // rendered when the page loaded.
+                    title.textContent = data.reading.title;
+                    document.getElementById('todaysReadingExcerpt').textContent = data.reading.excerpt;
+                    document.getElementById('todaysReadingRead').href = data.reading.url;
+                    const listen = document.getElementById('todaysReadingListen');
+                    listen.hidden = !data.reading.listen_url;
+                    if (data.reading.listen_url) listen.href = data.reading.listen_url;
+                }
+                reading.hidden = false;
+                title.focus({ preventScroll: true });
             }
             if (window.MRPNative && window.MRPNative.hapticSuccess) {
                 window.MRPNative.hapticSuccess();
@@ -1078,6 +1089,8 @@
                         nextLink.textContent = data.next_action.cta;
                         nextLink.href = data.next_action.url;
                         next.hidden = false;
+                        // The Check in button that had focus is gone now.
+                        document.getElementById('nextActionTitle').focus({ preventScroll: true });
                     }
                 }
             } else {
