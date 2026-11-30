@@ -233,12 +233,7 @@ response = service.send_message("I'm struggling with cravings today")
 
 **Access:** `/admin/dashboard/` (staff only)
 
-Key metrics displayed:
-- User Growth: Total users, new signups (7d/30d), onboarding rate
-- Engagement: Check-ins, posts, mood distribution
-- Retention: DAU/MAU ratio, active users, streak counts
-- Social: Connections, groups, members per group
-- Email: Welcome email delivery tracking
+Rebuilt 2026-11-30 (`apps/accounts/admin_dashboard.py`). Counts active, non-staff members only. Shows: members and new signups (today/7d/30d) with a 30-day signup chart; active members (1/7/30d, from any written row, recorded view or `last_seen`) and stickiness; a feature-usage table (uses and people over 7d/30d/ever for every feature `engagement_report` tracks, plus `FeatureEvent` views); plans and money (current paid/trial plans, revenue from `Transaction`, court reports and gifts; Apple IAP revenue is not recorded here); Anchor messages by trigger; check-in mood; reach (push devices, newsletter, calculator emails) and content (meetings, blog); newest and most active members. Add a new feature to `_feature_sources()` there. Deeper retention and funnel numbers stay in `python manage.py engagement_report`.
 
 **A/B Testing:** `/admin/dashboard/ab-tests/`
 

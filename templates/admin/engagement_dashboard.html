@@ -1,7 +1,7 @@
 {% extends "admin/base_site.html" %}
 {% load static %}
 
-{% block title %}Engagement Dashboard | MyRecoveryPal Admin{% endblock %}
+{% block title %}Site Dashboard | MyRecoveryPal Admin{% endblock %}
 
 {% block extrahead %}
 <link rel="stylesheet" href="{% static 'css/pages/admin__engagement_dashboard.css' %}">
@@ -10,219 +10,114 @@
 {% block content %}
 <div class="dashboard-container">
     <div class="dashboard-header">
-        <h1>Engagement Dashboard</h1>
-        <p>Last updated: {{ now|date:"F d, Y g:i A" }}</p>
+        <p>{{ now|date:"F j, Y g:i A" }} UTC. Members are active, non-staff accounts.
+           <a href="{% url 'admin_ab_test_results' %}">A/B tests</a> ·
+           <a href="{% url 'admin:index' %}">Django admin</a></p>
     </div>
 
-    <!-- Key Metrics Grid -->
     <div class="metrics-grid">
         <div class="metric-card">
-            <h3>Total Users</h3>
-            <div class="metric-value">{{ total_users|default:0 }}</div>
-            <div class="metric-subtext">
-                <span class="metric-change positive">+{{ new_users_7d }}</span> last 7 days
-            </div>
+            <h3>Members</h3>
+            <div class="metric-value">{{ total_members }}</div>
+            <div class="metric-subtext">+{{ new_members_1d }} today · +{{ new_members_7d }} in 7 days · +{{ new_members_30d }} in 30 days</div>
         </div>
-
         <div class="metric-card success">
-            <h3>Active Users (30d)</h3>
-            <div class="metric-value">{{ active_users_30d|default:0 }}</div>
-            <div class="metric-subtext">{{ active_users_7d }} active in last 7 days</div>
+            <h3>Active (7 days)</h3>
+            <div class="metric-value">{{ active_7d }}</div>
+            <div class="metric-subtext">{{ active_1d }} today · {{ active_30d }} in 30 days</div>
         </div>
-
         <div class="metric-card info">
-            <h3>DAU/MAU Ratio</h3>
-            <div class="metric-value">{{ dau_mau_ratio }}%</div>
-            <div class="metric-subtext">Stickiness metric ({{ active_users_1d }} DAU)</div>
+            <h3>Stickiness</h3>
+            <div class="metric-value">{{ dau_mau }}%</div>
+            <div class="metric-subtext">Active today ÷ active in 30 days</div>
         </div>
-
         <div class="metric-card warning">
-            <h3>Onboarding Rate</h3>
-            <div class="metric-value">{{ onboarding_rate }}%</div>
-            <div class="metric-subtext">{{ onboarded_users }} of {{ total_users }} completed</div>
+            <h3>Paying now</h3>
+            <div class="metric-value">{{ paying_now }}</div>
+            <div class="metric-subtext">{{ trialing_now }} on a trial · ${{ revenue_30d|floatformat:2 }} in 30 days</div>
         </div>
     </div>
 
-    <!-- Second Row Metrics -->
-    <div class="metrics-grid">
-        <div class="metric-card">
-            <h3>Check-ins (7d)</h3>
-            <div class="metric-value">{{ checkins_7d|default:0 }}</div>
-            <div class="metric-subtext">{{ users_checked_in_today }} users checked in today</div>
-        </div>
-
-        <div class="metric-card success">
-            <h3>Posts (7d)</h3>
-            <div class="metric-value">{{ posts_7d|default:0 }}</div>
-            <div class="metric-subtext">{{ total_posts }} total posts</div>
-        </div>
-
-        <div class="metric-card info">
-            <h3>New Connections (7d)</h3>
-            <div class="metric-value">{{ new_connections_7d|default:0 }}</div>
-            <div class="metric-subtext">{{ total_connections }} total connections</div>
-        </div>
-
-        <div class="metric-card warning">
-            <h3>Milestones (7d)</h3>
-            <div class="metric-value">{{ milestones_7d|default:0 }}</div>
-            <div class="metric-subtext">{{ total_milestones }} total milestones</div>
+    <div class="section">
+        <h2>Signups, last 30 days</h2>
+        <div class="bar-chart" role="img" aria-label="New members per day for the last 30 days">
+            {% for day in signups_chart %}
+            <div class="bar-col" title="{{ day.day|date:'M j' }}: {{ day.count }}">
+                <span class="bar-count">{% if day.count %}{{ day.count }}{% endif %}</span>
+                <div class="bar-track"><div class="bar" style="height: {{ day.height }}%"></div></div>
+                <span class="bar-label">{% if forloop.first or forloop.last or forloop.counter|divisibleby:7 %}{{ day.day|date:"M j" }}{% endif %}</span>
+            </div>
+            {% endfor %}
         </div>
     </div>
 
-    <div class="two-column">
-        <!-- User Funnel -->
-        <div class="section">
-            <h2>User Funnel</h2>
-
-            <div class="funnel-step">
-                <div class="funnel-step-number">1</div>
-                <div class="funnel-step-content">
-                    <div class="funnel-step-label">Registered Users</div>
-                    <div class="funnel-step-value">{{ total_users }} users</div>
-                </div>
-            </div>
-
-            <div class="funnel-step">
-                <div class="funnel-step-number">2</div>
-                <div class="funnel-step-content">
-                    <div class="funnel-step-label">Completed Onboarding</div>
-                    <div class="funnel-step-value">{{ onboarded_users }} users ({{ onboarding_rate }}%)</div>
-                    <div class="progress-bar">
-                        <div class="progress-bar-fill" style="width: {{ onboarding_rate }}%"></div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="funnel-step">
-                <div class="funnel-step-number">3</div>
-                <div class="funnel-step-content">
-                    <div class="funnel-step-label">Active in Last 30 Days</div>
-                    <div class="funnel-step-value">{{ active_users_30d }} users ({% widthratio active_users_30d total_users 100 %}%)</div>
-                    <div class="progress-bar">
-                        <div class="progress-bar-fill" style="width: {% widthratio active_users_30d total_users 100 %}%"></div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="funnel-step">
-                <div class="funnel-step-number">4</div>
-                <div class="funnel-step-content">
-                    <div class="funnel-step-label">Active Today</div>
-                    <div class="funnel-step-value">{{ active_users_1d }} users ({% widthratio active_users_1d total_users 100 %}%)</div>
-                    <div class="progress-bar">
-                        <div class="progress-bar-fill" style="width: {% widthratio active_users_1d total_users 100 %}%"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Email Engagement -->
-        <div class="section">
-            <h2>Email Engagement</h2>
-
-            <div class="quick-stat">
-                <span class="quick-stat-label">Welcome Email Day 1 Sent</span>
-                <span class="quick-stat-value">{{ welcome_email_1_sent }}</span>
-            </div>
-            <div class="quick-stat">
-                <span class="quick-stat-label">Welcome Email Day 3 Sent</span>
-                <span class="quick-stat-value">{{ welcome_email_2_sent }}</span>
-            </div>
-            <div class="quick-stat">
-                <span class="quick-stat-label">Welcome Email Day 7 Sent</span>
-                <span class="quick-stat-value">{{ welcome_email_3_sent }}</span>
-            </div>
-
-            <hr style="margin: 20px 0; border: none; border-top: 1px solid #eee;">
-
-            <h3 style="font-size: 14px; color: #666; margin-bottom: 15px;">Social Metrics</h3>
-
-            <div class="quick-stat">
-                <span class="quick-stat-label">Total Groups</span>
-                <span class="quick-stat-value">{{ total_groups }}</span>
-            </div>
-            <div class="quick-stat">
-                <span class="quick-stat-label">Total Group Members</span>
-                <span class="quick-stat-value">{{ total_group_members }}</span>
-            </div>
-            <div class="quick-stat">
-                <span class="quick-stat-label">Avg Members per Group</span>
-                <span class="quick-stat-value">{{ avg_members_per_group }}</span>
-            </div>
-            <div class="quick-stat">
-                <span class="quick-stat-label">Users with 3+ Day Streak</span>
-                <span class="quick-stat-value">{{ users_with_streaks }}</span>
-            </div>
-        </div>
+    <div class="section">
+        <h2>Feature usage</h2>
+        <p class="section-note">Uses are rows written or days a view was recorded. People are distinct members. Sorted by people in the last 30 days.</p>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Feature</th>
+                    <th class="num">Uses (7d)</th>
+                    <th class="num">People (7d)</th>
+                    <th class="num">Uses (30d)</th>
+                    <th class="num">People (30d)</th>
+                    <th>Share of members (30d)</th>
+                    <th class="num">People ever</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for f in features %}
+                <tr{% if not f.people_ever %} class="muted"{% endif %}>
+                    <td>{{ f.label }}</td>
+                    <td class="num">{{ f.uses_7d }}</td>
+                    <td class="num">{{ f.people_7d }}</td>
+                    <td class="num">{{ f.uses_30d }}</td>
+                    <td class="num">{{ f.people_30d }}</td>
+                    <td>
+                        <div class="share">
+                            <div class="progress-bar"><div class="progress-bar-fill" style="width: {{ f.pct_30d }}%"></div></div>
+                            <span>{{ f.pct_30d }}%</span>
+                        </div>
+                    </td>
+                    <td class="num">{{ f.people_ever }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
 
     <div class="two-column">
-        <!-- Mood Distribution -->
         <div class="section">
-            <h2>Mood Distribution (Last 30 Days)</h2>
+            <h2>Plans and money</h2>
+            <div class="quick-stat"><span class="quick-stat-label">Revenue, last 30 days</span><span class="quick-stat-value">${{ revenue_30d|floatformat:2 }}</span></div>
+            <div class="quick-stat"><span class="quick-stat-label">Revenue, all time</span><span class="quick-stat-value">${{ revenue_all|floatformat:2 }}</span></div>
+            <div class="quick-stat"><span class="quick-stat-label">Payments, last 30 days</span><span class="quick-stat-value">{{ payments_30d }}</span></div>
+            <div class="quick-stat"><span class="quick-stat-label">Failed payments, last 30 days</span><span class="quick-stat-value">{{ failed_payments_30d }}</span></div>
+            <p class="section-note">Revenue counts web subscription payments, court report purchases and gifts recorded here. Apple in-app purchases are paid out by Apple and are not in these totals.</p>
             <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Mood</th>
-                        <th>Count</th>
-                        <th>Percentage</th>
-                    </tr>
-                </thead>
+                <thead><tr><th>Current plan</th><th>Paid or trial</th><th>Source</th><th class="num">Members</th></tr></thead>
                 <tbody>
-                    {% for mood in mood_distribution %}
-                    <tr>
-                        <td>
-                            {% if mood.mood == 'great' %}
-                            <span class="mood-badge great">Great</span>
-                            {% elif mood.mood == 'good' %}
-                            <span class="mood-badge good">Good</span>
-                            {% elif mood.mood == 'okay' %}
-                            <span class="mood-badge okay">Okay</span>
-                            {% elif mood.mood == 'struggling' %}
-                            <span class="mood-badge struggling">Struggling</span>
-                            {% elif mood.mood == 'crisis' %}
-                            <span class="mood-badge crisis">Crisis</span>
-                            {% else %}
-                            <span class="mood-badge">{{ mood.mood }}</span>
-                            {% endif %}
-                        </td>
-                        <td>{{ mood.count }}</td>
-                        <td>{% widthratio mood.count checkins_30d 100 %}%</td>
-                    </tr>
+                    {% for p in plans %}
+                    <tr><td>{{ p.tier }}</td><td>{{ p.kind }}</td><td>{{ p.source }}</td><td class="num">{{ p.count }}</td></tr>
                     {% empty %}
-                    <tr>
-                        <td colspan="3" style="text-align: center; color: #545c70;">No check-ins in the last 30 days</td>
-                    </tr>
+                    <tr><td colspan="4" class="empty">Nobody is on a paid plan or trial.</td></tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
 
-        <!-- Top Posters -->
         <div class="section">
-            <h2>Most Active Posters (Last 30 Days)</h2>
+            <h2>Anchor, last 30 days</h2>
+            <div class="quick-stat"><span class="quick-stat-label">Messages members sent</span><span class="quick-stat-value">{{ anchor_messages_30d }}</span></div>
+            <div class="quick-stat"><span class="quick-stat-label">Members who used it</span><span class="quick-stat-value">{{ anchor_people_30d }}</span></div>
             <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>User</th>
-                        <th>Posts</th>
-                    </tr>
-                </thead>
+                <thead><tr><th>Started from</th><th class="num">Messages</th><th class="num">Members</th></tr></thead>
                 <tbody>
-                    {% for user in top_posters %}
-                    <tr>
-                        <td>
-                            <a href="/admin/accounts/user/{{ user.id }}/change/">
-                                {{ user.first_name|default:user.username }}
-                            </a>
-                        </td>
-                        <td>{{ user.post_count }}</td>
-                    </tr>
+                    {% for t in anchor_triggers %}
+                    <tr><td>{{ t.label }}</td><td class="num">{{ t.messages }}</td><td class="num">{{ t.people }}</td></tr>
                     {% empty %}
-                    <tr>
-                        <td colspan="2" style="text-align: center; color: #545c70;">No posts in the last 30 days</td>
-                    </tr>
+                    <tr><td colspan="3" class="empty">No Anchor messages in the last 30 days.</td></tr>
                     {% endfor %}
                 </tbody>
             </table>
@@ -230,72 +125,73 @@
     </div>
 
     <div class="two-column">
-        <!-- Milestone Types -->
         <div class="section">
-            <h2>Milestone Types</h2>
+            <h2>Check-in mood, last 30 days</h2>
             <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Type</th>
-                        <th>Count</th>
-                    </tr>
-                </thead>
+                <thead><tr><th>Mood</th><th class="num">Check-ins</th><th>Share</th></tr></thead>
                 <tbody>
-                    {% for milestone in milestone_types %}
+                    {% for m in moods %}
                     <tr>
-                        <td>{{ milestone.milestone_type|title }}</td>
-                        <td>{{ milestone.count }}</td>
+                        <td>{{ m.label }}</td>
+                        <td class="num">{{ m.count }}</td>
+                        <td><div class="share"><div class="progress-bar"><div class="progress-bar-fill" style="width: {{ m.pct }}%"></div></div><span>{{ m.pct }}%</span></div></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% if not mood_total %}<p class="section-note">No check-ins in the last 30 days.</p>{% endif %}
+        </div>
+
+        <div class="section">
+            <h2>Reach and content</h2>
+            {% for label, value in reach %}
+            <div class="quick-stat"><span class="quick-stat-label">{{ label }}</span><span class="quick-stat-value">{{ value }}</span></div>
+            {% endfor %}
+            {% for label, value in content %}
+            <div class="quick-stat"><span class="quick-stat-label">{{ label }}</span><span class="quick-stat-value">{{ value }}</span></div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="two-column">
+        <div class="section">
+            <h2>Newest members</h2>
+            <table class="data-table">
+                <thead><tr><th>Member</th><th>Joined</th><th>Last seen</th><th>Plan</th></tr></thead>
+                <tbody>
+                    {% for u in recent_signups %}
+                    <tr>
+                        <td><a href="{% url 'admin:accounts_user_change' u.id %}">{{ u.username }}</a></td>
+                        <td>{{ u.date_joined|date:"M j" }}</td>
+                        <td>{% if u.last_seen %}{{ u.last_seen|timesince }} ago{% else %}never{% endif %}</td>
+                        <td>{{ u.plan }}</td>
                     </tr>
                     {% empty %}
-                    <tr>
-                        <td colspan="2" style="text-align: center; color: #545c70;">No milestones yet</td>
-                    </tr>
+                    <tr><td colspan="4" class="empty">No members yet.</td></tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
 
-        <!-- Most Followed -->
         <div class="section">
-            <h2>Most Followed Users</h2>
+            <h2>Most active members, last 30 days</h2>
             <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>User</th>
-                        <th>Followers</th>
-                    </tr>
-                </thead>
+                <thead><tr><th>Member</th><th class="num">Actions</th><th class="num">Active days</th></tr></thead>
                 <tbody>
-                    {% for user in top_followed %}
-                    {% if user.follower_count > 0 %}
+                    {% for row in most_active %}
                     <tr>
-                        <td>
-                            <a href="/admin/accounts/user/{{ user.id }}/change/">
-                                {{ user.first_name|default:user.username }}
-                            </a>
-                        </td>
-                        <td>{{ user.follower_count }}</td>
+                        <td><a href="{% url 'admin:accounts_user_change' row.user.id %}">{{ row.user.username }}</a></td>
+                        <td class="num">{{ row.actions }}</td>
+                        <td class="num">{{ row.days }}</td>
                     </tr>
-                    {% endif %}
                     {% empty %}
-                    <tr>
-                        <td colspan="2" style="text-align: center; color: #545c70;">No followers yet</td>
-                    </tr>
+                    <tr><td colspan="3" class="empty">No activity in the last 30 days.</td></tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
     </div>
 
-    <!-- Quick Navigation -->
-    <div class="section" style="text-align: center;">
-        <h2>Quick Actions</h2>
-        <p style="margin-bottom: 20px;">
-            <a href="/admin/accounts/user/" class="button" style="margin: 5px;">Manage Users</a>
-            <a href="/admin/accounts/dailycheckin/" class="button" style="margin: 5px;">View Check-ins</a>
-            <a href="/admin/accounts/milestone/" class="button" style="margin: 5px;">View Milestones</a>
-            <a href="/admin/accounts/recoverygroup/" class="button" style="margin: 5px;">Manage Groups</a>
-        </p>
-    </div>
+    <p class="dashboard-footer">Retention cohorts, onboarding and the payer breakdown: run <code>python manage.py engagement_report</code> in a Railway shell.</p>
 </div>
 {% endblock %}
