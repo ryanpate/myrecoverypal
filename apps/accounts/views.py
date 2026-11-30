@@ -424,14 +424,111 @@ def welcome_view(request):
 
 @login_required
 def setup_item_view(request, key):
-    """One field from the "Make it yours" list on Today."""
-    return redirect('accounts:progress')
+    """One field from the "Make it yours" list on Today. Open to every
+    member: the fields are ordinary profile fields."""
+    from datetime import date as date_cls
+    from django.contrib.staticfiles import finders
+    from django.core.exceptions import ValidationError
+    from django.core.files.base import ContentFile
+    from django.http import Http404, HttpResponseBadRequest
+    from .events import record
+    from .image_utils import validate_image
+    from .setup_checklist import FOCUS_CHOICES, FOCUS_KEYS, MEDALLIONS, setup_items
+    from .username_generator import clean_handle, is_default_username, suggest_handles
+
+    user = request.user
+    item = next((i for i in setup_items(user) if i['key'] == key), None)
+    if item is None:
+        raise Http404('No such setup item')
+
+    error = ''
+    typed = {}
+    if request.method == 'POST':
+        saved = False
+        if key == 'name':
+            typed['handle'] = request.POST.get('handle', '').strip()
+            try:
+                user.username = clean_handle(typed['handle'], user)
+            except ValidationError as problem:
+                error = problem.messages[0]
+            else:
+                user.save(update_fields=['username'])
+                welcome.track(user, 'chose_name')
+                saved = True
+        elif key == 'date':
+            typed['sobriety_date'] = request.POST.get('sobriety_date', '').strip()
+            try:
+                chosen = date_cls.fromisoformat(typed['sobriety_date'])
+            except ValueError:
+                chosen = None
+            if chosen and chosen <= timezone.localdate():
+                user.sobriety_date = chosen
+                if not user.recovery_start_date:
+                    user.recovery_start_date = chosen
+                user.save(update_fields=['sobriety_date', 'recovery_start_date'])
+                saved = True
+            else:
+                error = 'Choose today or an earlier date.'
+        elif key == 'reason':
+            reason = request.POST.get('pledge_reason', '').strip()[:120]
+            if reason:
+                user.pledge_reason = reason
+                user.save(update_fields=['pledge_reason'])
+                saved = True
+            else:
+                error = 'Add a few words first.'
+        elif key == 'picture':
+            medallion = request.POST.get('medallion', '')
+            photo = request.FILES.get('photo')
+            if medallion:
+                if medallion not in MEDALLIONS:
+                    return HttpResponseBadRequest('Unknown picture')
+                path = finders.find(f'images/badges/home/{medallion}.webp')
+                with open(path, 'rb') as source:
+                    user.avatar.save(f'medallion-{medallion}.webp', ContentFile(source.read()))
+                saved = True
+            elif photo:
+                is_valid, problem = validate_image(photo)
+                if is_valid:
+                    user.avatar = photo
+                    user.save(update_fields=['avatar'])
+                    saved = True
+                else:
+                    error = problem or 'That file could not be used. Try a JPG or PNG.'
+            else:
+                error = 'Choose a picture first.'
+        elif key == 'focus':
+            picked = request.POST.getlist('focus')
+            chosen = [k for k in FOCUS_KEYS if k in picked]
+            if chosen:
+                user.interests = chosen
+                user.save(update_fields=['interests'])
+                saved = True
+            else:
+                error = 'Choose at least one.'
+        if saved:
+            record(user, 'setup_item', key)
+            return redirect('accounts:progress')
+
+    return render(request, 'accounts/setup_item.html', {
+        'item': item,
+        'error': error,
+        'handle': typed.get('handle', '' if is_default_username(user.username) else user.username),
+        'suggestions': suggest_handles(3) if key == 'name' else [],
+        'date_value': typed.get('sobriety_date', user.sobriety_date.isoformat() if user.sobriety_date else ''),
+        'today': timezone.localdate().isoformat(),
+        'medallions': MEDALLIONS,
+        'focus_choices': FOCUS_CHOICES,
+        'focus_selected': user.interests or [],
+    })
 
 
 @login_required
 @require_POST
 def setup_dismiss(request):
     """Hide the "Make it yours" list for good."""
+    from .events import record
+    record(request.user, 'setup_dismissed')
     return redirect('accounts:progress')
 
 
@@ -1616,6 +1713,8 @@ def progress_view(request):
     context['milestone_medallion'] = milestone_card(days_sober)
     from apps.accounts.court_service import progress_card as court_card
     context['court_card'] = court_card(request.user)
+    from apps.accounts.setup_checklist import setup_summary
+    context['setup'] = setup_summary(request.user)
 
     return render(request, 'accounts/progress.html', context)
 

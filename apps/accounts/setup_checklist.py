@@ -20,6 +20,15 @@ FOCUS_CHOICES = [
 ]
 FOCUS_KEYS = [key for key, _ in FOCUS_CHOICES]
 
+# Medallion photos a member can use as their picture, no personal photo
+# needed. Files live in static/images/badges/home/<name>.webp.
+MEDALLIONS = [
+    'anchor', 'antique', 'artdeco', 'blossom', 'celestial', 'classic', 'dove',
+    'emerald', 'lighthouse', 'midnight', 'mountain', 'obsidian', 'olive', 'onyx',
+    'parchment', 'pearl', 'phoenix', 'rosegold', 'sapphire', 'silver',
+    'stainedglass', 'sunrise', 'sunset', 'winter',
+]
+
 
 def setup_items(user):
     """The five items, in order, each {'key', 'label', 'hint', 'done', 'url'}."""

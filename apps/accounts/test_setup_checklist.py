@@ -56,3 +56,120 @@ class SetupDataTest(TestCase):
         user.sobriety_date, user.avatar = '2026-11-01', 'avatars/medallion-dove.webp'
         user.save()
         self.assertIsNone(setup_summary(user))
+
+
+import shutil  # noqa: E402
+import tempfile  # noqa: E402
+
+from django.utils import timezone  # noqa: E402
+
+from apps.accounts.ab_testing import ABTestConversion  # noqa: E402
+from apps.accounts.models import FeatureEvent  # noqa: E402
+
+MEDIA = tempfile.mkdtemp()
+
+
+@override_settings(PREPEND_WWW=False, SECURE_SSL_REDIRECT=False, MEDIA_ROOT=MEDIA)
+class SetupPagesTest(TestCase):
+    @classmethod
+    def tearDownClass(cls):
+        super().tearDownClass()
+        shutil.rmtree(MEDIA, ignore_errors=True)
+
+    def setUp(self):
+        self.user = member('Friend1234', 'welcome')
+        self.client.force_login(self.user)
+
+    def fresh(self):
+        return User.objects.get(pk=self.user.pk)
+
+    def post(self, key, data):
+        return self.client.post(reverse('accounts:setup_item', args=[key]), data)
+
+    def test_card_shows_progress_for_the_welcome_arm(self):
+        response = self.client.get(reverse('accounts:progress'))
+        self.assertContains(response, 'Make it yours · 0 of 5')
+        self.assertContains(response, reverse('accounts:setup_item', args=['picture']))
+
+    def test_no_card_for_the_control_arm(self):
+        self.client.force_login(member('Brave5678', 'control'))
+        self.assertNotContains(self.client.get(reverse('accounts:progress')), 'Make it yours')
+
+    def test_each_page_renders_its_heading(self):
+        for key, heading in (('name', 'Pick your name'), ('date', 'Add your start date'),
+                             ('reason', 'Say who it&#x27;s for'), ('picture', 'Choose a picture'),
+                             ('focus', 'Tell us what you&#x27;re working on')):
+            response = self.client.get(reverse('accounts:setup_item', args=[key]))
+            self.assertContains(response, heading)
+            self.assertContains(response, 'Back to Today')
+
+    def test_name(self):
+        self.assertRedirects(self.post('name', {'handle': 'SteadyHeron'}),
+                             reverse('accounts:progress'), fetch_redirect_response=False)
+        self.assertEqual(self.fresh().username, 'SteadyHeron')
+        self.assertTrue(ABTestConversion.objects.filter(conversion_type='chose_name').exists())
+        self.assertEqual(list(FeatureEvent.objects.filter(feature='setup_item').values_list('slug', flat=True)),
+                         ['name'])
+
+    def test_a_taken_name_shows_the_message(self):
+        User.objects.create_user('QuietRiver', 'q@example.com', 'pw')
+        response = self.post('name', {'handle': 'quietriver'})
+        self.assertContains(response, 'That name is taken. Try another.')
+        self.assertEqual(self.fresh().username, 'Friend1234')
+
+    def test_date(self):
+        self.post('date', {'sobriety_date': '2026-11-01'})
+        self.assertEqual(str(self.fresh().sobriety_date), '2026-11-01')
+
+    def test_a_future_date_is_refused_with_a_message(self):
+        future = (timezone.localdate() + timezone.timedelta(days=3)).isoformat()
+        response = self.post('date', {'sobriety_date': future})
+        self.assertContains(response, 'Choose today or an earlier date.')
+        self.assertIsNone(self.fresh().sobriety_date)
+
+    def test_reason_is_trimmed_to_120_characters(self):
+        self.post('reason', {'pledge_reason': '  ' + 'x' * 200})
+        self.assertEqual(len(self.fresh().pledge_reason), 120)
+
+    def test_choosing_a_medallion_sets_the_avatar(self):
+        self.post('picture', {'medallion': 'lighthouse'})
+        self.assertTrue(self.fresh().avatar.name.endswith('.webp'))
+        self.assertIn('lighthouse', self.fresh().avatar.name)
+
+    def test_unknown_medallion_or_key_changes_nothing(self):
+        self.assertEqual(self.post('picture', {'medallion': '../x'}).status_code, 400)
+        self.assertFalse(self.fresh().avatar)
+        self.assertEqual(self.client.get(reverse('accounts:setup_item', args=['nope'])).status_code, 404)
+
+    def test_focus_keeps_only_known_choices(self):
+        self.post('focus', {'focus': ['opioids', 'made-up']})
+        self.assertEqual(self.fresh().interests, ['opioids'])
+
+    def test_court_focus_turns_on_the_court_card(self):
+        self.assertIsNone(self.client.get(reverse('accounts:progress')).context['court_card'])
+        self.post('focus', {'focus': ['court']})
+        card = self.client.get(reverse('accounts:progress')).context['court_card']
+        self.assertEqual((card['week_count'], card['required_per_week']), (0, 3))
+
+    def test_an_empty_submission_asks_again_and_saves_nothing(self):
+        for key, data in (('reason', {'pledge_reason': '  '}), ('focus', {}), ('picture', {})):
+            self.assertEqual(self.post(key, data).status_code, 200)
+        self.assertEqual(FeatureEvent.objects.filter(feature='setup_item').count(), 0)
+
+    def test_hiding_the_list(self):
+        self.assertEqual(self.client.get(reverse('accounts:setup_dismiss')).status_code, 405)
+        self.client.post(reverse('accounts:setup_dismiss'))
+        self.assertNotContains(self.client.get(reverse('accounts:progress')), 'Make it yours')
+
+    def test_name_can_be_changed_from_edit_profile(self):
+        response = self.client.get(reverse('accounts:edit_profile'))
+        self.assertContains(response, 'name="handle"')
+        data = {'handle': 'QuietRiver', 'email': self.user.email, 'first_name': '', 'last_name': ''}
+        self.client.post(reverse('accounts:edit_profile'), data)
+        self.assertEqual(self.fresh().username, 'QuietRiver')
+
+    def test_a_bad_name_on_edit_profile_is_an_error_not_a_save(self):
+        data = {'handle': 'a b', 'email': self.user.email}
+        response = self.client.post(reverse('accounts:edit_profile'), data)
+        self.assertContains(response, 'Use letters, numbers and underscores only.')
+        self.assertEqual(self.fresh().username, 'Friend1234')

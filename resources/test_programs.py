@@ -185,7 +185,7 @@ class ProgramViewTests(TestCase):
         self.user.sobriety_date = timezone.localdate() - timedelta(days=5)
         self.user.save()
         resp = self.client.get(reverse('accounts:progress'))
-        self.assertContains(resp, 'New: the First 30 Days program')
+        self.assertContains(resp, 'For you: First 30 Days')
         ProgramEnrollment.objects.create(user=self.user, program_slug=P.slug)
         resp = self.client.get(reverse('accounts:progress'))
         self.assertContains(resp, 'First 30 Days: Day 1 of 30')
@@ -209,3 +209,32 @@ class ProgramViewTests(TestCase):
         if b'sitemapindex' in resp.content:
             resp = self.client.get('/sitemap-programs.xml')
         self.assertContains(resp, reverse('resources:program_detail', args=[P.slug]))
+
+
+class SuggestedProgramTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='sp', email='sp@example.com', password='x')
+
+    def suggest(self, interests=(), days_sober=None):
+        from datetime import timedelta
+        from django.utils import timezone
+        from resources.program_service import suggested_program
+        self.user.interests = list(interests)
+        self.user.sobriety_date = (timezone.localdate() - timedelta(days=days_sober)
+                                   if days_sober is not None else None)
+        program = suggested_program(self.user)
+        return program.slug if program else None
+
+    def test_focus_picks_its_track(self):
+        self.assertEqual(self.suggest(['opioids']), 'opioids-14-days')
+        self.assertEqual(self.suggest(['family']), 'family-and-friends')
+        self.assertEqual(self.suggest(['court', 'gambling']), 'gambling-14-days')
+
+    def test_early_days_or_no_date_gets_first_30_days(self):
+        self.assertEqual(self.suggest(), 'first-30-days')
+        self.assertEqual(self.suggest(days_sober=10), 'first-30-days')
+        self.assertEqual(self.suggest(['court'], days_sober=30), 'first-30-days')
+
+    def test_long_term_member_with_no_focus_gets_none(self):
+        self.assertIsNone(self.suggest(days_sober=400))
+        self.assertIsNone(self.suggest(['made-up'], days_sober=400))

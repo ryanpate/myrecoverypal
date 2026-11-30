@@ -31,6 +31,7 @@
         <!-- Basic Information -->
         <div class="form-section">
             <h3><i class="fas fa-id-card"></i> Basic Information</h3>
+            {{ form.handle|as_crispy_field }}
             <div class="row">
                 <div class="col-md-6">
                     {{ form.first_name|as_crispy_field }}

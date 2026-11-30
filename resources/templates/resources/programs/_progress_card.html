@@ -22,8 +22,8 @@
         <span>{% if progress.next_status == 'current' %}Today's lesson is ready. About 5 minutes.{% elif progress.next_status == 'waiting' %}Done for today. Your next lesson opens tomorrow.{% elif progress.next_status == 'premium' %}You finished the free days.{% if program.access == 'family' %} Keep going with a Supporter seat.{% else %} Continue with Premium.{% endif %}{% endif %}</span>
         <span class="pg-home-bar"><span style="width: {{ progress.percent }}%"></span></span>
         {% else %}
-        <strong>New: the First 30 Days program</strong>
-        <span>One five-minute lesson and one small action a day. The first week is free.</span>
+        <strong>For you: {{ program.title }}</strong>
+        <span>One five-minute lesson and one small action a day. The first {{ program.free_days }} days are free.</span>
         {% endif %}
     </span>
     <span class="pg-home-cta">{% if progress and progress.next_status == 'current' %}Start Day {{ progress.next_day }} &rarr;{% elif progress %}View &rarr;{% else %}Start &rarr;{% endif %}</span>
