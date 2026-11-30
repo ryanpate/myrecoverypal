@@ -40,7 +40,7 @@
     <ul class="rf-list">
         {% for track, allowed in items %}
         <li><a href="{% url 'resources:audio_detail' track.slug %}">
-            <strong><span>{% if track.reflection_slug == today_slug %}☀ Today: {% endif %}{{ track.title }}</span>{% if track.is_free %}<span class="rf-chip rf-chip--free">Free</span>{% elif not allowed and track.preview %}<span class="rf-chip">Free preview</span>{% elif not allowed %}<span class="rf-chip">Premium</span>{% endif %}</strong>
+            <strong><span>{% if track.reflection_slug == today_slug %}☀ Today: {% endif %}{{ track.title }}</span>{% if has_premium %}{% elif track.is_free %}<span class="rf-chip rf-chip--free">Free</span>{% elif not allowed and track.preview %}<span class="rf-chip">Free preview</span>{% elif not allowed %}<span class="rf-chip">Premium</span>{% endif %}</strong>
             <small>{{ track.minutes }} min</small>
         </a></li>
         {% endfor %}

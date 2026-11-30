@@ -9,6 +9,7 @@ def subscription_context(request):
     Makes user subscription status available in all templates
     """
     context = {
+        'hard_day': False,
         'user_subscription': None,
         'is_premium_user': False,
         'is_court_user': False,
@@ -29,6 +30,17 @@ def subscription_context(request):
                 # Active Supporters keep their current (ungated) experience.
                 'is_free_user': not (subscription.is_premium() or subscription.is_supporter()),
             })
+            # The trial countdown ("Upgrade Now") is the one upsell on every
+            # page. Members who would see it get none on the day of a hard
+            # check-in or the morning after, when Anchor follows up.
+            if (subscription.status == 'trialing' and subscription.trial_end
+                    and not subscription.stripe_subscription_id):
+                from datetime import timedelta
+                from django.db.models import Q
+                from django.utils import timezone
+                yesterday = timezone.localdate() - timedelta(days=1)
+                context['hard_day'] = request.user.daily_checkins.filter(
+                    Q(mood__lte=2) | Q(craving_level__gte=3), date__gte=yesterday).exists()
     except Exception:
         # Handle case where subscription doesn't exist
         pass

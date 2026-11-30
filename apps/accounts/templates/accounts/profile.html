@@ -31,14 +31,15 @@
 <div class="profile-container">
     {% if profile_user == request.user %}
     <div class="profile-actions">
+        <a href="{% url 'accounts:notifications' %}" class="btn btn-secondary">
+            <i class="fas fa-bell" aria-hidden="true"></i> Notifications{% if unread_notifications %}
+            <span class="profile-notif-count">{{ unread_notifications }} <span class="visually-hidden">unread</span></span>{% endif %}
+        </a>
         <a href="{% url 'accounts:edit_profile' %}" class="btn btn-primary">
             <i class="fas fa-edit"></i> Edit Profile
         </a>
         <a href="{% url 'accounts:dashboard' %}" class="btn btn-secondary">
             <i class="fas fa-tachometer-alt"></i> Dashboard
-        </a>
-        <a href="{% url 'accounts:notifications' %}" class="btn btn-secondary">
-            <i class="fas fa-bell" aria-hidden="true"></i> Notifications
         </a>
     </div>
     {% elif request.user.is_authenticated %}

@@ -60,6 +60,19 @@
     margin-bottom: 2rem;
 }
 
+.profile-notif-count {
+    display: inline-block;
+    min-width: 1.5em;
+    margin-left: 0.35rem;
+    padding: 0 0.4em;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--text-dark, #1f2937);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    line-height: 1.5;
+}
+
 .btn {
     padding: 0.75rem 1.5rem;
     border: none;

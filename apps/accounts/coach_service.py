@@ -1,5 +1,5 @@
 import logging
-from datetime import date, timedelta
+from datetime import timedelta
 
 from django.conf import settings
 from django.utils import timezone
@@ -72,7 +72,7 @@ def build_user_context(user):
     context_parts.append(f"Name: {user.first_name or user.username}")
 
     if user.sobriety_date:
-        days = (date.today() - user.sobriety_date).days
+        days = (timezone.localdate() - user.sobriety_date).days
         context_parts.append(
             f"Sobriety date: {user.sobriety_date.strftime('%B %d, %Y')} ({days} days sober)"
         )
@@ -94,7 +94,7 @@ def build_user_context(user):
 
         recent_checkins = DailyCheckIn.objects.filter(
             user=user,
-            date__gte=timezone.now().date() - timedelta(days=7),
+            date__gte=timezone.localdate() - timedelta(days=7),
         ).order_by('-date')[:7]
         if recent_checkins:
             moods = [f"{c.date.strftime('%a')}: {c.mood}" for c in recent_checkins]

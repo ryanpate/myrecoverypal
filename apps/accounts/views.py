@@ -3264,6 +3264,10 @@ class ProfileView(DetailView):
         context = super().get_context_data(**kwargs)
         profile_user = self.get_object()
 
+        if profile_user == self.request.user:
+            # The native app's Alerts tab gave way to Library; this is the way in.
+            context['unread_notifications'] = profile_user.notifications.filter(is_read=False).count()
+
         # Only show certain information if profile is public or it's the user's own profile
         if profile_user == self.request.user or profile_user.is_profile_public:
             context['show_full_profile'] = True

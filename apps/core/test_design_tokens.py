@@ -54,3 +54,8 @@ class DesignTokenTest(SimpleTestCase):
         self.assertRegex(
             css, r'\.sidebar-toggle-btn\s*\{\s*display:\s*flex;\s*\}\s*'
                  r'body:not\(\.ios-native-app, \.android-native-app\) \.chat-main > \.anchor-notice\s*\{\s*margin-left:\s*68px;')
+
+    def test_checkin_page_does_not_turn_the_anchor_cards_links_into_buttons(self):
+        """The box's old button style caught "Call 988" and the conversation link."""
+        css = (CSS / 'pages' / 'accounts__checkin_confirmation.css').read_text()
+        self.assertNotRegex(css, r'\.ckdone-support a\b')
