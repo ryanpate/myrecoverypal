@@ -122,3 +122,83 @@ class FirstActionsTest(TestCase):
     def test_first_checkin_is_tracked(self):
         self.client.post(reverse('accounts:quick_checkin'), {'mood': 4, 'craving_level': 0})
         self.assertTrue(ABTestConversion.objects.filter(conversion_type='first_checkin').exists())
+
+
+@override_settings(PREPEND_WWW=False, SECURE_SSL_REDIRECT=False)
+class WelcomeScreenTest(TestCase):
+    def setUp(self):
+        all_signups_get('welcome')
+        self.user = User.objects.create_user('Friend1234', 'f@example.com', 'pw')
+        welcome.variant_for(self.user)
+        self.client.force_login(self.user)
+        self.url = reverse('accounts:welcome')
+
+    def fresh(self):
+        return User.objects.get(pk=self.user.pk)
+
+    def conversions(self):
+        return set(ABTestConversion.objects.values_list('conversion_type', flat=True))
+
+    def test_page_offers_three_names_and_hides_the_site_chrome(self):
+        response = self.client.get(self.url)
+        self.assertEqual(len(response.context['suggestions']), 3)
+        html = response.content.decode()
+        self.assertIn('<body class="bare-page">', html)
+        self.assertIn('What should we call you?', html)
+        self.assertIn(reverse('core:crisis'), html)
+        self.assertTrue(FeatureEvent.objects.filter(user=self.user, feature='welcome_shown').exists())
+
+    def test_other_pages_keep_the_site_chrome(self):
+        self.assertIn('<body>', self.client.get(reverse('accounts:progress')).content.decode())
+
+    def test_saves_name_and_date(self):
+        response = self.client.post(self.url, {'handle': 'SteadyHeron', 'sobriety_date': '2026-11-01'})
+        self.assertRedirects(response, reverse('accounts:progress'), fetch_redirect_response=False)
+        user = self.fresh()
+        self.assertEqual((user.username, str(user.sobriety_date), str(user.recovery_start_date)),
+                         ('SteadyHeron', '2026-11-01', '2026-11-01'))
+        self.assertTrue(user.has_completed_onboarding)
+        self.assertEqual(self.conversions(), {'chose_name', 'completed_onboarding'})
+
+    def test_bad_name_shows_the_message_and_keeps_what_was_typed(self):
+        response = self.client.post(self.url, {'handle': 'a b', 'sobriety_date': '2026-11-01'})
+        self.assertContains(response, 'Use letters, numbers and underscores only.')
+        self.assertContains(response, 'value="2026-11-01"')
+        self.assertContains(response, 'value="a b"')
+        self.assertEqual(self.fresh().username, 'Friend1234')
+        self.assertFalse(self.fresh().has_completed_onboarding)
+
+    def test_starting_today_sets_todays_date(self):
+        self.client.post(self.url, {'start_today': '1'})
+        self.assertEqual(self.fresh().sobriety_date, timezone.localdate())
+
+    def test_skip_ignores_the_fields_and_is_recorded(self):
+        response = self.client.post(self.url, {'skip': '1', 'handle': 'SteadyHeron'})
+        self.assertRedirects(response, reverse('accounts:progress'), fetch_redirect_response=False)
+        self.assertEqual(self.fresh().username, 'Friend1234')
+        self.assertTrue(self.fresh().has_completed_onboarding)
+        self.assertTrue(FeatureEvent.objects.filter(feature='welcome_skipped').exists())
+        self.assertEqual(self.conversions(), set())
+
+    def test_a_blank_form_counts_as_a_skip(self):
+        self.client.post(self.url, {})
+        self.assertTrue(FeatureEvent.objects.filter(feature='welcome_skipped').exists())
+
+    def test_future_and_malformed_dates_are_ignored(self):
+        future = (timezone.localdate() + timedelta(days=30)).isoformat()
+        for raw in (future, 'not-a-date'):
+            User.objects.filter(pk=self.user.pk).update(has_completed_onboarding=False)
+            self.client.post(self.url, {'sobriety_date': raw})
+            self.assertIsNone(self.fresh().sobriety_date)
+
+    def test_a_date_carried_from_the_calculator_is_prefilled(self):
+        User.objects.filter(pk=self.user.pk).update(sobriety_date='2026-10-01')
+        self.assertContains(self.client.get(self.url), 'value="2026-10-01"')
+
+    def test_a_member_who_has_finished_goes_to_today(self):
+        User.objects.filter(pk=self.user.pk).update(has_completed_onboarding=True)
+        self.assertRedirects(self.client.get(self.url), reverse('accounts:progress'), fetch_redirect_response=False)
+
+    def test_signed_out_visitor_is_sent_to_login(self):
+        self.client.logout()
+        self.assertEqual(self.client.get(self.url).status_code, 302)

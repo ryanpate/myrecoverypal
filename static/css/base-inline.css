@@ -3585,3 +3585,22 @@ select:focus {
         color: inherit;
     }
 }
+
+/* A page that stands alone (the welcome screen after signup): no site nav,
+   bottom bars or footer. The elements stay in the DOM so base.html's own
+   scripts still find them. */
+.bare-page #siteNav,
+.bare-page #mobileSlideMenu,
+.bare-page .mobile-bottom-nav,
+.bare-page .native-bottom-tabs,
+.bare-page .trial-countdown-banner,
+.bare-page .mobile-sticky-cta,
+.bare-page footer {
+    display: none !important;
+}
+
+/* base.html pads the body for the fixed nav and the bottom bar. */
+body.bare-page {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+}

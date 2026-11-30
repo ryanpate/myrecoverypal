@@ -354,8 +354,72 @@ def onboarding_view(request):
 
 @login_required
 def welcome_view(request):
-    """One screen after signup for the welcome arm of the welcome_flow test."""
-    return redirect('accounts:progress')
+    """One screen after signup for the welcome arm of the welcome_flow test:
+    pick a name, add a start date. Both are optional."""
+    from datetime import date as date_cls
+    from django.core.exceptions import ValidationError
+    from .events import record
+    from .username_generator import clean_handle, suggest_handles
+
+    user = request.user
+    if user.has_completed_onboarding:
+        return redirect('accounts:progress')
+
+    handle = ''
+    date_value = user.sobriety_date.isoformat() if user.sobriety_date else ''
+    handle_error = ''
+
+    if request.method == 'POST':
+        skipping = 'skip' in request.POST
+        handle = '' if skipping else request.POST.get('handle', '').strip()
+        date_value = '' if skipping else request.POST.get('sobriety_date', '').strip()
+        today = timezone.localdate()
+
+        new_date = None
+        if 'start_today' in request.POST:
+            new_date = today
+        elif date_value:
+            try:
+                parsed = date_cls.fromisoformat(date_value)
+            except ValueError:
+                parsed = None
+            if parsed and parsed <= today:   # a future or malformed date is ignored
+                new_date = parsed
+
+        new_name = None
+        if handle:
+            try:
+                new_name = clean_handle(handle, user)
+            except ValidationError as error:
+                handle_error = error.messages[0]
+
+        if not handle_error:
+            if new_name and new_name != user.username:
+                user.username = new_name
+            if new_date:
+                user.sobriety_date = new_date
+                if not user.recovery_start_date:
+                    user.recovery_start_date = new_date
+            user.has_completed_onboarding = True
+            user.save()
+            if new_name or new_date:
+                if new_name:
+                    welcome.track(user, 'chose_name')
+                welcome.track(user, 'completed_onboarding')
+            else:
+                record(user, 'welcome_skipped')
+            return redirect('accounts:progress')
+    else:
+        record(user, 'welcome_shown')
+
+    return render(request, 'accounts/welcome.html', {
+        'bare_page': True,
+        'suggestions': suggest_handles(3),
+        'handle': handle,
+        'handle_error': handle_error,
+        'date_value': date_value,
+        'today': timezone.localdate().isoformat(),
+    })
 
 
 @login_required
