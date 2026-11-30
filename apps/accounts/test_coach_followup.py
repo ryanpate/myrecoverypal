@@ -127,3 +127,59 @@ class ProgressFollowupCardTests(TestCase):
         self.client.force_login(user)
         self.assertNotContains(self.client.get(reverse('accounts:progress')),
                                'Anchor checked in on you')
+
+
+@patch('apps.accounts.push_notifications.PushNotificationService._send_push')
+@patch('apps.accounts.coach_service.generate_followup_message',
+       return_value='Thinking of you after yesterday. How are you today?')
+class FollowupEmailTests(TestCase):
+    """The in-app card and the push reach almost nobody (31 of 33 follow-ups
+    went unanswered), so the note is also emailed. The email says nothing
+    about the check-in and does not carry Anchor's words."""
+    SEND = 'apps.accounts.tasks.send_email'
+
+    def _run(self):
+        with patch('django.utils.timezone.now', return_value=_at(15)):   # 10 AM Central
+            send_coach_followups.apply()
+
+    def test_the_note_is_emailed_with_nothing_personal_in_it(self, gen, push):
+        user = _member('sam')
+        _checkin(user, OCT_26, mood=1, craving=4)
+        with patch(self.SEND, return_value=(True, None)) as send:
+            self._run()
+        send.assert_called_once()
+        kwargs = send.call_args.kwargs
+        self.assertEqual(kwargs['subject'], 'A note from Anchor')
+        self.assertEqual(kwargs['recipient_email'], 'sam@example.com')
+        session = RecoveryCoachSession.objects.get(trigger='followup')
+        for body in (kwargs['plain_message'], kwargs['html_message']):
+            self.assertIn(f'/accounts/recovery-coach/session/{session.id}/', body)
+            lowered = body.lower()
+            for private in ('thinking of you', 'yesterday', 'craving', 'mood', 'check-in', 'checkin',
+                            'struggl', 'heavy', 'hard day'):
+                self.assertNotIn(private, lowered, private)
+
+    def test_members_with_email_notifications_off_get_no_email(self, gen, push):
+        user = _member('sam')
+        user.email_notifications = False
+        user.save()
+        _checkin(user, OCT_26, mood=1)
+        with patch(self.SEND, return_value=(True, None)) as send:
+            self._run()
+        send.assert_not_called()
+        self.assertEqual(RecoveryCoachSession.objects.filter(trigger='followup').count(), 1)
+
+    def test_a_failing_email_does_not_stop_the_followup(self, gen, push):
+        user = _member('sam')
+        _checkin(user, OCT_26, mood=1)
+        with patch(self.SEND, side_effect=RuntimeError('mail down')):
+            self._run()
+        self.assertEqual(RecoveryCoachSession.objects.filter(trigger='followup').count(), 1)
+        self.assertEqual(Notification.objects.filter(recipient=user, notification_type='coach_followup').count(), 1)
+        push.assert_called_once()
+
+    def test_an_ok_checkin_sends_no_email(self, gen, push):
+        _checkin(_member('sam'), OCT_26, mood=4)
+        with patch(self.SEND, return_value=(True, None)) as send:
+            self._run()
+        send.assert_not_called()

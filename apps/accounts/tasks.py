@@ -390,6 +390,29 @@ def send_checkin_reminders(self):
 COACH_FOLLOWUP_LOCAL_HOUR = 10
 
 
+def _email_coach_followup(user, link):
+    """Tell the member by email that Anchor left a note: most members never
+    reopen the app to see the card, and web members get no push. The email
+    carries no reason and none of Anchor's words. Never raises."""
+    if not user.email_notifications or not user.email:
+        return
+    try:
+        site_url = getattr(settings, 'SITE_URL', 'https://www.myrecoverypal.com')
+        html_message = render_to_string('emails/anchor_followup.html', {
+            'note_url': f'{site_url}{link}',
+            'site_url': site_url,
+        })
+        send_email(
+            subject='A note from Anchor',
+            plain_message=(f'Anchor left you a note on MyRecoveryPal.\n\nRead it: {site_url}{link}\n\n'
+                           f'Turn these emails off in Settings, under Email Preferences: {site_url}/accounts/edit-profile/'),
+            html_message=html_message,
+            recipient_email=user.email,
+        )
+    except Exception as e:
+        logger.error(f"Anchor follow-up email failed for user {user.id}: {e}")
+
+
 @shared_task
 def send_coach_followups():
     """
@@ -443,6 +466,7 @@ def send_coach_followups():
                 recipient=user, notification_type='coach_followup',
                 data={'type': 'coach_followup', 'link': link},
             )
+            _email_coach_followup(user, link)
             sent += 1
         except Exception as e:
             logger.error(f"Anchor follow-up failed for user {user.id}: {e}")
