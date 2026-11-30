@@ -3604,3 +3604,82 @@ body.bare-page {
     padding-top: 0 !important;
     padding-bottom: 0 !important;
 }
+
+/* Five items in the member bottom bar. Equal slots are 64px at 320px and
+   "Community" needs 68px, so slots follow their label and share the rest. */
+.mobile-bottom-nav--member a {
+    font-size: var(--text-xs);
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0 4px;
+    white-space: nowrap;
+}
+
+/* ---- Anchor replying in place after a hard check-in (partials/_anchor_inline.html) ---- */
+.anchor-inline {
+    text-align: left;
+    margin: 0.75rem 0 0;
+}
+
+.anchor-inline-title {
+    font-size: var(--text-md);
+    margin: 0 0 0.5rem;
+    color: var(--text-dark);
+}
+
+.anchor-inline-msg {
+    max-width: 34rem;
+    margin: 0 0 0.6rem;
+    padding: 0.7rem 0.9rem;
+    border-radius: 14px;
+    font-size: var(--text-base);
+    color: var(--text-dark);
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    white-space: pre-wrap;
+}
+
+.anchor-inline-msg--you {
+    margin-left: auto;
+    background: var(--bg-light);
+}
+
+.anchor-inline-form textarea {
+    width: 100%;
+    min-height: 64px;
+    padding: 0.6rem 0.8rem;
+    font-size: var(--text-base);
+    color: var(--text-dark);
+    background: var(--card-bg);
+    border: 1px solid var(--text-faint);
+    border-radius: 12px;
+}
+
+.anchor-inline-send {
+    min-height: 44px;
+    margin-top: 0.5rem;
+    padding: 0 1.4rem;
+    font-weight: 700;
+    color: #fff;
+    background: var(--cta-bg);
+    border: 0;
+    border-radius: var(--radius-btn);
+    cursor: pointer;
+}
+
+.anchor-inline-send:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.anchor-inline-full {
+    font-size: var(--text-sm);
+    color: var(--text-link);
+    margin-top: 0.25rem;
+}
+
+.anchor-inline-notice {
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+    margin: 0.25rem 0 0;
+}

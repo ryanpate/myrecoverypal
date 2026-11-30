@@ -1391,6 +1391,7 @@ def quick_checkin(request):
         'shared_to_feed': share_to_feed,
         'needs_support': checkin.needs_support(),
         'coach_url': reverse('accounts:coach_start_from_checkin', args=[checkin.id]),
+        'coach_open_url': reverse('accounts:coach_open_from_checkin', args=[checkin.id]),
         'support_audio': _support_audio_payload(checkin),
         'current_streak': request.user.get_checkin_streak(),
         'next_action': _next_action(request.user, checkin),
@@ -5492,6 +5493,9 @@ def recovery_coach(request):
         'message_limit': message_limit,
         'messages_remaining': max(0, message_limit - messages_used),
         'sessions': RecoveryCoachSession.objects.filter(user=request.user).order_by('-updated_at')[:10],
+        # Hard check-in, SOS and follow-up conversations are never limited,
+        # so the page shows no counter and no upgrade talk in them.
+        'is_support_session': session.trigger in ('checkin_support', 'sos', 'followup'),
         'coach_first_name': request.user.first_name or request.user.username,
         'coach_days_sober': request.user.get_days_sober(),
         'coach_streak': request.user.get_checkin_streak(),
@@ -5572,34 +5576,57 @@ def coach_new_session(request):
     return redirect('accounts:recovery_coach')
 
 
-@login_required
-def coach_start_from_checkin(request, checkin_id):
-    """Open (or reuse) a crisis-support coach session for a check-in."""
+def _checkin_support_session(user, checkin):
+    """Open (or reuse) the free, never-limited support session for a hard
+    check-in and make it the member's active one. A new session starts with
+    Anchor's opening message."""
     from apps.accounts.models import RecoveryCoachSession, CoachMessage
     from apps.accounts.coach_service import generate_checkin_opener
 
-    checkin = get_object_or_404(DailyCheckIn, id=checkin_id, user=request.user)
-
     session = RecoveryCoachSession.objects.filter(
-        user=request.user, trigger='checkin_support', triggering_checkin=checkin,
+        user=user, trigger='checkin_support', triggering_checkin=checkin,
     ).first()
 
     if session is None:
-        RecoveryCoachSession.objects.filter(
-            user=request.user, is_active=True).update(is_active=False)
+        RecoveryCoachSession.objects.filter(user=user, is_active=True).update(is_active=False)
         session = RecoveryCoachSession.objects.create(
-            user=request.user, trigger='checkin_support',
+            user=user, trigger='checkin_support',
             triggering_checkin=checkin, is_active=True, title='Check-in support',
         )
-        opener = generate_checkin_opener(request.user, checkin)
+        opener = generate_checkin_opener(user, checkin)
         CoachMessage.objects.create(session=session, role='assistant', content=opener)
     else:
         RecoveryCoachSession.objects.filter(
-            user=request.user, is_active=True).exclude(id=session.id).update(is_active=False)
+            user=user, is_active=True).exclude(id=session.id).update(is_active=False)
         session.is_active = True
         session.save(update_fields=['is_active'])
+    return session
 
+
+@login_required
+def coach_start_from_checkin(request, checkin_id):
+    """Open (or reuse) a crisis-support coach session for a check-in."""
+    checkin = get_object_or_404(DailyCheckIn, id=checkin_id, user=request.user)
+    _checkin_support_session(request.user, checkin)
     return redirect('accounts:recovery_coach')
+
+
+@login_required
+@require_POST
+def coach_open_from_checkin(request, checkin_id):
+    """Anchor replies in place after a hard check-in: open the support session
+    and return its opening message, for the inline card on Today and on the
+    full check-in page. Free for everyone and never limited."""
+    checkin = get_object_or_404(DailyCheckIn, id=checkin_id, user=request.user)
+    if not checkin.needs_support():
+        return JsonResponse({'error': 'This check-in does not need support.'}, status=400)
+    session = _checkin_support_session(request.user, checkin)
+    opener = session.messages.filter(role='assistant').order_by('created_at').first()
+    return JsonResponse({
+        'session_id': session.id,
+        'opener': opener.content if opener else '',
+        'send_url': reverse('accounts:coach_send_message'),
+    })
 
 
 @login_required

@@ -149,6 +149,11 @@
     font-size: 1.1rem;
 }
 
+/* The AI and crisis notice, pinned above the scrolling thread. */
+.chat-main > .anchor-notice {
+    margin: 0.5rem 0.75rem 0;
+}
+
 /* On native: hide floating hamburger — inline New/History buttons replace it */
 .ios-native-app .sidebar-toggle-btn,
 .android-native-app .sidebar-toggle-btn {
@@ -892,6 +897,10 @@
 
     .sidebar-toggle-btn {
         display: flex;
+    }
+
+    body:not(.ios-native-app, .android-native-app) .chat-main > .anchor-notice {
+        margin-left: 68px; /* clears the fixed sessions button (10px + up to 50px) */
     }
 
     .sidebar-backdrop.visible {

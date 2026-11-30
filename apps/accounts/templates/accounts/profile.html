@@ -37,6 +37,9 @@
         <a href="{% url 'accounts:dashboard' %}" class="btn btn-secondary">
             <i class="fas fa-tachometer-alt"></i> Dashboard
         </a>
+        <a href="{% url 'accounts:notifications' %}" class="btn btn-secondary">
+            <i class="fas fa-bell" aria-hidden="true"></i> Notifications
+        </a>
     </div>
     {% elif request.user.is_authenticated %}
     <div class="profile-actions">

@@ -53,9 +53,22 @@ class ResourceListView(ListView):
 
         return queryset
 
+    def for_you(self):
+        """Three things for the top of the hub: today's reading (free for
+        everyone), the lesson that fits this member, and one free craving
+        session. Each can be None."""
+        from apps.accounts.today import lesson_action, todays_reading
+        from .audio_views import active_tracks
+        return {
+            'reading': todays_reading(),
+            'lesson': lesson_action(self.request.user),
+            'audio': active_tracks().filter(is_free=True, category='cravings').order_by('id').first(),
+        }
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         record(self.request.user, 'library_view')
+        context['for_you'] = self.for_you()
 
         # Add search query
         context['query'] = self.query

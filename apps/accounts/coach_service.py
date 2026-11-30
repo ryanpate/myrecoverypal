@@ -146,6 +146,9 @@ def can_send_message(user, session=None):
     return True, None
 
 
+HISTORY_STARTS_WITH_ANCHOR = "[The messages shown here begin with one of your own.]"
+
+
 def get_conversation_history(session, limit=10):
     """Get the last N messages from a session for context."""
     messages = session.messages.order_by('-created_at')[:limit]
@@ -209,8 +212,16 @@ def send_coach_message(user, session, user_message):
         # Fresh session: carry over what they were working through last time
         system_prompt += get_previous_session_context(user, session)
 
-    # Add the new user message to history
-    history.append({"role": "user", "content": user_message})
+    # The view saves the member's message before calling this, so it is
+    # usually the last item already; send it once.
+    new_turn = {"role": "user", "content": user_message}
+    if not history or history[-1] != new_turn:
+        history.append(new_turn)
+    # The API needs a user turn first. Anchor opens check-in, SOS and
+    # follow-up conversations, and a long conversation's window can begin
+    # with one of Anchor's replies.
+    if history[0]["role"] == "assistant":
+        history.insert(0, {"role": "user", "content": HISTORY_STARTS_WITH_ANCHOR})
 
     try:
         client = anthropic.Anthropic(api_key=api_key)

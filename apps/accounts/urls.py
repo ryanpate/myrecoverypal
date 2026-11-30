@@ -242,6 +242,8 @@ urlpatterns = [
     path('recovery-coach/session/<int:session_id>/', views.coach_load_session, name='coach_load_session'),
     path('recovery-coach/from-checkin/<int:checkin_id>/',
          views.coach_start_from_checkin, name='coach_start_from_checkin'),
+    path('recovery-coach/checkin/<int:checkin_id>/open/',
+         views.coach_open_from_checkin, name='coach_open_from_checkin'),
     path('recovery-coach/sos/', views.coach_start_sos, name='coach_start_sos'),
 
     # Sponsor invite

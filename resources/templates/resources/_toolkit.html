@@ -2,6 +2,33 @@
 grouped together, and every program/class listed so none of them is more than
 one tap from the hub. Expects program_cards, has_audio, plus the subscription
 context (is_premium_user).{% endcomment %}
+{% if for_you %}
+<section class="tk-section" id="for-you">
+    <h2 class="tk-title">For you today</h2>
+    <ul class="tk-list">
+        <li>
+            <a class="tk-name" href="{{ for_you.reading.url }}" data-promo="hub_foryou_reading">{{ for_you.reading.title }}</a>
+            <span class="tk-tag">Today's reading · Free</span>
+            <p class="tk-desc">{{ for_you.reading.excerpt }}</p>
+        </li>
+        {% if for_you.lesson %}
+        <li>
+            <a class="tk-name" href="{{ for_you.lesson.url }}" data-promo="hub_foryou_lesson">{{ for_you.lesson.title }}</a>
+            <span class="tk-tag">5 min</span>
+            <p class="tk-desc">{{ for_you.lesson.body }}</p>
+        </li>
+        {% endif %}
+        {% if for_you.audio %}
+        <li>
+            <a class="tk-name" href="{% url 'resources:audio_detail' for_you.audio.slug %}" data-promo="hub_foryou_audio">{{ for_you.audio.title }}</a>
+            <span class="tk-tag">{{ for_you.audio.minutes }} min · Free</span>
+            <p class="tk-desc">Press play and follow along when a craving hits.</p>
+        </li>
+        {% endif %}
+    </ul>
+</section>
+{% endif %}
+
 <section class="tk-section" id="toolkit">
     <h2 class="tk-title">Your recovery toolkit</h2>
     <p class="tk-sub">Everything in the library, one tap away.</p>
@@ -34,6 +61,11 @@ context (is_premium_user).{% endcomment %}
             <p class="tk-desc">Get through the next ten minutes, right now.</p>
         </li>
         <li>
+            <a class="tk-name" href="{% if user.is_authenticated %}{% url 'accounts:recovery_coach' %}{% else %}{% url 'core:ai_recovery_coach' %}{% endif %}" data-promo="hub_toolkit_anchor">Anchor</a>
+            <span class="tk-tag">3 free messages a day</span>
+            <p class="tk-desc">An AI companion to talk a hard moment through. Always free after a hard check-in.</p>
+        </li>
+        <li>
             <a class="tk-name" href="{% if user.is_authenticated %}{% url 'accounts:relapse_plan' %}{% else %}{% url 'core:relapse_prevention_plan' %}{% endif %}" data-promo="hub_toolkit_relapse_plan">Relapse Prevention Plan</a>
             <span class="tk-tag">Free</span>
             <p class="tk-desc">Your triggers, warning signs and who to call, in one place.</p>
@@ -46,9 +78,9 @@ context (is_premium_user).{% endcomment %}
     <p class="tk-sub">{% if is_premium_user %}Everything your membership unlocks.{% else %}What a Premium membership adds.{% endif %}</p>
     <ul class="tk-list">
         <li>
-            <a class="tk-name" href="{% if user.is_authenticated %}{% url 'accounts:recovery_coach' %}{% else %}{% url 'core:ai_recovery_coach' %}{% endif %}" data-promo="hub_premium_anchor">Anchor AI Coach</a>
+            <a class="tk-name" href="{% if user.is_authenticated %}{% url 'accounts:recovery_coach' %}{% else %}{% url 'core:ai_recovery_coach' %}{% endif %}" data-promo="hub_premium_anchor">More time with Anchor</a>
             <span class="tk-tag">Premium</span>
-            <p class="tk-desc">Talk it through any time, 20 messages a day.</p>
+            <p class="tk-desc">20 messages a day, and it remembers your last conversation.</p>
         </li>
         <li>
             <a class="tk-name" href="{% url 'resources:workbook' %}" data-promo="hub_premium_workbook">My Recovery Workbook</a>

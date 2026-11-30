@@ -83,6 +83,14 @@
         </div>
 
         <!-- Messages -->
+        {# AI notice: above the scrolling thread so 988 and 911 never scroll away. Full text: Details. #}
+        <div class="anchor-notice" style="background: #fef3c7; border: 1px solid #f59e0b; border-radius: 10px; padding: 8px 12px; font-size: 0.75rem; color: #92400e; text-align: center; --text-dark: #2c3e50; --text-muted: #4b5563; --text-faint: #6b7280; --brand-text: #1e4d8b; --heading-color: #1e4d8b; --text-link: #1e4d8b; --text-link-hover: #0f2d56;">
+            <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
+            AI tool, not a medical professional.
+            <span style="display: block;">Crisis? <a href="tel:988" class="tap-target" style="color: #92400e; font-weight: 600;">988</a> | <a href="tel:911" class="tap-target" style="color: #92400e; font-weight: 600;">911</a>
+            &middot; <span class="disclaimer-link tap-target" onclick="document.getElementById('disclaimerModal').classList.add('active')" style="cursor: pointer; text-decoration: underline;">Details</span></span>
+        </div>
+
         <div class="chat-messages" id="chatMessages">
             <!-- Action bar inside chat area — always visible at top -->
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-shrink: 0;">
@@ -99,7 +107,7 @@
                 </div>
                 <div class="msg-counter {% if messages_used >= message_limit %}counter-empty{% elif message_limit > 0 and messages_used >= message_limit|add:"-2" %}counter-low{% endif %}" id="messagesCounter">
                     <i class="fas fa-message"></i>
-                    <span class="counter-short">{{ messages_remaining }} left today</span>
+                    <span class="counter-short">{% if is_support_session %}Free, no limit{% else %}{{ messages_remaining }} left today{% endif %}</span>
                 </div>
             </div>
 
@@ -122,12 +130,6 @@
             {% else %}
                 <!-- Welcome state — flows naturally in the scrollable chat area -->
                 <div class="welcome-state" id="welcomeState">
-                    <!-- Disclaimer as first element -->
-                    <div class="anchor-notice" style="background: #fef3c7; border: 1px solid #f59e0b; border-radius: 10px; padding: 8px 12px; font-size: 0.75rem; color: #92400e; text-align: center; margin-bottom: 1rem; width: 100%; --text-dark: #2c3e50; --text-muted: #4b5563; --text-faint: #6b7280; --brand-text: #1e4d8b; --heading-color: #1e4d8b; --text-link: #1e4d8b; --text-link-hover: #0f2d56;">
-                        <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
-                        AI tool, not a medical professional. Crisis? <a href="tel:988" class="tap-target" style="color: #92400e; font-weight: 600;">988</a> | <a href="tel:911" class="tap-target" style="color: #92400e; font-weight: 600;">911</a>
-                        &middot; <span class="disclaimer-link tap-target" onclick="document.getElementById('disclaimerModal').classList.add('active')" style="cursor: pointer; text-decoration: underline;">Details</span>
-                    </div>
 
                     <div class="welcome-icon-circle">
                         <img src="{% static 'images/anchor-ai-coach.png' %}" alt="Anchor AI Coach">
@@ -214,7 +216,7 @@
             <div class="input-meta">
                 <span class="char-count" id="charCounter">0 / 2000</span>
                 <span class="msg-remaining" id="remainingLabel">
-                    {{ messages_remaining }} messages left today
+                    {% if is_support_session %}No message limit in this conversation{% else %}{{ messages_remaining }} messages left today{% endif %}
                 </span>
             </div>
         </div>
@@ -228,22 +230,14 @@
 
 {% block extra_js %}
 <script nonce="{{ csp_nonce }}">
-// Disclaimer modal — show on first visit, remember acceptance
+// Disclaimer dialog: closed by its button
 function acceptDisclaimer() {
     document.getElementById('disclaimerModal').classList.remove('active');
     try { localStorage.setItem('anchor_disclaimer_accepted', '1'); } catch(e) {}
 }
 
-(function() {
-    try {
-        if (!localStorage.getItem('anchor_disclaimer_accepted')) {
-            document.getElementById('disclaimerModal').classList.add('active');
-        }
-    } catch(e) {
-        // localStorage unavailable — show modal anyway
-        document.getElementById('disclaimerModal').classList.add('active');
-    }
-})();
+// The notice above the conversation is always visible; this dialog only
+// opens from its Details link.
 
 (function() {
     // DOM refs
@@ -261,6 +255,7 @@ function acceptDisclaimer() {
     var toast = document.getElementById('coachToast');
     var sessionId = {{ session.id }};
     var isPremium = {{ is_premium|yesno:"true,false" }};
+    var isSupport = {{ is_support_session|yesno:"true,false" }};
     var messagesUsed = {{ messages_used }};
     var messageLimit = {{ message_limit }};
     var isSending = false;
@@ -327,6 +322,7 @@ function acceptDisclaimer() {
 
     // Update messages remaining display
     function updateMessagesDisplay() {
+        if (isSupport) return;   // never counted, never limited
         var remaining = Math.max(0, messageLimit - messagesUsed);
         if (messagesCounter) {
             var counterShort = messagesCounter.querySelector('.counter-short');
@@ -469,7 +465,7 @@ function acceptDisclaimer() {
             updateSendBtn();
 
             // Progressive upgrade hints for free users (triggers at 2/3 and 3/3)
-            if (!isPremium) {
+            if (!isPremium && !isSupport) {
                 var remaining = Math.max(0, messageLimit - messagesUsed);
                 if (remaining === 1) {
                     showToast('1 free message left today. Upgrade to Premium for 20 messages/day.', 8000);
@@ -477,7 +473,7 @@ function acceptDisclaimer() {
             }
 
             // If limit reached, show message and reload to get upgrade UI
-            if (messagesUsed >= messageLimit) {
+            if (!isSupport && messagesUsed >= messageLimit) {
                 showToast('You have used all your available messages.', 5000);
                 setTimeout(function() {
                     window.location.reload();

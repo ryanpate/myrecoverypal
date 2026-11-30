@@ -137,7 +137,7 @@ python manage.py test_email recipient@example.com --resend-api
 - `send_welcome_emails_day_3`: Daily at 10:00 AM
 - `send_welcome_emails_day_7`: Daily at 10:15 AM
 - `send_checkin_reminders`: hourly; each member is reminded at 5 PM in their own time zone (US Central if unknown)
-- `send_coach_followups`: hourly at :15; the morning after a hard check-in (`needs_support()`), Anchor reaches out at 10 AM member-local time (new `followup` session + in-app notification + generic push)
+- `send_coach_followups`: hourly at :15; the morning after a hard check-in (`needs_support()`), Anchor reaches out at 10 AM member-local time (new `followup` session + in-app notification + generic push + since 2026-11-30 a generic "A note from Anchor" email that carries no reason and none of Anchor's words)
 - `send_weekly_digests`: Sundays at 10:30 AM
 - `gifted_premium_daily`: daily at 9:05 AM; gifted years of Premium get a reminder a week before the end, then expire to Free (`apps/accounts/gifts.py`)
 - `send_counter_milestone_emails`: hourly at :25; milestone-day emails (7/30/60/90/180/270/365 days, then anniversaries) from 9 AM local for calculator visitors who left an email but have no account (`apps/accounts/counter_emails.py`, `CounterEmail`; double opt-in, unsubscribe deletes the row, members are skipped)
@@ -162,7 +162,7 @@ python manage.py test_email recipient@example.com --resend-api
 
 ### Audio Library
 
-`/resources/audio/`. Scripts live in `resources/audio_scripts.py`, and narrations of the 30 daily reflections are generated from `resources/reflections.py`. After editing a script, run `python manage.py generate_audio --dry-run` and then `python manage.py generate_audio` in a Railway shell. Only changed tracks are re-voiced. Craving and calm sessions are always free; see `resources/audio_views.py::can_listen`. Locked Premium sessions play a free preview (the opening, cut at a natural pause). `generate_audio` builds previews automatically, and `generate_audio --previews` rebuilds them from the stored MP3s without calling ElevenLabs.
+`/resources/audio/`. Scripts live in `resources/audio_scripts.py`, and narrations of the 30 daily reflections are generated from `resources/reflections.py`. After editing a script, run `python manage.py generate_audio --dry-run` and then `python manage.py generate_audio` in a Railway shell. Only changed tracks are re-voiced. Sessions marked `free=True` in the scripts are always free (every craving session and three of the five calm ones); see `resources/audio_views.py::can_listen`. Locked Premium sessions play a free preview (the opening, cut at a natural pause). `generate_audio` builds previews automatically, and `generate_audio --previews` rebuilds them from the stored MP3s without calling ElevenLabs.
 
 ### Announcement Emails
 
@@ -414,12 +414,14 @@ Every new member-facing feature needs a link in **all** of these surfaces. `apps
 | Surface | File | Contents |
 |---------|------|----------|
 | Top nav (desktop) | `templates/base.html` (`#navLinks`) | Logged in: Today, Meetings, Community, Library, Tools ▾, Court Compliance (a plain link, not a pill, since 2026-11-19). Logged out: Meetings, Library, Tools ▾, Court Compliance |
-| Tools dropdown | `templates/partials/_resources_nav_dropdown.html` | Three columns: **Library** (Programs & Classes, Guided Audio, Daily Reflections, Worksheets, Family & Friends Course, All Resources) · **Premium Tools** (Anchor, My Recovery Workbook, My Saved Worksheets, Saved Reflections, 90-Day Insights → `progress#analytics`; "Unlock Premium" for free users; a preview + "See Premium" when logged out) · **Free Tools** (Craving SOS, Medallion Maker, Relapse Prevention Plan, Blog, Shop, Crisis Help) |
+| Tools dropdown | `templates/partials/_resources_nav_dropdown.html` | Three columns: **Library** (Programs & Classes, Guided Audio, Daily Reflections, Worksheets, Family & Friends Course, All Resources) · **Premium Tools** (Anchor, 20 messages a day, My Recovery Workbook, My Saved Worksheets, Saved Reflections, 90-Day Insights → `progress#analytics`; "Unlock Premium" for free users; a preview + "See Premium" when logged out) · **Free Tools** (Craving SOS, Anchor (free to try), Medallion Maker, Relapse Prevention Plan, Blog, Shop, Crisis Help) |
 | Account (avatar) dropdown | `templates/base.html` (`#userDropdown`) | My Recovery · Community · **Premium Tools** · Account |
 | Mobile slide-out | `templates/base.html` (`#mobileSlideMenu`) | Logged in: My Recovery · Community · Quick Actions · Library · Premium Tools · Free Tools · Account. Logged out: Explore · Library · Premium Tools · Free Tools |
-| Web bottom bar | `templates/base.html` (`#mobileBottomNav`) | Today, Meetings, Community, Me. Shown to signed-in members at ≤1024px via `.mobile-bottom-nav--member`; anything fixed to the bottom of a page must clear its 56px |
+| Web bottom bar | `templates/base.html` (`#mobileBottomNav`) | Today, Meetings, Library, Community, Me (Library added 2026-11-30). Shown to signed-in members at ≤1024px via `.mobile-bottom-nav--member`; anything fixed to the bottom of a page must clear its 56px |
 | Library hub | `resources/templates/resources/_toolkit.html` | Toolkit list, Premium tools list (plain rows since 2026-11-19), a card per program (via `program_views.program_cards`) |
 
+- Native tabs (`#nativeBottomTabs`): Today, Meetings, Library, Community, Profile. Library replaced Alerts on 2026-11-30; the unread badge (`#nativeTabNotifBadge`) sits on Profile, and a member's own profile links to Notifications.
+- Anchor is a free tool (3 messages a day), so it is listed under Free Tools on every surface; the Premium lists say what Premium adds ("Anchor, 20 messages a day"). `AnchorIsAFreeToolTest` guards this.
 - "Community" always means the social feed (`accounts:social_feed`): top nav, bottom bar, and "Community Feed" in the mobile Quick Actions. The member directory (`accounts:community`, with Members/Groups tabs) is labelled **Members** in the account dropdown and mobile menu (**Members & Groups**, with the tab bar, when groups are shown). Never label both "Community" (`CommunityLabelsTest`).
 - Groups, challenges and sponsor matching are hidden while `settings.SHOW_GROUPS_CHALLENGES_SPONSORS` is False (since 2026-10-26, for near-zero use). Their pages still work and program cohorts still use groups; wrap any new entry point in `{% if SHOW_GROUPS_CHALLENGES_SPONSORS %}` (`HiddenSocialFeaturesTest`).
 - The Premium headings read "Your Premium Tools" when `is_premium_user` (from `apps/accounts/context_processors.py`), otherwise "Premium Tools".

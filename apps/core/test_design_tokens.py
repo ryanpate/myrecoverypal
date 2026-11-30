@@ -34,3 +34,23 @@ class DesignTokenTest(SimpleTestCase):
     def test_member_footer_keeps_the_support_banner(self):
         base = (CSS / 'base-inline.css').read_text()
         self.assertNotIn('.site-footer--member .footer-support-banner', base)
+
+    def test_five_item_bottom_bar_fits_a_320px_screen(self):
+        """Five labels only fit when a slot may be narrower than its label."""
+        base = (CSS / 'base-inline.css').read_text()
+        self.assertRegex(
+            base, r'\.mobile-bottom-nav--member a\s*\{[^}]*flex:\s*1 1 auto;[^}]*min-width:\s*0;')
+
+    def test_library_rows_fit_a_320px_screen(self):
+        """A fixed 300px column is wider than the page on screens under 364px."""
+        css = (settings.BASE_DIR / 'resources/static/resources/css/resources.css').read_text()
+        self.assertNotIn('minmax(300px, 1fr)', css)
+        self.assertIn('minmax(min(300px, 100%), 1fr)', css)
+
+    def test_pinned_anchor_notice_clears_the_floating_sessions_button(self):
+        """On phones a fixed 40px button sits at the top left of the chat page."""
+        css = (CSS / 'pages' / 'accounts__recovery_coach.css').read_text()
+        self.assertRegex(css, r'\.chat-main > \.anchor-notice\s*\{[^}]*margin:\s*0\.5rem 0\.75rem 0;')
+        self.assertRegex(
+            css, r'\.sidebar-toggle-btn\s*\{\s*display:\s*flex;\s*\}\s*'
+                 r'body:not\(\.ios-native-app, \.android-native-app\) \.chat-main > \.anchor-notice\s*\{\s*margin-left:\s*68px;')

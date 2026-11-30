@@ -336,7 +336,7 @@
                             <div class="user-dropdown-section user-dropdown-section--premium">
                                 <div class="user-dropdown-section-label"><i class="fas fa-crown" style="color: #f5a623;"></i> {% if is_premium_user %}Your Premium Tools{% else %}Premium Tools{% endif %}</div>
                                 <a href="{% url 'accounts:recovery_coach' %}">
-                                    <i class="fas fa-robot"></i> Anchor AI Coach
+                                    <i class="fas fa-robot"></i> Anchor, 20 messages a day
                                 </a>
                                 <a href="{% url 'resources:programs' %}">
                                     <i class="fas fa-seedling"></i> Programs &amp; Classes
@@ -544,7 +544,7 @@
             <div class="mobile-menu-section mobile-menu-section--premium">
                 <div class="mobile-menu-label"><i class="fas fa-crown" style="color: #f5a623;"></i> {% if is_premium_user %}Your Premium Tools{% else %}Premium Tools{% endif %}</div>
                 <a href="{% url 'accounts:recovery_coach' %}" class="{% if request.resolver_match.url_name == 'recovery_coach' %}active{% endif %}">
-                    <i class="fas fa-robot" style="margin-right: 0.5rem;"></i> Anchor AI Coach
+                    <i class="fas fa-robot" style="margin-right: 0.5rem;"></i> Anchor, 20 messages a day
                 </a>
                 <a href="{% url 'resources:workbook' %}" class="{% if request.resolver_match.url_name == 'workbook' %}active{% endif %}">
                     <i class="fas fa-file-pdf" style="margin-right: 0.5rem;"></i> My Recovery Workbook
@@ -569,6 +569,9 @@
                 <div class="mobile-menu-label">Free Tools</div>
                 <a href="{% url 'core:craving_sos' %}">
                     <i class="fas fa-life-ring" style="margin-right: 0.5rem;"></i> Craving SOS
+                </a>
+                <a href="{% url 'accounts:recovery_coach' %}">
+                    <i class="fas fa-robot" style="margin-right: 0.5rem;"></i> Anchor (free to try)
                 </a>
                 <a href="{% url 'accounts:milestone_badge_creator' %}">
                     <i class="fas fa-medal" style="margin-right: 0.5rem;"></i> Medallion Maker
@@ -657,9 +660,6 @@
 
             <div class="mobile-menu-section mobile-menu-section--premium">
                 <div class="mobile-menu-label"><i class="fas fa-crown" style="color: #f5a623;"></i> Premium Tools</div>
-                <a href="{% url 'core:ai_recovery_coach' %}">
-                    <i class="fas fa-robot" style="margin-right: 0.5rem;"></i> Anchor AI Coach
-                </a>
                 <a href="{% url 'resources:programs' %}">
                     <i class="fas fa-seedling" style="margin-right: 0.5rem;"></i> Full Programs
                 </a>
@@ -678,6 +678,9 @@
                 <div class="mobile-menu-label">Free Tools</div>
                 <a href="{% url 'core:craving_sos' %}">
                     <i class="fas fa-life-ring" style="margin-right: 0.5rem;"></i> Craving SOS
+                </a>
+                <a href="{% url 'core:ai_recovery_coach' %}">
+                    <i class="fas fa-robot" style="margin-right: 0.5rem;"></i> Anchor (free to try)
                 </a>
                 <a href="{% url 'core:sobriety_calculator' %}">
                     <i class="fas fa-calendar-check" style="margin-right: 0.5rem;"></i> Sobriety Calculator
@@ -735,6 +738,9 @@
         <a href="{% url 'support_services:meeting_list' %}" class="{% if 'support_services' in request.resolver_match.namespace %}active{% endif %}">
             <span>Meetings</span>
         </a>
+        <a href="{% url 'resources:list' %}" class="{% if request.resolver_match.namespace == 'resources' %}active{% endif %}">
+            <span>Library</span>
+        </a>
         <a href="{% url 'accounts:social_feed' %}" class="{% if request.resolver_match.url_name == 'social_feed' %}active{% endif %}">
             <span>Community</span>
         </a>
@@ -770,18 +776,19 @@
             <i class="fas fa-location-dot" aria-hidden="true"></i>
             <span>Meetings</span>
         </a>
+        <a href="{% url 'resources:list' %}" class="native-tab {% if request.resolver_match.namespace == 'resources' %}active{% endif %}" data-tab="library">
+            <i class="fas fa-book-open" aria-hidden="true"></i>
+            <span>Library</span>
+        </a>
         <a href="{% url 'accounts:social_feed' %}" class="native-tab {% if request.resolver_match.url_name == 'social_feed' %}active{% endif %}" data-tab="community">
             <i class="fas fa-circle-nodes" aria-hidden="true"></i>
             <span>Community</span>
         </a>
-        <a href="{% url 'accounts:notifications' %}" class="native-tab {% if request.resolver_match.url_name == 'notifications' %}active{% endif %}" data-tab="notifications">
-            <i class="fas fa-bell" aria-hidden="true"></i>
-            <span>Alerts</span>
-            <span class="native-tab-badge" id="nativeTabNotifBadge"></span>
-        </a>
         <a href="{% url 'accounts:profile' username=user.username %}" class="native-tab {% if request.resolver_match.url_name == 'profile' %}active{% endif %}" data-tab="profile">
             <i class="fas fa-user" aria-hidden="true"></i>
             <span>Profile</span>
+            {# Unread notifications: the Alerts tab gave way to Library, and Profile links to them. #}
+            <span class="native-tab-badge" id="nativeTabNotifBadge"></span>
         </a>
     </nav>
     {% endif %}
