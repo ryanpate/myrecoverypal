@@ -229,6 +229,27 @@
     white-space: nowrap;
 }
 
+.message-item.expanded .message-preview {
+    display: none;
+}
+
+.message-full {
+    color: var(--text-dark, #333);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    cursor: auto;
+}
+
+.message-full p {
+    margin: 0 0 0.75rem;
+}
+
+.message-item:focus-visible {
+    outline: 2px solid var(--primary-color, #4a90e2);
+    outline-offset: -2px;
+}
+
 .message-actions {
     display: none;
     position: absolute;

@@ -50,7 +50,8 @@
         <div class="message-list">
             {% for message in page_obj %}
             <div class="message-item {% if not message.is_read and message.recipient == request.user %}unread{% endif %}"
-                onclick="window.location.href='#message-{{ message.id }}'">
+                id="message-{{ message.id }}" role="button" tabindex="0"
+                aria-expanded="false" aria-controls="message-full-{{ message.id }}">
                 <div class="message-avatar">
                     {% if message.sender == request.user %}
                     {% if message.recipient.avatar %}
@@ -89,6 +90,7 @@
                     </div>
                     <div class="message-subject">{{ message.subject }}</div>
                     <div class="message-preview">{{ message.message|truncatewords:20 }}</div>
+                    <div class="message-full" id="message-full-{{ message.id }}" hidden>{{ message.message|linebreaks }}</div>
                 </div>
 
                 <div class="message-actions">
@@ -159,6 +161,35 @@
             }
         });
     });
+
+    // Open / close a message to read all of it
+    function toggleMessage(item) {
+        const full = document.getElementById(item.getAttribute('aria-controls'));
+        const open = item.getAttribute('aria-expanded') !== 'true';
+        item.setAttribute('aria-expanded', open ? 'true' : 'false');
+        item.classList.toggle('expanded', open);
+        if (full) full.hidden = !open;
+    }
+    document.querySelectorAll('.message-item').forEach(item => {
+        item.addEventListener('click', function (e) {
+            // Reply/delete buttons and text selection inside the open message don't toggle
+            if (e.target.closest('.message-actions')) return;
+            if (window.getSelection && String(window.getSelection())) return;
+            toggleMessage(this);
+        });
+        item.addEventListener('keydown', function (e) {
+            if (e.target !== this) return;
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleMessage(this); }
+        });
+    });
+    // Open the message named in the URL (#message-9), e.g. from a notification
+    if (location.hash.startsWith('#message-')) {
+        const target = document.querySelector(location.hash);
+        if (target && target.classList.contains('message-item')) {
+            toggleMessage(target);
+            target.scrollIntoView({ block: 'center' });
+        }
+    }
 
     // Delete message functionality
     document.querySelectorAll('.delete-message-btn').forEach(btn => {
