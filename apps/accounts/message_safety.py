@@ -52,7 +52,7 @@ def has_other_activity(user):
 
 def score_message(sender, subject, body):
     """Content signals, weighted up for new accounts. Never looks at other messages."""
-    text = f'{subject}\n{body}'[:config.MAX_SCORED_CHARS]
+    text = f'{subject}\n{body}'
     signals, score = [], 0
     for name, (weight, patterns) in _SIGNALS.items():
         if any(p.search(text) for p in patterns):

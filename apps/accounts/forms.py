@@ -8,6 +8,7 @@ from .models import (
     RecoveryPal, RecoveryGroup, GroupMembership, GroupPost,
     GroupChallenge, ChallengeParticipant, ChallengeCheckIn, ChallengeComment
 )
+from apps.accounts import message_safety_config
 # CORRECT - no CustomUserCreationForm here
 from .invite_models import WaitlistRequest, InviteCode, SystemSettings
 from django.core.exceptions import ValidationError
@@ -326,6 +327,12 @@ class MilestoneForm(forms.ModelForm):
 
 
 class SupportMessageForm(forms.ModelForm):
+    # Capped so the scam check (apps/accounts/message_safety.py) always scores the
+    # whole message that would be delivered.
+    message = forms.CharField(
+        max_length=message_safety_config.MAX_MESSAGE_CHARS,
+        widget=forms.Textarea(attrs={'rows': 5}))
+
     class Meta:
         model = SupportMessage
         fields = ['subject', 'message']

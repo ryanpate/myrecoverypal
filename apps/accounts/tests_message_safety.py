@@ -105,6 +105,20 @@ class SendFlowTest(SafetyTestCase):
         self.assertEqual(SupportMessage.objects.get(sender=lucy).status, SupportMessage.STATUS_HELD)
         self.assertFalse(MessagingSuspension.objects.active().filter(user=lucy).exists())
 
+    def test_padding_does_not_hide_a_scam(self):
+        lucy = make_user('lucy', days_old=1, active=False)
+        self.send(lucy, self.recipient, 'Hello friend. ' * 600 + LUCY)
+        self.assertEqual(SupportMessage.objects.get(sender=lucy).status, SupportMessage.STATUS_HELD)
+
+    def test_messages_over_the_length_cap_are_refused(self):
+        from apps.accounts import message_safety_config as config
+        from apps.accounts.forms import SupportMessageForm
+        sender = make_user('chatty')
+        self.send(sender, self.recipient, 'a' * (config.MAX_MESSAGE_CHARS + 1))
+        self.assertFalse(SupportMessage.objects.filter(sender=sender).exists())
+        self.assertEqual(SupportMessageForm.base_fields['message'].max_length,
+                         config.MAX_MESSAGE_CHARS)
+
     def test_held_message_is_hidden_from_recipient(self):
         lucy = make_user('lucy', days_old=1, active=False)
         self.send(lucy, self.recipient, LUCY)

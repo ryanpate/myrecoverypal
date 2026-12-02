@@ -40,9 +40,11 @@ DUPLICATE_WINDOW_HOURS = 24
 DUPLICATE_SIMILARITY = 0.9       # 0-1; 1.0 means identical after normalising
 DUPLICATE_MIN_LENGTH = 40        # shorter messages ("Welcome!") are never duplicates
 
-# Only the start of a message is scored or compared, so a huge message can't make
-# the checks slow. Scam pitches put the money and the contact details up front.
-MAX_SCORED_CHARS = 5000
+# The send form refuses longer messages, so every delivered message is scored in
+# full. The patterns above have bounded repeats, so this stays fast.
+MAX_MESSAGE_CHARS = 10000
+# Duplicate detection compares only the start of each message (comparison is
+# quadratic in length). A broadcast with a padded, identical start still matches.
 MAX_COMPARED_CHARS = 2000
 
 # --- Signals: name -> (weight, patterns) ---------------------------------------------
