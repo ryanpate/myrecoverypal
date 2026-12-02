@@ -11,6 +11,7 @@ from apps.accounts.court_views import verify_court_report
 from apps.accounts.email_views import unsubscribe_marketing, cold_outreach_unsubscribe
 from recovery_hub.sitemaps import sitemaps, sitemap_index
 from apps.accounts.admin_dashboard import engagement_dashboard, ab_test_results
+from apps.accounts import message_review_views
 
 urlpatterns = [
     # Redirects for common 404 sources (old URLs, common crawl patterns)
@@ -40,6 +41,13 @@ urlpatterns = [
     # Custom admin dashboards (must be before admin.site.urls)
     path('admin/dashboard/ab-tests/', ab_test_results, name='admin_ab_test_results'),
     path('admin/dashboard/', engagement_dashboard, name='admin_engagement_dashboard'),
+    path('admin/dashboard/messages/', message_review_views.message_review, name='admin_message_review'),
+    path('admin/dashboard/messages/<int:message_id>/<str:action>/',
+         message_review_views.message_review_action, name='admin_message_review_action'),
+    path('admin/dashboard/reports/<int:report_id>/<str:action>/',
+         message_review_views.report_action, name='admin_report_action'),
+    path('admin/dashboard/suspensions/<int:suspension_id>/lift/',
+         message_review_views.lift_suspension, name='admin_lift_suspension'),
     path('admin/', admin.site.urls),
     path('', include('apps.core.urls', namespace='core')),
     path('accounts/', include('apps.accounts.urls', namespace='accounts')),

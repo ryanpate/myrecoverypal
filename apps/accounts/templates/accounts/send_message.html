@@ -28,6 +28,11 @@
         </div>
     </div>
 
+    <p class="message-safety-notice" role="note">
+        <i class="fas fa-shield-alt" aria-hidden="true"></i>
+        MyRecoveryPal staff will never ask you for money, bank details, or personal information by message. Report anything suspicious.
+    </p>
+
     <form method="post">
         {% csrf_token %}
         {{ form|crispy }}

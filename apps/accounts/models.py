@@ -419,7 +419,7 @@ class User(AbstractUser):
 
     @property
     def has_unread_messages(self):
-        return self.received_messages.filter(is_read=False).exists()
+        return self.received_messages.filter(is_read=False, status='delivered').exists()
 
     # NEW COMMUNITY METHODS
     def get_following(self):
@@ -584,6 +584,17 @@ class Milestone(models.Model):
     def __str__(self):
         return f"{self.user.username} - {self.title}"
 class SupportMessage(models.Model):
+    # Held messages wait for staff review (apps/accounts/message_safety.py) and
+    # are never shown to the recipient; rejected ones are kept, not deleted.
+    STATUS_DELIVERED = 'delivered'
+    STATUS_HELD = 'held'
+    STATUS_REJECTED = 'rejected'
+    STATUS_CHOICES = [
+        (STATUS_DELIVERED, 'Delivered'),
+        (STATUS_HELD, 'Held for review'),
+        (STATUS_REJECTED, 'Rejected'),
+    ]
+
     sender = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name='sent_messages')
     recipient = models.ForeignKey(
@@ -592,6 +603,10 @@ class SupportMessage(models.Model):
     message = models.TextField()
     is_read = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
+    status = models.CharField(
+        max_length=10, choices=STATUS_CHOICES, default=STATUS_DELIVERED, db_index=True)
+    scam_score = models.FloatField(default=0)
+    scam_signals = models.JSONField(default=list, blank=True)
 
     class Meta:
         ordering = ['-created_at']
@@ -2196,3 +2211,8 @@ from apps.accounts.announcement_models import AnnouncementDelivery  # noqa: E402
 
 # Re-export the feature-use log so Django discovers it at app load
 from apps.accounts.event_models import FeatureEvent  # noqa: E402, F401
+
+# Direct-message scam protection (reports, suspensions, moderation log)
+from apps.accounts.message_safety_models import (  # noqa: E402, F401
+    MessageModerationLog, MessageReport, MessagingSuspension,
+)

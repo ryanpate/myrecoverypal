@@ -1,0 +1,126 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block title %}Message review | MyRecoveryPal Admin{% endblock %}
+
+{% block extrahead %}
+<link rel="stylesheet" href="{% static 'css/pages/admin__engagement_dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/pages/admin__message_review.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <p>Held and reported direct messages. Thresholds and phrases are in
+           <code>apps/accounts/message_safety_config.py</code>.
+           <a href="{% url 'admin_engagement_dashboard' %}">Site dashboard</a> ·
+           <a href="{% url 'admin:index' %}">Django admin</a></p>
+    </div>
+
+    <div class="section">
+        <h2>Held messages ({{ held|length }})</h2>
+        <p class="section-note">Not delivered. The sender was told it is pending review. Approve delivers it, notifies the recipient and lifts any suspension on the sender. Reject + ban deactivates the sender's account and rejects all their held messages.</p>
+        <table class="data-table">
+            <thead>
+                <tr><th>Sender</th><th>Account age</th><th>Recipient</th><th class="num">Score</th><th>Signals</th><th>Message</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+            {% for m in held %}
+                <tr>
+                    <td><a href="{% url 'admin:accounts_user_change' m.sender.id %}">{{ m.sender.username }}</a></td>
+                    <td>{{ m.sender.date_joined|timesince:now }}</td>
+                    <td>{{ m.recipient.username }}</td>
+                    <td class="num">{{ m.scam_score }}</td>
+                    <td><ul class="signal-list">{% for s in m.scam_signals %}<li>{{ s }}</li>{% endfor %}</ul></td>
+                    <td>
+                        <div class="review-subject">{{ m.subject }}</div>
+                        <div class="review-body">{{ m.message }}</div>
+                        <small>{{ m.created_at|timesince:now }} ago</small>
+                    </td>
+                    <td class="review-actions">
+                        <form method="post" action="{% url 'admin_message_review_action' m.id 'approve' %}">{% csrf_token %}<button class="approve">Approve</button></form>
+                        <form method="post" action="{% url 'admin_message_review_action' m.id 'reject' %}">{% csrf_token %}<button>Reject</button></form>
+                        <form method="post" action="{% url 'admin_message_review_action' m.id 'reject_ban' %}">{% csrf_token %}<button class="danger">Reject + ban sender</button></form>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="7">Nothing held.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>Reported by members ({{ reports|length }})</h2>
+        <p class="section-note">Delivered messages a recipient reported. A copy is kept even if they deleted it. Reject hides it from the recipient.</p>
+        <table class="data-table">
+            <thead>
+                <tr><th>Sender</th><th>Account age</th><th>Reported by</th><th class="num">Score</th><th>Message</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+            {% for r in reports %}
+                <tr>
+                    <td>{% if r.sender %}<a href="{% url 'admin:accounts_user_change' r.sender.id %}">{{ r.sender.username }}</a>{% else %}(deleted account){% endif %}</td>
+                    <td>{% if r.sender %}{{ r.sender.date_joined|timesince:now }}{% endif %}</td>
+                    <td>{{ r.reporter.username|default:"(deleted account)" }}</td>
+                    <td class="num">{% if r.message %}{{ r.message.scam_score }}{% endif %}</td>
+                    <td>
+                        <div class="review-subject">{{ r.subject }}</div>
+                        <div class="review-body">{{ r.body }}</div>
+                        <small>Reported {{ r.created_at|timesince:now }} ago{% if not r.message %} · recipient deleted the message{% endif %}</small>
+                    </td>
+                    <td class="review-actions">
+                        <form method="post" action="{% url 'admin_report_action' r.id 'dismiss' %}">{% csrf_token %}<button class="approve">Dismiss</button></form>
+                        {% if r.message %}<form method="post" action="{% url 'admin_report_action' r.id 'reject' %}">{% csrf_token %}<button>Reject</button></form>{% endif %}
+                        {% if r.sender %}<form method="post" action="{% url 'admin_report_action' r.id 'reject_ban' %}">{% csrf_token %}<button class="danger">Reject + ban sender</button></form>{% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6">No open reports.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>Suspended from sending ({{ suspensions|length }})</h2>
+        <p class="section-note">Everything these members send is held until a suspension is lifted. Approving one of their messages also lifts it.</p>
+        <table class="data-table">
+            <thead><tr><th>Member</th><th>Account age</th><th>Since</th><th>Reason</th><th>Actions</th></tr></thead>
+            <tbody>
+            {% for s in suspensions %}
+                <tr>
+                    <td><a href="{% url 'admin:accounts_user_change' s.user.id %}">{{ s.user.username }}</a></td>
+                    <td>{{ s.user.date_joined|timesince:now }}</td>
+                    <td>{{ s.created_at|timesince:now }} ago</td>
+                    <td>{{ s.reason }}</td>
+                    <td class="review-actions"><form method="post" action="{% url 'admin_lift_suspension' s.id %}">{% csrf_token %}<button>Lift suspension</button></form></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5">No one is suspended.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>Recent actions</h2>
+        <table class="data-table">
+            <thead><tr><th>When</th><th>Action</th><th>By</th><th>Member</th><th>Note</th></tr></thead>
+            <tbody>
+            {% for entry in log %}
+                <tr>
+                    <td>{{ entry.created_at|date:"M j, g:i A" }}</td>
+                    <td>{{ entry.get_action_display }}</td>
+                    <td>{{ entry.moderator.username|default:"automatic" }}</td>
+                    <td>{{ entry.target_user.username }}</td>
+                    <td>{{ entry.note }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5">Nothing yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

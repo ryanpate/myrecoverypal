@@ -1,0 +1,32 @@
+/* Styles for admin/message_review.html (layout and tables come from admin__engagement_dashboard.css) */
+.review-body {
+    white-space: pre-wrap;
+    max-width: 520px;
+    max-height: 220px;
+    overflow: auto;
+    font-size: 13px;
+    line-height: 1.45;
+}
+.review-subject { font-weight: 600; margin-bottom: 4px; }
+.signal-list { margin: 0; padding: 0; list-style: none; }
+.signal-list li {
+    display: inline-block;
+    margin: 0 4px 4px 0;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: #fff4e5;
+    color: #7a4b00;
+    font-size: 12px;
+}
+.review-actions form { display: inline; }
+.review-actions button {
+    margin: 0 4px 4px 0;
+    padding: 4px 10px;
+    border: 1px solid #c3c8d4;
+    border-radius: 4px;
+    background: #fff;
+    cursor: pointer;
+}
+.review-actions .approve { border-color: #52b788; color: #1b6b45; }
+.review-actions .danger { border-color: #d64545; color: #a12a2a; }
+.data-table td { vertical-align: top; }
