@@ -860,7 +860,7 @@ def dashboard_view(request):
     recent_milestones = user.milestones.all()[:5]
 
     # Get unread messages count
-    unread_messages = user.received_messages.filter(is_read=False).count()
+    unread_messages = user.received_messages.filter(is_read=False, status='delivered').count()
 
     # Activity Feed - Show public activities from users this user follows,
     # plus all of their own (including private check-ins/slips)
@@ -3587,22 +3587,33 @@ def send_message_view(request, username):
     if request.method == 'POST':
         form = SupportMessageForm(request.POST)
         if form.is_valid():
+            from apps.accounts import message_safety
+            decision = message_safety.check_outgoing(
+                request.user, recipient,
+                form.cleaned_data['subject'], form.cleaned_data['message'])
+            if decision.action == message_safety.REFUSE:
+                messages.error(
+                    request, "You've reached the daily limit for starting new conversations. "
+                    "You can keep writing to members you've already talked with, or try again tomorrow.")
+                return render(request, 'accounts/send_message.html', {
+                    'form': form, 'recipient': recipient})
+
             message = form.save(commit=False)
             message.sender = request.user
             message.recipient = recipient
+            message.scam_score = decision.score
+            message.scam_signals = decision.signals
+            if decision.action == message_safety.HOLD:
+                # Held for staff review: no notification, and the sender isn't told why
+                message.status = SupportMessage.STATUS_HELD
+                message.save()
+                message_safety.record_hold(message, decision)
+                messages.info(request, "Your message is pending review and will be "
+                                       "delivered once it's approved.")
+                return redirect('accounts:profile', username=username)
+
             message.save()
-
-            # Create notification
-            create_notification(
-                recipient=recipient,
-                sender=request.user,
-                notification_type='message',
-                title='New Message',
-                message=f"You have a new message from {request.user.get_full_name() or request.user.username}",
-                link='/accounts/messages/',
-                content_object=message
-            )
-
+            message_safety.notify_recipient(message)
             messages.success(request, 'Your message has been sent!')
             return redirect('accounts:profile', username=username)
     else:
@@ -3798,23 +3809,28 @@ class MessageListView(LoginRequiredMixin, ListView):
         filter_type = self.request.GET.get('filter', 'all')
 
         # Base queryset based on filter
+        # Recipients only ever see delivered messages; senders see their own
+        # held ones marked "Pending review".
+        delivered = SupportMessage.STATUS_DELIVERED
         if filter_type == 'sent':
             queryset = SupportMessage.objects.filter(sender=user)
         elif filter_type == 'unread':
-            queryset = SupportMessage.objects.filter(recipient=user, is_read=False)
+            queryset = SupportMessage.objects.filter(
+                recipient=user, is_read=False, status=delivered)
         else:
             queryset = SupportMessage.objects.filter(
-                Q(sender=user) | Q(recipient=user)
+                Q(sender=user) | Q(recipient=user, status=delivered)
             )
 
-        return queryset.order_by('-created_at')
+        return queryset.select_related('sender', 'recipient').order_by('-created_at')
 
     def get(self, request, *args, **kwargs):
         # Mark messages as read when viewing inbox (not when viewing sent)
         if request.GET.get('filter') != 'sent':
             SupportMessage.objects.filter(
                 recipient=request.user,
-                is_read=False
+                is_read=False,
+                status=SupportMessage.STATUS_DELIVERED,
             ).update(is_read=True)
         return super().get(request, *args, **kwargs)
 
@@ -3833,6 +3849,13 @@ def delete_message_view(request, message_id):
                 'error': 'You do not have permission to delete this message.'
             }, status=403)
 
+        # Anything awaiting or after review is kept for the review queue
+        if message.status != SupportMessage.STATUS_DELIVERED:
+            return JsonResponse({
+                'success': False,
+                'error': 'This message is pending review and can\'t be deleted yet.'
+            }, status=403)
+
         message.delete()
 
         return JsonResponse({
@@ -3845,6 +3868,27 @@ def delete_message_view(request, message_id):
             'success': False,
             'error': 'Message not found.'
         }, status=404)
+
+
+@login_required
+@require_POST
+def report_message_view(request, message_id):
+    """A recipient reports a message; it goes to the staff review queue."""
+    from apps.accounts.models import MessageModerationLog, MessageReport
+    message = get_object_or_404(
+        SupportMessage, id=message_id, recipient=request.user,
+        status=SupportMessage.STATUS_DELIVERED)
+    report, created = MessageReport.objects.get_or_create(
+        message=message, reporter=request.user,
+        defaults={'status': MessageReport.STATUS_OPEN})
+    if created:
+        MessageModerationLog.objects.create(
+            action='report', message=message, target_user=message.sender,
+            note=f'Reported by {request.user.username}')
+    return JsonResponse({
+        'success': True,
+        'message': 'Thanks for letting us know. Our team will review it.',
+    })
 
 
 @login_required

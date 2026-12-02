@@ -387,3 +387,19 @@
         justify-content: space-between;
     }
 }
+
+/* Safety notice above the message list / send form */
+.message-safety-notice {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+    margin: 0;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border-color, #e0e0e0);
+    color: var(--text-muted, #4b5563);
+    font-size: 0.875rem;
+    line-height: 1.45;
+}
+.message-safety-notice i { margin-top: 0.15rem; color: var(--primary-light, #4db8e8); }
+.sent-indicator.pending { background: #fff4e5; color: #8a5300; }
+.sent-indicator.not-delivered { background: #f3f4f6; color: #4b5563; }

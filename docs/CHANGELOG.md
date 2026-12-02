@@ -4,6 +4,12 @@ Moved out of CLAUDE.md. Most recent first.
 
 ## Changelog
 
+- **2026-12-02:** Scam protection for direct messages.
+  - **Scoring:** each outgoing DM is scored on the server for large money amounts, inheritance and "worthy cause" language, illness combined with money, requests to move off-site, and lottery, investment or wire-transfer language. Scores go up for accounts under 7 days old and for accounts with no other activity. Religious words, illness on its own and money struggles are not signals. Tuning lives in `apps/accounts/message_safety_config.py`.
+  - **Holds:** messages over the threshold are held (`SupportMessage.status`, migration `accounts/0085`); the sender sees "Pending review". A very high score from a new account also suspends sending until staff review it. New accounts can start 5 new conversations a day; a near-identical message to a third member is held. Senders can't delete held messages.
+  - **Review queue:** `/admin/dashboard/messages/` (staff) lists held and reported messages with score, signals and account age. Actions: Approve, Reject, Reject + ban (deactivates the account), Dismiss report, Lift suspension. Every action is logged in `MessageModerationLog`.
+  - **Members:** a safety notice on the messages and send pages, and a Report button on received messages.
+  - Files: `apps/accounts/message_safety.py`, `message_safety_config.py`, `message_safety_models.py`, `message_review_views.py`, `views.py`, `models.py`, `urls.py`, `templates/admin/message_review.html`, `apps/accounts/templates/accounts/messages.html`, `send_message.html`, `apps/accounts/tests_message_safety.py`.
 - **2026-11-27:** Contrast fixes found while documenting the design system.
   - **Tokens (`static/css/main.css`):** `--green-text` is `#2b7a55` and `--text-faint` is `#676e7c` in light mode (both were just under 4.5:1 on the page background). Dark-mode `--text-muted` is `#a9b0bb` (was 4.06:1 on `--bg-gray`).
   - **Focus:** inputs focus with a navy border and ring in light mode (`--text-link`); the light blue was 2.25:1 on white. Dark mode is unchanged.
