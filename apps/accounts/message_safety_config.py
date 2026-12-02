@@ -40,12 +40,17 @@ DUPLICATE_WINDOW_HOURS = 24
 DUPLICATE_SIMILARITY = 0.9       # 0-1; 1.0 means identical after normalising
 DUPLICATE_MIN_LENGTH = 40        # shorter messages ("Welcome!") are never duplicates
 
+# Only the start of a message is scored or compared, so a huge message can't make
+# the checks slow. Scam pitches put the money and the contact details up front.
+MAX_SCORED_CHARS = 5000
+MAX_COMPARED_CHARS = 2000
+
 # --- Signals: name -> (weight, patterns) ---------------------------------------------
 SIGNALS = {
     # "$5.2 million", "5 million dollars", "USD", "$1,500,000"
     'large_money': (4, [
-        r'\$\s?\d[\d,.]*\s*(million|billion|mil|m)\b',
-        r'\b\d[\d,.]*\s*(million|billion)\b',
+        r'\$\s?\d[\d,.]{0,20}\s{0,3}(million|billion|mil|m)\b',
+        r'\b\d[\d,.]{0,20}\s{0,3}(million|billion)\b',
         r'\b(million|billion)\s+(dollars|usd|euros?|pounds)\b',
         r'\busd\b',
         r'\bus\$',
@@ -65,8 +70,8 @@ SIGNALS = {
         r'\bleft\s+to\s+me\s+by\s+my\s+(late\s+)?(husband|wife|father)\b',
     ]),
     'off_site_contact': (3, [
-        r'[\w.+-]+@[\w-]+\.[\w.]{2,}',                      # email address
-        r'(\+?\d[\s().-]?){9,}\d',                          # phone number (10+ digits)
+        r'[\w.+-]{1,64}@[\w-]{1,63}\.[\w.]{2,63}',            # email address
+        r'(\+?\d[\s().-]?){9,15}\d',                        # phone number (10-16 digits)
         r'\bwhats\s?app\b',
         r'\btelegram\b',
         r'\bsignal\s+app\b',

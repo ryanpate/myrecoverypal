@@ -67,6 +67,14 @@ class ScoringTest(TestCase):
             result = score_message(new, 'Hi', text)
             self.assertEqual(result.score, 0, (text, result.signals))
 
+    def test_huge_messages_score_quickly(self):
+        import time
+        user = make_user('big', days_old=1, active=False)
+        for text in ['a' * 200_000, '1' * 200_000, '$' + '1,' * 100_000, 'x.' * 100_000]:
+            start = time.monotonic()
+            score_message(user, 'Hi', text)
+            self.assertLess(time.monotonic() - start, 1, text[:10])
+
     def test_new_account_weighs_more(self):
         old = make_user('old', days_old=90)
         new = make_user('new', days_old=1, active=False)
@@ -258,6 +266,7 @@ class ReviewQueueTest(SafetyTestCase):
     def setUp(self):
         self.admin = make_user('admin')
         self.admin.is_staff = True
+        self.admin.is_superuser = True
         self.admin.save()
         self.recipient = make_user('recipient')
         self.lucy = make_user('lucy', days_old=1, active=False)
@@ -328,6 +337,38 @@ class ReviewQueueTest(SafetyTestCase):
         self.client.post(reverse('admin_lift_suspension', args=[suspension.id]))
         self.assertFalse(MessagingSuspension.objects.active().filter(user=self.lucy).exists())
         self.assertTrue(MessageModerationLog.objects.filter(action='lift_suspension').exists())
+
+    def test_staff_without_user_permission_cannot_ban(self):
+        mod = make_user('mod')
+        mod.is_staff = True
+        mod.save()
+        self.client.force_login(mod)
+        self.act('reject_ban')
+        self.lucy.refresh_from_db()
+        self.msg.refresh_from_db()
+        self.assertTrue(self.lucy.is_active)
+        self.assertEqual(self.msg.status, 'held')
+
+    def test_only_superuser_can_ban_staff(self):
+        from django.contrib.auth.models import Permission
+        mod = make_user('mod')
+        mod.is_staff = True
+        mod.save()
+        mod.user_permissions.add(Permission.objects.get(codename='change_user'))
+        other_staff = make_user('otherstaff')
+        other_staff.is_staff = True
+        other_staff.save()
+        msg = SupportMessage.objects.create(sender=other_staff, recipient=self.recipient,
+                                            subject='Hi', message='hello')
+        report = MessageReport.objects.create(message=msg, reporter=self.recipient)
+        self.client.force_login(mod)
+        self.client.post(reverse('admin_report_action', args=[report.id, 'reject_ban']))
+        other_staff.refresh_from_db()
+        self.assertTrue(other_staff.is_active)
+        # The same moderator can ban an ordinary member
+        self.act('reject_ban')
+        self.lucy.refresh_from_db()
+        self.assertFalse(self.lucy.is_active)
 
     def test_auto_actions_are_logged(self):
         self.assertTrue(MessageModerationLog.objects.filter(action='auto_hold', moderator=None).exists())

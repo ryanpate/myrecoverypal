@@ -52,7 +52,7 @@ def has_other_activity(user):
 
 def score_message(sender, subject, body):
     """Content signals, weighted up for new accounts. Never looks at other messages."""
-    text = f'{subject}\n{body}'
+    text = f'{subject}\n{body}'[:config.MAX_SCORED_CHARS]
     signals, score = [], 0
     for name, (weight, patterns) in _SIGNALS.items():
         if any(p.search(text) for p in patterns):
@@ -100,6 +100,7 @@ def new_conversation_limit_reached(sender, recipient):
 
 
 def _normalise(text):
+    text = text[:config.MAX_COMPARED_CHARS]
     return re.sub(r'[^a-z0-9]+', ' ', text.lower()).strip()
 
 
@@ -202,14 +203,27 @@ def reject(message, moderator):
     _log('reject', moderator, message, message.sender)
 
 
+def can_ban(moderator, sender):
+    """Banning deactivates an account, so it needs permission to change users,
+    and only a superuser can deactivate another staff account."""
+    if not moderator.has_perm('accounts.change_user'):
+        return False
+    if (sender.is_staff or sender.is_superuser) and not moderator.is_superuser:
+        return False
+    return True
+
+
 @transaction.atomic
 def reject_and_ban(message, moderator, sender=None):
     """Reject the message (if it still exists) and deactivate the sender's account.
 
     Their other held messages are rejected too, so they don't linger in the queue.
+    Callers check can_ban() first.
     """
     from apps.accounts.models import SupportMessage
     sender = sender or message.sender
+    if not can_ban(moderator, sender):
+        raise PermissionError('Not allowed to deactivate this account')
     if message is not None:
         message.status = message.STATUS_REJECTED
         message.save(update_fields=['status'])

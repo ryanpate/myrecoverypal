@@ -3587,32 +3587,39 @@ def send_message_view(request, username):
     if request.method == 'POST':
         form = SupportMessageForm(request.POST)
         if form.is_valid():
+            from django.db import transaction
             from apps.accounts import message_safety
-            decision = message_safety.check_outgoing(
-                request.user, recipient,
-                form.cleaned_data['subject'], form.cleaned_data['message'])
+            # Lock the sender's row so parallel sends can't slip past the daily
+            # limit or the duplicate check between checking and saving.
+            with transaction.atomic():
+                User.objects.select_for_update().filter(pk=request.user.pk).first()
+                decision = message_safety.check_outgoing(
+                    request.user, recipient,
+                    form.cleaned_data['subject'], form.cleaned_data['message'])
+                if decision.action != message_safety.REFUSE:
+                    message = form.save(commit=False)
+                    message.sender = request.user
+                    message.recipient = recipient
+                    message.scam_score = decision.score
+                    message.scam_signals = decision.signals
+                    if decision.action == message_safety.HOLD:
+                        message.status = SupportMessage.STATUS_HELD
+                    message.save()
+                    if decision.action == message_safety.HOLD:
+                        message_safety.record_hold(message, decision)
+
             if decision.action == message_safety.REFUSE:
                 messages.error(
                     request, "You've reached the daily limit for starting new conversations. "
                     "You can keep writing to members you've already talked with, or try again tomorrow.")
                 return render(request, 'accounts/send_message.html', {
                     'form': form, 'recipient': recipient})
-
-            message = form.save(commit=False)
-            message.sender = request.user
-            message.recipient = recipient
-            message.scam_score = decision.score
-            message.scam_signals = decision.signals
             if decision.action == message_safety.HOLD:
                 # Held for staff review: no notification, and the sender isn't told why
-                message.status = SupportMessage.STATUS_HELD
-                message.save()
-                message_safety.record_hold(message, decision)
                 messages.info(request, "Your message is pending review and will be "
                                        "delivered once it's approved.")
                 return redirect('accounts:profile', username=username)
 
-            message.save()
             message_safety.notify_recipient(message)
             messages.success(request, 'Your message has been sent!')
             return redirect('accounts:profile', username=username)

@@ -40,6 +40,9 @@ def message_review_action(request, message_id, action):
         message_safety.reject(message, request.user)
         messages.success(request, f'Rejected message from {message.sender.username}.')
     elif action == 'reject_ban':
+        if not message_safety.can_ban(request.user, message.sender):
+            messages.error(request, "You don't have permission to deactivate this account.")
+            return redirect('admin_message_review')
         message_safety.reject_and_ban(message, request.user)
         messages.success(request, f'Rejected and deactivated {message.sender.username}.')
     else:
@@ -61,6 +64,9 @@ def report_action(request, report_id, action):
         message_safety.reject(message, request.user)
         report.status = MessageReport.STATUS_ACTIONED
     elif action == 'reject_ban' and report.sender is not None:
+        if not message_safety.can_ban(request.user, report.sender):
+            messages.error(request, "You don't have permission to deactivate this account.")
+            return redirect('admin_message_review')
         message_safety.reject_and_ban(message, request.user, sender=report.sender)
         report.status = MessageReport.STATUS_ACTIONED
     else:
