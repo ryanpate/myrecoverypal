@@ -28,10 +28,12 @@
             Sign Up Free
         </a>
     </div>
+    {% endif %}
 
+    {# Everyone can set the time: members often make a coin for someone else's milestone. #}
     <div class="form-row">
         <div class="form-group">
-            <label for="anon-days">Your Sobriety Time</label>
+            <label for="anon-days-value">{% if is_anonymous %}Your Sobriety Time{% else %}Sobriety Time{% endif %}</label>
             <div class="days-input-row">
                 <input type="number" id="anon-days-value" min="1" max="36500" value="{{ days_sober }}" oninput="updateAnonDays()" style="padding: 0.6rem 0.75rem; border: 1px solid var(--border-color, #ddd); border-radius: 8px; font-size: 0.9rem;">
                 <select id="anon-days-unit" onchange="updateAnonDays()" style="padding: 0.6rem 0.75rem; border: 1px solid var(--border-color, #ddd); border-radius: 8px; font-size: 0.9rem;">
@@ -40,9 +42,9 @@
                     <option value="years">Years</option>
                 </select>
             </div>
+            {% if has_sobriety_date %}<span class="hint">Filled in from your sobriety date. Change it to make a coin for any milestone.</span>{% endif %}
         </div>
     </div>
-    {% endif %}
 
     <!-- Badge style picker -->
     <div class="form-group"><label>Badge Style{% if is_anonymous %} <span style="font-weight: 400; color: var(--text-muted); font-size: 0.8rem;">— {{ free_styles|length }} free, {{ badge_styles|length|add:"-3" }} locked</span>{% endif %}</label></div>
@@ -89,7 +91,7 @@
             <label>No Branding <span class="premium-tag">Premium</span></label>
             <div class="toggle-row">
                 <label class="toggle-switch">
-                    <input type="checkbox" id="badge-plain" onchange="updatePreview()">
+                    <input type="checkbox" id="badge-plain" onchange="plainChanged()">
                     <span class="toggle-slider"></span>
                 </label>
                 {% if is_premium_user %}
@@ -99,6 +101,12 @@
                     <a href="{% url 'accounts:pricing' %}">Premium</a>, the HD pack and printed keepsakes; free downloads keep the site stamp.</span>
                 {% endif %}
             </div>
+        </div>
+
+        <div class="form-group">
+            <label for="badge-top-text">Top Text</label>
+            <input type="text" id="badge-top-text" maxlength="30" placeholder="Optional, e.g. Happy 3 years Dad" oninput="topTextChanged()">
+            <span class="hint">Up to 30 characters, curved along the top of the coin in place of "My Recovery Pal". Turns on No Branding.</span>
         </div>
 
         <input type="hidden" id="badge-text-y" value="50">
@@ -168,7 +176,7 @@
         {% csrf_token %}
         <input type="hidden" name="days" value="{{ days_sober }}">
         <input type="hidden" name="style"><input type="hidden" name="name">
-        <input type="hidden" name="message"><input type="hidden" name="plain">
+        <input type="hidden" name="message"><input type="hidden" name="plain"><input type="hidden" name="top_text">
         <input type="hidden" name="time_format"><input type="hidden" name="font_size">
         <input type="hidden" name="color"><input type="hidden" name="outline">
         <div id="pack-cta" class="pack-cta">
@@ -188,7 +196,7 @@
         {% csrf_token %}
         <input type="hidden" name="days" value="{{ days_sober }}">
         <input type="hidden" name="style"><input type="hidden" name="name">
-        <input type="hidden" name="message"><input type="hidden" name="plain">
+        <input type="hidden" name="message"><input type="hidden" name="plain"><input type="hidden" name="top_text">
         <input type="hidden" name="time_format"><input type="hidden" name="font_size">
         <input type="hidden" name="color"><input type="hidden" name="outline">
         <div class="pack-cta keepsake-cta">
@@ -312,7 +320,25 @@ function updateAnonDays() {
     if (unit === 'months') days = val * 30;
     else if (unit === 'years') days = val * 365;
     daysSober = Math.max(1, Math.min(36500, days));
+    // Show the time in the unit it was typed in ("3 years" prints III, not 36 Months).
+    document.getElementById('badge-time-format').value = unit;
     scheduleUpdate();
+}
+
+// Top text sits where "My Recovery Pal" is, so it needs No Branding; turning
+// No Branding off clears it.
+function topTextChanged() {
+    if (document.getElementById('badge-top-text').value.trim()) {
+        document.getElementById('badge-plain').checked = true;
+    }
+    scheduleUpdate();
+}
+
+function plainChanged() {
+    if (!document.getElementById('badge-plain').checked) {
+        document.getElementById('badge-top-text').value = '';
+    }
+    updatePreview();
 }
 
 function showSignupPrompt() {
@@ -369,6 +395,10 @@ function getParams() {
     if (document.getElementById('badge-plain').checked) {
         params += '&plain=1';
     }
+    var topText = document.getElementById('badge-top-text').value.trim();
+    if (topText) {
+        params += '&top_text=' + encodeURIComponent(topText);
+    }
     return params;
 }
 
@@ -376,7 +406,7 @@ function fillDesignForm(form) {
     // Freeze the current design into the pack / keepsake purchase. Clear the
     // optional fields first so a message or No Branding turned off since the
     // last submit isn't carried over.
-    ['name', 'message', 'plain'].forEach(function(key) {
+    ['name', 'message', 'plain', 'top_text'].forEach(function(key) {
         if (form.elements[key]) form.elements[key].value = '';
     });
     new URLSearchParams(getParams()).forEach(function(value, key) {
@@ -497,6 +527,7 @@ function persistBadge() {
     form.append('name', document.getElementById('badge-name').value.trim());
     form.append('message', document.getElementById('badge-message').value.trim());
     form.append('plain', document.getElementById('badge-plain').checked ? '1' : '0');
+    form.append('top_text', document.getElementById('badge-top-text').value.trim());
     fetch('{% url "accounts:save_badge" %}', {
         method: 'POST',
         body: form,
@@ -529,6 +560,7 @@ function postToFeed(btn) {
     form.append('name', nameEl.value.trim());
     form.append('message', document.getElementById('badge-message').value.trim());
     form.append('plain', document.getElementById('badge-plain').checked ? '1' : '0');
+    form.append('top_text', document.getElementById('badge-top-text').value.trim());
     form.append('caption', caption);
     form.append('visibility', visibility);
 

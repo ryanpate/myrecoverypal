@@ -33,6 +33,7 @@ class MedallionDesign(models.Model):
     message = models.CharField(max_length=40, blank=True)
     # Artwork without "MY RECOVERY PAL" on the rim: chosen at purchase, open to every buyer.
     plain = models.BooleanField(default=False)
+    top_text = models.CharField(max_length=30, blank=True)  # curved along the top rim
     time_format = models.CharField(max_length=10, default='auto')
     font_size = models.PositiveIntegerField(default=110)
     color = models.CharField(max_length=10, default='white')
@@ -49,7 +50,7 @@ class MedallionDesign(models.Model):
         return {
             'style': self.style, 'name': self.name, 'time_format': self.time_format,
             'font_size': self.font_size, 'color': self.color, 'outline': self.outline,
-            'message': self.message, 'plain': self.plain,
+            'message': self.message, 'plain': self.plain, 'top_text': self.top_text,
         }
 
 
