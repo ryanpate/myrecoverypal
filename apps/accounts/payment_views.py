@@ -78,12 +78,36 @@ def pricing(request):
 CARD_TRIAL_DAYS = 7
 
 
+class AlreadySubscribed(Exception):
+    """The member already has a plan that bills; another checkout would charge twice."""
+
+
+def _already_subscribed_message():
+    return ('You already have a paid plan, so a new checkout would charge you twice. '
+            f"To switch plans, email {settings.SUPPORT_EMAIL} and we'll move you over.")
+
+
+def has_live_subscription(user):
+    """A paid plan that is still billing: a Stripe subscription Stripe hasn't
+    ended, or an active Apple one. The Customer Portal can't switch plans, so
+    checkout would open a second subscription alongside it."""
+    sub = getattr(user, 'subscription', None)
+    if not sub:
+        return False
+    if sub.stripe_subscription_id and sub.status in ('active', 'trialing', 'past_due'):
+        return True
+    return sub.subscription_source == 'apple' and sub.tier != 'free' and sub.is_active()
+
+
 def _build_checkout_session(request, plan, coupon=None):
     """Create a Stripe Checkout session for `plan`, reusing/creating the user's
     Stripe customer. Shared by the POST endpoint (pricing page), the one-click
     'Keep Premium' link, and the win-back link (which passes a coupon). Returns
-    the Stripe session object; raises on Stripe errors (caller handles).
+    the Stripe session object; raises on Stripe errors (caller handles), and
+    AlreadySubscribed if the member already has a plan that bills.
     """
+    if has_live_subscription(request.user):
+        raise AlreadySubscribed()
     subscription = getattr(request.user, 'subscription', None)
     stripe_customer_id = subscription.stripe_customer_id if subscription else None
 
@@ -203,6 +227,9 @@ def founding_offer(request):
         checkout_session = _build_checkout_session(request, plan, coupon=coupon)
         _queue_plan_checkout(request, plan)
         return redirect(checkout_session.url)
+    except AlreadySubscribed:
+        messages.info(request, _already_subscribed_message())
+        return redirect('accounts:subscription_management')
     except Exception as e:
         logger.error(f'founding offer checkout error for user {request.user.id}: {e}')
         messages.warning(request, "Let's get you set up. Choose your plan below.")
@@ -235,6 +262,8 @@ def create_checkout_session(request):
             },
         })
 
+    except AlreadySubscribed:
+        return JsonResponse({'error': _already_subscribed_message()}, status=400)
     except Exception as e:
         logger.error(f'Checkout session creation error: {e}')
         return JsonResponse({
@@ -261,6 +290,9 @@ def keep_premium(request):
         checkout_session = _build_checkout_session(request, plan)
         _queue_plan_checkout(request, plan)
         return redirect(checkout_session.url)
+    except AlreadySubscribed:
+        messages.info(request, _already_subscribed_message())
+        return redirect('accounts:subscription_management')
     except Exception as e:
         logger.error(f'keep_premium checkout error for user {request.user.id}: {e}')
         messages.warning(request, "Let's get you set up — choose your plan below.")
@@ -310,6 +342,9 @@ def winback(request):
         checkout_session = _build_checkout_session(request, plan, coupon=coupon)
         _queue_plan_checkout(request, plan)
         return redirect(checkout_session.url)
+    except AlreadySubscribed:
+        messages.info(request, _already_subscribed_message())
+        return redirect('accounts:subscription_management')
     except Exception as e:
         logger.error(f'winback checkout error for user {request.user.id}: {e}')
         messages.warning(request, "Welcome back — choose your plan to claim your discount.")
@@ -353,6 +388,7 @@ def payment_success(request):
                 subscription.tier = 'premium'  # Fallback
 
             subscription.status = stripe_subscription.status
+            subscription.subscription_source = 'stripe'
             subscription.stripe_subscription_id = stripe_subscription.id
             subscription.stripe_price_id = price_id
             period_start, period_end = _subscription_period(stripe_subscription)
@@ -571,6 +607,11 @@ def handle_charge_refunded(charge):
     customer_id = charge.get('customer')
     charge_id = charge.get('id')
     amount_refunded = Decimal(str(charge.get('amount_refunded', 0))) / 100
+    if not customer_id:
+        # A guest charge that isn't one of ours. Looking up customer=None
+        # would match every member without a Stripe customer.
+        logger.info(f'Refunded charge {charge_id} has no customer; ignoring')
+        return
 
     try:
         subscription = Subscription.objects.get(stripe_customer_id=customer_id)
@@ -687,6 +728,12 @@ def handle_checkout_session_completed(session):
 
     customer_id = session.get('customer')
     subscription_id = session.get('subscription')
+    if not customer_id:
+        # Guest checkout from another product on this Stripe account.
+        # Looking up customer=None would match every member without one.
+        _log_not_found(f'Checkout session {session.get("id")} has no customer',
+                       session.get('metadata'))
+        return
 
     try:
         subscription = Subscription.objects.get(stripe_customer_id=customer_id)
@@ -765,23 +812,26 @@ def handle_invoice_paid(invoice):
     try:
         subscription = Subscription.objects.get(stripe_customer_id=customer_id)
 
-        # Create transaction record
-        Transaction.objects.create(
-            user=subscription.user,
-            subscription=subscription,
+        # Keyed on the invoice: Stripe can deliver the same event twice.
+        Transaction.objects.get_or_create(
             transaction_type='subscription',
             status='succeeded',
-            amount=amount_paid,
-            currency=invoice.get('currency', 'usd').upper(),
             stripe_invoice_id=invoice.get('id'),
-            stripe_payment_intent_id=payment_intent_id,
-            stripe_charge_id=charge_id,
-            description=f'Subscription payment - {subscription.get_tier_display()}',
+            defaults={
+                'user': subscription.user,
+                'subscription': subscription,
+                'amount': amount_paid,
+                'currency': invoice.get('currency', 'usd').upper(),
+                'stripe_payment_intent_id': payment_intent_id,
+                'stripe_charge_id': charge_id,
+                'description': f'Subscription payment - {subscription.get_tier_display()}',
+            },
         )
 
-        # Update subscription status
-        subscription.status = 'active'
-        subscription.save()
+        # The $0 invoice that opens a card trial doesn't end the trial.
+        if not (amount_paid == 0 and subscription.status == 'trialing'):
+            subscription.status = 'active'
+            subscription.save()
 
         if amount_paid > 0 and subscription.tier in ('premium', 'court'):
             from . import trial_experiment as trial_ab
@@ -870,8 +920,11 @@ def handle_subscription_updated(stripe_subscription):
             )
 
         # Check if subscription was canceled
-        if stripe_subscription.get('cancel_at_period_end'):
+        if stripe_subscription.get('cancel_at_period_end') or stripe_subscription.get('cancel_at'):
             subscription.canceled_at = timezone.now()
+        elif subscription.status in ('active', 'trialing', 'past_due'):
+            # Renewed in the Customer Portal: no cancellation is pending now.
+            subscription.canceled_at = None
 
         subscription.save()
 

@@ -46,6 +46,9 @@ def apply_promo_to_user(user, code):
         and sub.subscription_source in ('stripe', 'apple', 'gift')
     ):
         return False, 'already premium'
+    # Nor any plan Stripe is still billing (a card trial, Supporter).
+    if sub.stripe_subscription_id and sub.status in ('active', 'trialing', 'past_due'):
+        return False, 'already subscribed'
 
     new_trial_end = timezone.now() + timedelta(days=promo.trial_days)
     if sub.trial_end and sub.trial_end > new_trial_end:

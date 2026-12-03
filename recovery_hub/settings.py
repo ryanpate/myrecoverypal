@@ -975,6 +975,10 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'apps.accounts.tasks.gifted_premium_daily',
         'schedule': crontab(hour=9, minute=5),  # Daily: week-before reminder, then expiry
     },
+    'resync-apple-subscriptions': {
+        'task': 'apps.accounts.tasks.resync_apple_subscriptions',
+        'schedule': crontab(hour=9, minute=10),  # Daily: ended Apple periods -> ask RevenueCat
+    },
     'send-winback-offers': {
         'task': 'apps.accounts.tasks.send_winback_offers',
         'schedule': crontab(hour=9, minute=30),  # Daily at 9:30 AM, after trials expire at 9
