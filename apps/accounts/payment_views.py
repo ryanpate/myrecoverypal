@@ -1220,6 +1220,12 @@ def change_plan(request):
             return JsonResponse({'error': "You're already on this plan."}, status=400)
         if stripe_subscription.status not in ('active', 'trialing'):
             return JsonResponse({'error': _switch_blocker(subscription, plan) or unchanged}, status=400)
+        # Win-back and founding coupons sit on the subscription, so a switch
+        # would carry them to a plan they weren't offered for (half-price Court).
+        if stripe_subscription.get('discount') or stripe_subscription.get('discounts'):
+            return JsonResponse({'error': (
+                'Your plan has a discount that only applies to it, so it can\'t be switched '
+                f'here. Email {settings.SUPPORT_EMAIL} and we\'ll move you over.')}, status=400)
         params = dict(
             items=[{'id': item['id'], 'price': plan.stripe_price_id}],
             proration_behavior='always_invoice',

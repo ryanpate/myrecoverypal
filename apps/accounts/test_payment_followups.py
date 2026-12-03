@@ -144,6 +144,16 @@ class ChangePlanTest(PlanSwitchSetup):
         self.assertEqual(resp.status_code, 402)
         self.assertEqual(self.user.subscription.tier, 'premium')
 
+    def test_discounted_subscription_cannot_carry_its_coupon_to_another_plan(self):
+        current = _stripe_sub('price_pm')
+        current['discount'] = {'coupon': {'id': 'winback50_3mo'}}
+        with patch.object(payment_views.stripe.Subscription, 'retrieve', return_value=current), \
+                patch.object(payment_views.stripe.Subscription, 'modify') as modify:
+            resp = self.client.post(reverse('accounts:change_plan'), {'plan_id': self.court.id})
+        self.assertEqual(resp.status_code, 400)
+        self.assertIn('discount', resp.json()['error'])
+        modify.assert_not_called()
+
     def test_same_plan_is_refused(self):
         resp, modify = self._switch(self.premium_monthly, current_price='price_pm')
         self.assertEqual(resp.status_code, 400)
