@@ -30,6 +30,7 @@ class MedallionDesign(models.Model):
     days = models.PositiveIntegerField()
     style = models.CharField(max_length=30)
     name = models.CharField(max_length=30, blank=True)
+    message = models.CharField(max_length=40, blank=True)
     time_format = models.CharField(max_length=10, default='auto')
     font_size = models.PositiveIntegerField(default=110)
     color = models.CharField(max_length=10, default='white')
@@ -46,6 +47,7 @@ class MedallionDesign(models.Model):
         return {
             'style': self.style, 'name': self.name, 'time_format': self.time_format,
             'font_size': self.font_size, 'color': self.color, 'outline': self.outline,
+            'message': self.message,
         }
 
 

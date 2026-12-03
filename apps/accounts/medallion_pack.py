@@ -163,7 +163,8 @@ def send_premium_milestone_medallion(user, milestone_days):
     if not pack:
         badge = SavedBadge.objects.filter(user=user).order_by('-id').first()
         design = ({'style': badge.style, 'name': badge.name, 'time_format': badge.time_format,
-                   'font_size': badge.font_size, 'color': badge.color, 'outline': badge.outline}
+                   'font_size': badge.font_size, 'color': badge.color, 'outline': badge.outline,
+                   'message': badge.message}
                   if badge else {'style': 'classic'})
         pack = MedallionPackPurchase.objects.create(
             user=user, email=user.email, status='paid', amount_cents=0,

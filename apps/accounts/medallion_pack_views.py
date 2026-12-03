@@ -17,7 +17,8 @@ from .medallion_models import MedallionPackPurchase
 from .medallion_pack import PACK_KIND, PACK_PRICE_CENTS, fulfil_checkout_session, queue_video_prerender
 from .medallion_video import generate_story_video
 from .milestone_image import (
-    BADGE_STYLES, TEXT_COLORS, TIME_FORMATS, generate_milestone_image, generate_story_image,
+    BADGE_STYLES, TEXT_COLORS, TIME_FORMATS, clean_message, generate_milestone_image,
+    generate_story_image,
 )
 
 logger = logging.getLogger(__name__)
@@ -61,6 +62,7 @@ def _badge_fields(data):
         'days': days,
         'style': style if style in BADGE_STYLES else 'classic',
         'name': re.sub(r'[^\w\s.\'-]', '', data.get('name', ''))[:30],
+        'message': clean_message(data.get('message', '')),
         'time_format': time_format if time_format in TIME_FORMATS else 'auto',
         'font_size': font_size,
         'color': color,
