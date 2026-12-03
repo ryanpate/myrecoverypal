@@ -75,7 +75,8 @@
                 <select id="badge-time-format" onchange="updatePreview()">
                     <option value="days">Days</option>
                     <option value="months" selected>Months</option>
-                    <option value="years">Years</option>
+                    <option value="years">Years (Roman: V)</option>
+                    <option value="years_num">Years (number: 5)</option>
                 </select>
                 <span class="hint">Shown in the center of your badge</span>
             </div>
@@ -320,8 +321,10 @@ function updateAnonDays() {
     if (unit === 'months') days = val * 30;
     else if (unit === 'years') days = val * 365;
     daysSober = Math.max(1, Math.min(36500, days));
-    // Show the time in the unit it was typed in ("3 years" prints III, not 36 Months).
-    document.getElementById('badge-time-format').value = unit;
+    // Show the time in the unit it was typed in ("3 years" prints III, not 36 Months),
+    // keeping the number style if years are already shown as a number.
+    var tf = document.getElementById('badge-time-format');
+    if (!(unit === 'years' && tf.value === 'years_num')) tf.value = unit;
     scheduleUpdate();
 }
 
