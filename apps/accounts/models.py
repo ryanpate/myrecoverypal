@@ -1915,6 +1915,7 @@ class SavedBadge(models.Model):
     days = models.PositiveIntegerField()
     style = models.CharField(max_length=32, default='classic')
     name = models.CharField(max_length=30, blank=True)
+    message = models.CharField(max_length=40, blank=True)
     time_format = models.CharField(max_length=16, default='auto')
     text_y = models.PositiveSmallIntegerField(default=50)
     font_size = models.PositiveSmallIntegerField(default=110)
@@ -1944,6 +1945,8 @@ class SavedBadge(models.Model):
         }
         if self.name:
             params['name'] = self.name
+        if self.message:
+            params['message'] = self.message
         return urlencode(params)
 
 

@@ -6069,7 +6069,7 @@ def milestone_image_view(request, days):
     here, Facebook/Twitter/LinkedIn crawlers (always anonymous) would rewrite any
     premium style to classic and recipients would see the wrong badge.
     """
-    from apps.accounts.milestone_image import generate_milestone_image
+    from apps.accounts.milestone_image import clean_message, generate_milestone_image
     import re
 
     days = max(1, min(days, 36500))
@@ -6079,6 +6079,7 @@ def milestone_image_view(request, days):
 
     # Sanitize name — alphanumeric, spaces, and basic punctuation only
     name = re.sub(r'[^\w\s.\'-]', '', name)[:30]
+    message = clean_message(request.GET.get('message', ''))
 
     text_y = request.GET.get('text_y', '50')
     font_size = request.GET.get('font_size', '110')
@@ -6093,7 +6094,7 @@ def milestone_image_view(request, days):
 
     img_bytes = generate_milestone_image(
         days, style=style, name=name, time_format=time_format,
-        text_y=text_y, font_size=font_size, color=color, outline=outline,
+        text_y=text_y, font_size=font_size, color=color, outline=outline, message=message,
     )
 
     disposition = 'attachment' if request.GET.get('download') else 'inline'
@@ -6117,7 +6118,7 @@ def milestone_share_view(request, days):
     # Pass through all visual params from the query string
     from urllib.parse import urlencode
     img_params = {k: v for k, v in request.GET.items() if k in (
-        'style', 'name', 'time_format', 'text_y', 'font_size', 'color', 'outline'
+        'style', 'name', 'message', 'time_format', 'text_y', 'font_size', 'color', 'outline'
     )}
     if not img_params.get('style'):
         img_params['style'] = style
@@ -6154,7 +6155,7 @@ def share_milestone_to_feed(request):
     import traceback
     from django.core.files.uploadedfile import SimpleUploadedFile
     from apps.accounts.milestone_image import (
-        generate_milestone_image, BADGE_STYLES, TIME_FORMATS
+        generate_milestone_image, BADGE_STYLES, TIME_FORMATS, clean_message
     )
     logger = logging.getLogger(__name__)
 
@@ -6171,6 +6172,7 @@ def share_milestone_to_feed(request):
     if time_format not in TIME_FORMATS:
         time_format = 'auto'
     name = re.sub(r'[^\w\s.\'-]', '', request.POST.get('name', ''))[:30]
+    message = clean_message(request.POST.get('message', ''))
     color = request.POST.get('color', 'white')
     outline = request.POST.get('outline', '1') == '1'
     try:
@@ -6191,7 +6193,7 @@ def share_milestone_to_feed(request):
     try:
         img_bytes = generate_milestone_image(
             days, style=style, name=name, time_format=time_format,
-            text_y=text_y, font_size=font_size, color=color, outline=outline,
+            text_y=text_y, font_size=font_size, color=color, outline=outline, message=message,
         )
     except Exception as e:
         logger.error(f"share_milestone_to_feed: image generation failed: {e}\n{traceback.format_exc()}")
@@ -6222,7 +6224,7 @@ def share_milestone_to_feed(request):
     _save_badge_config(
         user=request.user, days=days, style=style, name=name,
         time_format=time_format, text_y=text_y, font_size=font_size,
-        color=color, outline=outline,
+        color=color, outline=outline, message=message,
     )
 
     return JsonResponse({
@@ -6232,7 +6234,8 @@ def share_milestone_to_feed(request):
     })
 
 
-def _save_badge_config(user, days, style, name, time_format, text_y, font_size, color, outline):
+def _save_badge_config(user, days, style, name, time_format, text_y, font_size, color, outline,
+                       message=''):
     """Upsert a SavedBadge row for this user and config.
 
     Deduplicates on the full param set — saving the same badge twice won't
@@ -6241,7 +6244,7 @@ def _save_badge_config(user, days, style, name, time_format, text_y, font_size, 
     from apps.accounts.models import SavedBadge
     try:
         existing = SavedBadge.objects.filter(
-            user=user, days=days, style=style, name=name,
+            user=user, days=days, style=style, name=name, message=message,
             time_format=time_format, text_y=text_y, font_size=font_size,
             color=color, outline=outline,
         ).first()
@@ -6249,7 +6252,7 @@ def _save_badge_config(user, days, style, name, time_format, text_y, font_size, 
             existing.save()  # bumps auto_now fields (none here, but keeps it warm)
             return existing
         return SavedBadge.objects.create(
-            user=user, days=days, style=style, name=name,
+            user=user, days=days, style=style, name=name, message=message,
             time_format=time_format, text_y=text_y, font_size=font_size,
             color=color, outline=outline,
         )
@@ -6265,7 +6268,7 @@ def _save_badge_config(user, days, style, name, time_format, text_y, font_size, 
 def save_badge(request):
     """Persist the current badge config to the user's gallery (called on download)."""
     import re as _re
-    from apps.accounts.milestone_image import BADGE_STYLES, TIME_FORMATS
+    from apps.accounts.milestone_image import BADGE_STYLES, TIME_FORMATS, clean_message
 
     try:
         days = max(1, min(36500, int(request.POST.get('days', 0))))
@@ -6279,6 +6282,7 @@ def save_badge(request):
     if time_format not in TIME_FORMATS:
         time_format = 'auto'
     name = _re.sub(r'[^\w\s.\'-]', '', request.POST.get('name', ''))[:30]
+    message = clean_message(request.POST.get('message', ''))
     color = request.POST.get('color', 'white')
     outline = request.POST.get('outline', '1') == '1'
     try:
@@ -6290,7 +6294,7 @@ def save_badge(request):
     badge = _save_badge_config(
         user=request.user, days=days, style=style, name=name,
         time_format=time_format, text_y=text_y, font_size=font_size,
-        color=color, outline=outline,
+        color=color, outline=outline, message=message,
     )
     if badge is None:
         return JsonResponse({'error': 'Could not save badge'}, status=500)

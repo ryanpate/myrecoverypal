@@ -1,6 +1,7 @@
 """Generate shareable milestone badge images using badge PNG templates."""
 import hashlib
 import os
+import re
 from functools import lru_cache
 from io import BytesIO
 from PIL import Image, ImageDraw, ImageFont
@@ -67,6 +68,17 @@ TEXT_COLORS = {
     'cream': (255, 253, 208),
     'bronze': (140, 110, 50),
 }
+
+
+# Optional short message printed under the time and name ("One day at a time").
+MESSAGE_MAX_LENGTH = 40
+MESSAGE_MAX_LINES = 3
+
+
+def clean_message(text):
+    """Letters, numbers, spaces and everyday punctuation, on one line, at most 40 characters."""
+    text = re.sub(r"[^\w\s.,!?&'’:-]", '', text or '')
+    return ' '.join(text.split())[:MESSAGE_MAX_LENGTH].strip()
 
 
 def _hex_to_rgb(hex_str):
@@ -157,7 +169,7 @@ def _fit_font_to_width(draw, text, max_font, max_width, min_font=24):
 
 def generate_milestone_image(days, style='classic', name='', time_format='auto',
                               text_y=50, font_size=110, color='white', outline=True,
-                              size=1080, watermark=True):
+                              size=1080, watermark=True, message=''):
     """Generate a personalized milestone badge image.
 
     Places the sobriety time inside the gold center circle of the badge,
@@ -175,18 +187,21 @@ def generate_milestone_image(days, style='classic', name='', time_format='auto',
         size: Output edge length in px. Layout is designed at 1080 and scaled,
             so the HD pack (2048) looks identical, just sharper.
         watermark: Burn in the site URL. Only the paid HD pack turns it off.
+        message: Optional short message under the time and name (see clean_message).
     """
     params = (f'{days}_{style}_{time_format}_{text_y}_{font_size}_{color}_{int(outline)}_'
               f'{name.strip()[:30] if name else ""}')
     if size != 1080 or not watermark:
         params += f'_{size}_{int(watermark)}'
+    if message:
+        params += f'_msg={clean_message(message)}'
     cache_key = f'milestone_v11_{hashlib.md5(params.encode()).hexdigest()}'
     cached = cache.get(cache_key)
     if cached:
         return cached
 
     final = milestone_badge_image(days, style, name, time_format, text_y, font_size,
-                                  color, outline, size, watermark)
+                                  color, outline, size, watermark, message)
     buffer = BytesIO()
     final.save(buffer, 'PNG', optimize=True)
     img_bytes = buffer.getvalue()
@@ -197,7 +212,7 @@ def generate_milestone_image(days, style='classic', name='', time_format='auto',
 
 def milestone_badge_image(days, style='classic', name='', time_format='auto',
                           text_y=50, font_size=110, color='white', outline=True,
-                          size=1080, watermark=True):
+                          size=1080, watermark=True, message=''):
     """Validate the badge options and return the rendered badge as an RGB PIL image."""
     if style not in BADGE_STYLES:
         style = 'classic'
@@ -211,7 +226,7 @@ def milestone_badge_image(days, style='classic', name='', time_format='auto',
     else:
         rgb = TEXT_COLORS.get(color, TEXT_COLORS['white'])
     return render_badge(days, style, safe_name, time_format, text_y, font_size, (*rgb, 255),
-                        outline, size, watermark)
+                        outline, size, watermark, clean_message(message))
 
 
 @lru_cache(maxsize=8)
@@ -221,8 +236,94 @@ def _load_template(style, size):
     return Image.open(path).convert('RGBA').resize((size, size), Image.LANCZOS)
 
 
+def _wrap_lines(draw, text, font, max_width):
+    """Greedy word wrap; a word too long for a line is split between characters."""
+    def width(t):
+        b = draw.textbbox((0, 0), t, font=font)
+        return b[2] - b[0]
+
+    lines, line = [], ''
+    for word in text.split():
+        while width(word) > max_width and len(word) > 1:
+            cut = len(word) - 1
+            while cut > 1 and width(word[:cut]) > max_width:
+                cut -= 1
+            if line:
+                lines.append(line)
+                line = ''
+            lines.append(word[:cut])
+            word = word[cut:]
+        candidate = f'{line} {word}'.strip()
+        if line and width(candidate) > max_width:
+            lines.append(line)
+            line = word
+        else:
+            line = candidate
+    if line:
+        lines.append(line)
+    return lines
+
+
+def _layout_center_text(draw, primary_text, unit_text, safe_name, message, font_size,
+                        max_text_width, scale):
+    """Fonts and line sizes for the center stack at this primary font size."""
+    font_time, fitted_size = _fit_font_to_width(draw, primary_text, font_size, max_text_width,
+                                                min_font=round(24 * scale))
+    layout = {'font_time': font_time, 'bbox': draw.textbbox((0, 0), primary_text, font=font_time),
+              'unit': None, 'name': None, 'message': []}
+    th = layout['bbox'][3] - layout['bbox'][1]
+    total_h = th
+
+    # Unit label ("Months"/"Days") sits under the number at ~42% of the primary size.
+    if unit_text:
+        unit_target_size = max(round(20 * scale), int(fitted_size * 0.42))
+        unit_font, _ = _fit_font_to_width(draw, unit_text, unit_target_size, max_text_width,
+                                          min_font=round(16 * scale))
+        ubbox = draw.textbbox((0, 0), unit_text, font=unit_font)
+        unit_gap = max(round(10 * scale), int(fitted_size * 0.16))
+        layout['unit'] = (unit_font, ubbox, unit_gap)
+        total_h += unit_gap + ubbox[3] - ubbox[1]
+
+    name_size = max(round(20 * scale), fitted_size - round(24 * scale))
+    if safe_name:
+        if message:
+            # Leave room for the message: the name drops to the message's scale.
+            name_size = max(round(24 * scale), int(fitted_size * 0.5))
+        font_name, _ = _fit_font_to_width(draw, safe_name, name_size, max_text_width,
+                                          min_font=round(24 * scale))
+        nbbox = draw.textbbox((0, 0), safe_name, font=font_name)
+        name_gap = round(24 * scale) if not message else max(round(12 * scale),
+                                                             int(fitted_size * 0.16))
+        layout['name'] = (font_name, nbbox, name_gap)
+        total_h += name_gap + nbbox[3] - nbbox[1]
+
+    if message:
+        # The lower part of the circle is narrower, so message lines get less width.
+        msg_width = int(max_text_width * 0.82)
+        msg_size = max(round(20 * scale), int(fitted_size * 0.34))
+        min_msg = round(18 * scale)
+        while True:
+            msg_font = _load_font(msg_size)
+            lines = _wrap_lines(draw, message, msg_font, msg_width)
+            if len(lines) <= MESSAGE_MAX_LINES or msg_size <= min_msg:
+                break
+            msg_size -= 2
+        lines = lines[:MESSAGE_MAX_LINES]
+        hg = draw.textbbox((0, 0), 'Hg', font=msg_font)
+        line_h = hg[3] - hg[1]
+        line_gap = max(1, round(6 * scale))
+        msg_gap = max(round(12 * scale), int(fitted_size * 0.16))
+        layout['message'] = lines
+        layout['message_font'] = msg_font
+        layout['message_line'] = (hg, line_gap, msg_gap)
+        total_h += msg_gap + len(lines) * line_h + (len(lines) - 1) * line_gap
+
+    layout['total_h'] = total_h
+    return layout
+
+
 def render_badge(days, style, safe_name, time_format, text_y, font_size, fill,
-                 outline, size, watermark):
+                 outline, size, watermark, message=''):
     """Draw the badge and return it as an RGB PIL image (inputs already validated)."""
     badge = _load_template(style, size)
     target = size
@@ -236,76 +337,62 @@ def render_badge(days, style, safe_name, time_format, text_y, font_size, fill,
     cx = target // 2
     primary_text, unit_text = format_sobriety_time(days, time_format)
 
-    # Fit primary text (number or Roman numeral) to the gold center circle width.
+    # Fit the text to the gold center circle: width for every line, and when a
+    # message is added, height for the whole stack (shrinking the number to make room).
     max_text_width = int(target * CENTER_WIDTH_RATIO) - round(20 * scale)
-    font_time, fitted_size = _fit_font_to_width(draw, primary_text, font_size, max_text_width,
-                                                min_font=round(24 * scale))
-
-    # Unit label ("Months"/"Days") sits under the number at ~42% of the primary size.
-    unit_font = None
-    unit_w = 0
-    unit_h = 0
-    unit_gap = 0
-    if unit_text:
-        unit_target_size = max(round(20 * scale), int(fitted_size * 0.42))
-        unit_font, _ = _fit_font_to_width(draw, unit_text, unit_target_size, max_text_width,
-                                          min_font=round(16 * scale))
-        ubbox = draw.textbbox((0, 0), unit_text, font=unit_font)
-        unit_w = ubbox[2] - ubbox[0]
-        unit_h = ubbox[3] - ubbox[1]
-        unit_gap = max(round(10 * scale), int(fitted_size * 0.16))
-
-    name_max_size = max(round(20 * scale), fitted_size - round(24 * scale))
-    font_name = _load_font(name_max_size)
-    if safe_name:
-        font_name, _ = _fit_font_to_width(draw, safe_name, name_max_size, max_text_width,
-                                          min_font=round(24 * scale))
+    max_stack_h = int(target * CENTER_WIDTH_RATIO) - round(40 * scale)
+    layout = _layout_center_text(draw, primary_text, unit_text, safe_name, message,
+                                 font_size, max_text_width, scale)
+    while message and layout['total_h'] > max_stack_h and font_size > round(40 * scale):
+        font_size -= round(6 * scale) or 1
+        layout = _layout_center_text(draw, primary_text, unit_text, safe_name, message,
+                                     font_size, max_text_width, scale)
 
     # text_y percentage → pixel position. At 50% the text sits centered on the badge.
     margin = round(40 * scale)
     usable = target - 2 * margin
     pixel_y_anchor = margin + int(usable * text_y / 100)
 
-    bbox = draw.textbbox((0, 0), primary_text, font=font_time)
-    tw = bbox[2] - bbox[0]
-    th = bbox[3] - bbox[1]
-    # Center the (primary + optional unit + optional name) stack vertically on
-    # the anchor Y. Positions use each glyph run's visual bounds: Pillow draws
-    # text with an internal top offset (bbox[1]) that grows with font size, so
-    # stacking by draw origin alone makes the label collide with the number.
-    stack_h = th + (unit_gap + unit_h if unit_text else 0)
-    name_gap = round(24 * scale)
-    if safe_name:
-        nbbox = draw.textbbox((0, 0), safe_name, font=font_name)
-        name_h = nbbox[3] - nbbox[1]
-    total_h = stack_h + (name_gap + name_h if safe_name else 0)
-    stack_top = pixel_y_anchor - total_h // 2
-    time_y = stack_top - bbox[1]
-    x = cx - tw // 2 - bbox[0]
-
+    # Center the stack vertically on the anchor Y. Positions use each glyph run's
+    # visual bounds: Pillow draws text with an internal top offset (bbox[1]) that
+    # grows with font size, so stacking by draw origin alone makes lines collide.
     outline_w = max(1, round(3 * scale)) if outline else 0
-    if outline:
-        _draw_outlined_text(draw, x, time_y, primary_text, font_time, fill, outline_w)
-    else:
-        draw.text((x, time_y), primary_text, fill=fill, font=font_time)
 
-    if unit_text:
-        unit_x = cx - unit_w // 2 - ubbox[0]
-        unit_y = stack_top + th + unit_gap - ubbox[1]
+    def draw_line(text, font, bbox, top, width):
+        x = cx - (bbox[2] - bbox[0]) // 2 - bbox[0]
+        y = top - bbox[1]
         if outline:
-            _draw_outlined_text(draw, unit_x, unit_y, unit_text, unit_font, fill, max(1, outline_w - 1))
+            _draw_outlined_text(draw, x, y, text, font, fill, width)
         else:
-            draw.text((unit_x, unit_y), unit_text, fill=fill, font=unit_font)
+            draw.text((x, y), text, fill=fill, font=font)
 
-    if safe_name:
-        ntw = nbbox[2] - nbbox[0]
-        nx = cx - ntw // 2 - nbbox[0]
-        ny = stack_top + stack_h + name_gap - nbbox[1]
+    top = pixel_y_anchor - layout['total_h'] // 2
+    bbox = layout['bbox']
+    draw_line(primary_text, layout['font_time'], bbox, top, outline_w)
+    top += bbox[3] - bbox[1]
 
-        if outline:
-            _draw_outlined_text(draw, nx, ny, safe_name, font_name, fill, max(1, outline_w - 1))
-        else:
-            draw.text((nx, ny), safe_name, fill=fill, font=font_name)
+    if layout['unit']:
+        unit_font, ubbox, unit_gap = layout['unit']
+        top += unit_gap
+        draw_line(unit_text, unit_font, ubbox, top, max(1, outline_w - 1))
+        top += ubbox[3] - ubbox[1]
+
+    if layout['name']:
+        font_name, nbbox, name_gap = layout['name']
+        top += name_gap
+        draw_line(safe_name, font_name, nbbox, top, max(1, outline_w - 1))
+        top += nbbox[3] - nbbox[1]
+
+    if layout['message']:
+        msg_font = layout['message_font']
+        hg, line_gap, msg_gap = layout['message_line']
+        top += msg_gap
+        for line in layout['message']:
+            lbbox = draw.textbbox((0, 0), line, font=msg_font)
+            # Lines share one height so mixed ascenders/descenders keep even spacing.
+            draw_line(line, msg_font, (lbbox[0], hg[1], lbbox[2], hg[3]), top,
+                      max(1, outline_w - 1))
+            top += hg[3] - hg[1] + line_gap
 
     # Brand watermark: centered near the bottom edge, semi-transparent white with a
     # dark outline so it stays legible on both light and dark badge templates.

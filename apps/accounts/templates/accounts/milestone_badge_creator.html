@@ -79,6 +79,12 @@
             </div>
         </div>
 
+        <div class="form-group">
+            <label for="badge-message">Message</label>
+            <input type="text" id="badge-message" maxlength="40" placeholder="Optional, e.g. One day at a time" oninput="scheduleUpdate()">
+            <span class="hint">Up to 40 characters, printed under your time and name</span>
+        </div>
+
         <input type="hidden" id="badge-text-y" value="50">
 
         <div class="form-row">
@@ -146,6 +152,7 @@
         {% csrf_token %}
         <input type="hidden" name="days" value="{{ days_sober }}">
         <input type="hidden" name="style"><input type="hidden" name="name">
+        <input type="hidden" name="message">
         <input type="hidden" name="time_format"><input type="hidden" name="font_size">
         <input type="hidden" name="color"><input type="hidden" name="outline">
         <div id="pack-cta" class="pack-cta">
@@ -165,6 +172,7 @@
         {% csrf_token %}
         <input type="hidden" name="days" value="{{ days_sober }}">
         <input type="hidden" name="style"><input type="hidden" name="name">
+        <input type="hidden" name="message">
         <input type="hidden" name="time_format"><input type="hidden" name="font_size">
         <input type="hidden" name="color"><input type="hidden" name="outline">
         <div class="pack-cta keepsake-cta">
@@ -338,6 +346,10 @@ function getParams() {
     if (name) {
         params += '&name=' + encodeURIComponent(name);
     }
+    var message = document.getElementById('badge-message').value.trim();
+    if (message) {
+        params += '&message=' + encodeURIComponent(message);
+    }
     return params;
 }
 
@@ -459,6 +471,7 @@ function persistBadge() {
     form.append('color', currentColor);
     form.append('outline', document.getElementById('badge-outline').checked ? '1' : '0');
     form.append('name', document.getElementById('badge-name').value.trim());
+    form.append('message', document.getElementById('badge-message').value.trim());
     fetch('{% url "accounts:save_badge" %}', {
         method: 'POST',
         body: form,
@@ -489,6 +502,7 @@ function postToFeed(btn) {
     form.append('color', currentColor);
     form.append('outline', outEl.checked ? '1' : '0');
     form.append('name', nameEl.value.trim());
+    form.append('message', document.getElementById('badge-message').value.trim());
     form.append('caption', caption);
     form.append('visibility', visibility);
 
