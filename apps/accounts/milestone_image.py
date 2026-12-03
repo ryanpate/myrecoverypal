@@ -1,5 +1,6 @@
 """Generate shareable milestone badge images using badge PNG templates."""
 import hashlib
+import math
 import os
 import re
 from functools import lru_cache
@@ -73,6 +74,22 @@ TEXT_COLORS = {
 # Optional short message printed under the time and name ("One day at a time").
 MESSAGE_MAX_LENGTH = 40
 MESSAGE_MAX_LINES = 3
+
+
+# Curved text along the top rim, where "MY RECOVERY PAL" sits on the branded
+# artwork (measured on all 24 designs: the lettering's baseline is ~71.5% of
+# the radius out, caps reach ~80.5%, and it spans about 48 degrees either side
+# of straight up). Only drawn on the plain artwork.
+TOP_TEXT_MAX_LENGTH = 30
+TOP_TEXT_BASELINE = 0.715
+TOP_TEXT_CAP_HEIGHT = 0.09
+TOP_TEXT_SPAN_DEG = 96
+
+
+def clean_top_text(text):
+    """Same characters as the message, at most 30, printed in capitals on the rim."""
+    text = re.sub(r"[^\w\s.,!?&'’:-]", '', text or '')
+    return ' '.join(text.split())[:TOP_TEXT_MAX_LENGTH].strip()
 
 
 def clean_message(text):
@@ -169,7 +186,7 @@ def _fit_font_to_width(draw, text, max_font, max_width, min_font=24):
 
 def generate_milestone_image(days, style='classic', name='', time_format='auto',
                               text_y=50, font_size=110, color='white', outline=True,
-                              size=1080, watermark=True, message='', plain=False):
+                              size=1080, watermark=True, message='', plain=False, top_text=''):
     """Generate a personalized milestone badge image.
 
     Places the sobriety time inside the gold center circle of the badge,
@@ -190,6 +207,8 @@ def generate_milestone_image(days, style='classic', name='', time_format='auto',
         message: Optional short message under the time and name (see clean_message).
         plain: Use the artwork without "MY RECOVERY PAL" on the rim. Callers
             decide who gets it (see views.milestone_image_view).
+        top_text: Optional words curved along the top rim (see clean_top_text).
+            Implies plain, since the rim is where the branding sits.
     """
     params = (f'{days}_{style}_{time_format}_{text_y}_{font_size}_{color}_{int(outline)}_'
               f'{name.strip()[:30] if name else ""}')
@@ -197,15 +216,17 @@ def generate_milestone_image(days, style='classic', name='', time_format='auto',
         params += f'_{size}_{int(watermark)}'
     if message:
         params += f'_msg={clean_message(message)}'
-    if plain:
+    if plain or top_text:
         params += '_plain'
+    if top_text:
+        params += f'_top={clean_top_text(top_text)}'
     cache_key = f'milestone_v11_{hashlib.md5(params.encode()).hexdigest()}'
     cached = cache.get(cache_key)
     if cached:
         return cached
 
     final = milestone_badge_image(days, style, name, time_format, text_y, font_size,
-                                  color, outline, size, watermark, message, plain)
+                                  color, outline, size, watermark, message, plain, top_text)
     buffer = BytesIO()
     final.save(buffer, 'PNG', optimize=True)
     img_bytes = buffer.getvalue()
@@ -216,7 +237,7 @@ def generate_milestone_image(days, style='classic', name='', time_format='auto',
 
 def milestone_badge_image(days, style='classic', name='', time_format='auto',
                           text_y=50, font_size=110, color='white', outline=True,
-                          size=1080, watermark=True, message='', plain=False):
+                          size=1080, watermark=True, message='', plain=False, top_text=''):
     """Validate the badge options and return the rendered badge as an RGB PIL image."""
     if style not in BADGE_STYLES:
         style = 'classic'
@@ -230,7 +251,8 @@ def milestone_badge_image(days, style='classic', name='', time_format='auto',
     else:
         rgb = TEXT_COLORS.get(color, TEXT_COLORS['white'])
     return render_badge(days, style, safe_name, time_format, text_y, font_size, (*rgb, 255),
-                        outline, size, watermark, clean_message(message), bool(plain))
+                        outline, size, watermark, clean_message(message), bool(plain),
+                        clean_top_text(top_text))
 
 
 def plain_template_path(style):
@@ -245,6 +267,53 @@ def _load_template(style, size, plain=False):
     if plain and os.path.exists(plain_template_path(style)):
         path = plain_template_path(style)
     return Image.open(path).convert('RGBA').resize((size, size), Image.LANCZOS)
+
+
+def _draw_rim_text(overlay, text, fill, outline, scale):
+    """Draw `text` curved clockwise along the top rim, centered on straight up.
+
+    Each letter is drawn upright on its own tile, then rotated about the middle
+    of its baseline and placed on the baseline circle, so the tops of the letters
+    face outward like the original rim lettering.
+    """
+    size = overlay.size[0]
+    cx = cy = size / 2
+    half = size / 2
+    r_base = half * TOP_TEXT_BASELINE
+    span = math.radians(TOP_TEXT_SPAN_DEG)
+    probe = ImageDraw.Draw(Image.new('L', (1, 1)))
+
+    def measure(fs):
+        font = _load_font(fs)
+        tracking = fs * 0.12
+        widths = [font.getlength(ch) + tracking for ch in text]
+        cap = probe.textbbox((0, 0), 'H', font=font)
+        return font, widths, cap[3] - cap[1]
+
+    # Largest size whose caps fit the rim band and whose arc fits the span; the
+    # arc is measured at the middle of the letters, where they look evenly spaced.
+    fs = round(80 * scale)
+    font, widths, cap_h = measure(fs)
+    while fs > round(22 * scale) and (cap_h > half * TOP_TEXT_CAP_HEIGHT
+                                       or sum(widths) / (r_base + cap_h / 2) > span):
+        fs -= 1
+        font, widths, cap_h = measure(fs)
+
+    r_mid = r_base + cap_h / 2
+    stroke = max(1, round(2 * scale)) if outline else 0
+    tile = int(fs * 2.4)
+    theta = -sum(widths) / r_mid / 2
+    for ch, w in zip(text, widths):
+        theta += w / 2 / r_mid
+        if not ch.isspace():
+            glyph = Image.new('RGBA', (tile, tile), (0, 0, 0, 0))
+            ImageDraw.Draw(glyph).text((tile / 2, tile / 2), ch, font=font, fill=fill, anchor='ms',
+                                       stroke_width=stroke, stroke_fill=(0, 0, 0, 220))
+            glyph = glyph.rotate(-math.degrees(theta), resample=Image.BICUBIC)
+            x = cx + r_base * math.sin(theta) - tile / 2
+            y = cy - r_base * math.cos(theta) - tile / 2
+            overlay.alpha_composite(glyph, (round(x), round(y)))
+        theta += w / 2 / r_mid
 
 
 def _wrap_lines(draw, text, font, max_width):
@@ -334,9 +403,9 @@ def _layout_center_text(draw, primary_text, unit_text, safe_name, message, font_
 
 
 def render_badge(days, style, safe_name, time_format, text_y, font_size, fill,
-                 outline, size, watermark, message='', plain=False):
+                 outline, size, watermark, message='', plain=False, top_text=''):
     """Draw the badge and return it as an RGB PIL image (inputs already validated)."""
-    badge = _load_template(style, size, plain)
+    badge = _load_template(style, size, plain or bool(top_text))
     target = size
     # Every pixel measurement below is tuned for a 1080px badge; scale them.
     scale = target / 1080
@@ -404,6 +473,9 @@ def render_badge(days, style, safe_name, time_format, text_y, font_size, fill,
             draw_line(line, msg_font, (lbbox[0], hg[1], lbbox[2], hg[3]), top,
                       max(1, outline_w - 1))
             top += hg[3] - hg[1] + line_gap
+
+    if top_text:
+        _draw_rim_text(overlay, top_text.upper(), fill, outline, scale)
 
     # Brand watermark: centered near the bottom edge, semi-transparent white with a
     # dark outline so it stays legible on both light and dark badge templates.
