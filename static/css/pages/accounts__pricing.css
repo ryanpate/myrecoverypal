@@ -23,15 +23,9 @@
 .container { max-width: 1200px; }
 
 .pricing-ai-highlight {
-    background: rgba(30, 77, 139, 0.1);
-    border: 1px solid rgba(30, 77, 139, 0.3);
-    border-radius: 8px;
-    padding: 10px 12px;
-    margin-bottom: 8px;
-}
-[data-theme="dark"] .pricing-ai-highlight {
-    background: rgba(30, 77, 139, 0.2);
-    border-color: rgba(30, 77, 139, 0.4);
+    padding: 0 0 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border-color, #e5e7eb);
 }
 .badge-new {
     background: #764ba2;
@@ -68,7 +62,7 @@
 #spend-reframe-result { margin: 0.5rem 0 0; color: #fff !important; font-weight: 700; }
 #spend-reframe-kept { margin: 0.2rem 0 0; color: rgba(255, 255, 255, 0.85) !important; font-size: 0.85rem; }
 /* Prices keep the same width when the billing toggle swaps them */
-h2.display-4 { font-variant-numeric: tabular-nums; }
+.plan-price { font-variant-numeric: tabular-nums; }
 .billing-toggle {
     display: inline-flex;
     background: rgba(255, 255, 255, 0.15);
@@ -93,7 +87,7 @@ h2.display-4 { font-variant-numeric: tabular-nums; }
 .toggle-save {
     background: var(--cta-bg);
     color: #fff;
-    font-size: 0.65rem;
+    font-size: 0.75rem;
     font-weight: 700;
     padding: 2px 8px;
     border-radius: 999px;
@@ -108,7 +102,7 @@ h2.display-4 { font-variant-numeric: tabular-nums; }
     margin-bottom: 8px;
 }
 [data-theme="dark"] .ai-coach-desc {
-    color: #adb5bd;
+    color: #d5dce6;
 }
 /* Dark mode card overrides */
 [data-theme="dark"] .card.shadow-sm .card-header.bg-light,
@@ -121,8 +115,8 @@ h2.display-4 { font-variant-numeric: tabular-nums; }
 [data-theme="dark"] .card .card-body.text-dark {
     color: #e0e0e0 !important;
 }
-[data-theme="dark"] .card .card-header h3,
-[data-theme="dark"] .card .card-header h2 {
+[data-theme="dark"] .card .card-header .plan-name,
+[data-theme="dark"] .card .card-header .plan-price {
     color: inherit !important;
 }
 [data-theme="dark"] .card .card-header.bg-light .text-muted {
@@ -143,9 +137,11 @@ h2.display-4 { font-variant-numeric: tabular-nums; }
 .pricing .card.border-primary { box-shadow: var(--shadow), 0 30px 60px -30px rgba(14, 19, 34, 0.5); }
 .pricing .card-header, .pricing .card-footer { border: 0; padding: 2rem; }
 .pricing .card-body { padding: 2rem; }
-.pricing .card-header h3 { margin: 0 0 0.25rem !important; font-size: 1.05rem; font-weight: 600; letter-spacing: 0; }
-.pricing h2.display-4 { font-size: clamp(2.6rem, 5vw, 3.6rem); font-weight: 600; letter-spacing: -0.04em; line-height: 1.1; }
-.pricing h2.display-4 small { font-size: 1rem; font-weight: 400; letter-spacing: 0; }
+.pricing .card-header .plan-name { margin: 0 0 0.25rem !important; font-size: 1.05rem; font-weight: 600; letter-spacing: 0; }
+.pricing .plan-price { font-size: clamp(2.6rem, 5vw, 3.6rem); font-weight: 600; letter-spacing: -0.04em; line-height: 1.1; margin: 0 0 0.5rem; color: var(--heading-color, inherit); }
+/* Supporter's name sits in the card body at h3 size. */
+.pricing .card-body .plan-name { font-weight: 600; letter-spacing: -0.015em; }
+.pricing .plan-price small { font-size: 1rem; font-weight: 400; letter-spacing: 0; }
 
 .pricing .plan-premium-head,
 .pricing .plan-premium-foot { background: var(--footer-bg, #0e1322) !important; color: #fff; --heading-color: #fff; }
