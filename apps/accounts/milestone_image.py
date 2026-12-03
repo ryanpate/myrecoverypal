@@ -57,6 +57,7 @@ TIME_FORMATS = {
     'days': 'Days',
     'months': 'Months',
     'years': 'Years',
+    'years_num': 'Years (5)',
     'auto': 'Auto',
 }
 
@@ -129,7 +130,7 @@ def format_sobriety_time(days, fmt='auto'):
     """Format sobriety time as (primary, subtitle) for the badge center circle.
 
     Years render as a bare Roman numeral (no "Years" word), matching AA medallion
-    tradition. Months and days render as a large number with the unit label stacked
+    tradition; 'years_num' shows them as a number with "Years" below instead. Months and days render as a large number with the unit label stacked
     below it.
     """
     if fmt == 'days':
@@ -142,6 +143,10 @@ def format_sobriety_time(days, fmt='auto'):
     if fmt == 'years':
         total_years = max(1, days // 365)
         return (_int_to_roman(total_years), '')
+
+    if fmt == 'years_num':
+        total_years = max(1, days // 365)
+        return (f'{total_years}', 'Year' if total_years == 1 else 'Years')
 
     # auto: pick the largest unit that reads naturally
     if days < 30:
