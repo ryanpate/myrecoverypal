@@ -6061,6 +6061,14 @@ def log_slip_view(request):
     return render(request, 'accounts/log_slip.html', context)
 
 
+def _is_premium(user):
+    """Premium or Court member (Court includes Premium)."""
+    try:
+        return user.is_authenticated and user.subscription.is_premium()
+    except Exception:
+        return False
+
+
 def milestone_image_view(request, days):
     """Generate and return a shareable milestone badge as PNG (public for OG crawlers).
 
@@ -6068,6 +6076,11 @@ def milestone_image_view(request, days):
     a UI affordance on the creator page, not an anti-piracy control. If we gated
     here, Facebook/Twitter/LinkedIn crawlers (always anonymous) would rewrite any
     premium style to classic and recipients would see the wrong badge.
+
+    `plain=1` swaps in the artwork without "MY RECOVERY PAL" on the rim for
+    anyone, so the preview and shared links look right. Only a Premium member
+    also loses the myrecoverypal.com line, so a fully unbranded file comes
+    from Premium or a paid HD pack / keepsake.
     """
     from apps.accounts.milestone_image import clean_message, generate_milestone_image
     import re
@@ -6080,6 +6093,8 @@ def milestone_image_view(request, days):
     # Sanitize name — alphanumeric, spaces, and basic punctuation only
     name = re.sub(r'[^\w\s.\'-]', '', name)[:30]
     message = clean_message(request.GET.get('message', ''))
+    plain = request.GET.get('plain') == '1'
+    unbranded = plain and _is_premium(request.user)
 
     text_y = request.GET.get('text_y', '50')
     font_size = request.GET.get('font_size', '110')
@@ -6095,12 +6110,15 @@ def milestone_image_view(request, days):
     img_bytes = generate_milestone_image(
         days, style=style, name=name, time_format=time_format,
         text_y=text_y, font_size=font_size, color=color, outline=outline, message=message,
+        plain=plain, watermark=not unbranded,
     )
 
     disposition = 'attachment' if request.GET.get('download') else 'inline'
     response = HttpResponse(img_bytes, content_type='image/png')
     response['Content-Disposition'] = f'{disposition}; filename="myrecoverypal-milestone-{days}-days.png"'
-    response['Cache-Control'] = 'public, max-age=86400'
+    # The same URL is watermarked for everyone else, so never let a shared cache
+    # hand a Premium member's unbranded copy to them.
+    response['Cache-Control'] = 'private, max-age=86400' if unbranded else 'public, max-age=86400'
     return response
 
 
@@ -6118,7 +6136,8 @@ def milestone_share_view(request, days):
     # Pass through all visual params from the query string
     from urllib.parse import urlencode
     img_params = {k: v for k, v in request.GET.items() if k in (
-        'style', 'name', 'message', 'time_format', 'text_y', 'font_size', 'color', 'outline'
+        'style', 'name', 'message', 'time_format', 'text_y', 'font_size', 'color', 'outline',
+        'plain',
     )}
     if not img_params.get('style'):
         img_params['style'] = style
@@ -6173,6 +6192,7 @@ def share_milestone_to_feed(request):
         time_format = 'auto'
     name = re.sub(r'[^\w\s.\'-]', '', request.POST.get('name', ''))[:30]
     message = clean_message(request.POST.get('message', ''))
+    plain = request.POST.get('plain') == '1'
     color = request.POST.get('color', 'white')
     outline = request.POST.get('outline', '1') == '1'
     try:
@@ -6194,6 +6214,7 @@ def share_milestone_to_feed(request):
         img_bytes = generate_milestone_image(
             days, style=style, name=name, time_format=time_format,
             text_y=text_y, font_size=font_size, color=color, outline=outline, message=message,
+            plain=plain, watermark=not (plain and _is_premium(request.user)),
         )
     except Exception as e:
         logger.error(f"share_milestone_to_feed: image generation failed: {e}\n{traceback.format_exc()}")
@@ -6224,7 +6245,7 @@ def share_milestone_to_feed(request):
     _save_badge_config(
         user=request.user, days=days, style=style, name=name,
         time_format=time_format, text_y=text_y, font_size=font_size,
-        color=color, outline=outline, message=message,
+        color=color, outline=outline, message=message, plain=plain,
     )
 
     return JsonResponse({
@@ -6235,7 +6256,7 @@ def share_milestone_to_feed(request):
 
 
 def _save_badge_config(user, days, style, name, time_format, text_y, font_size, color, outline,
-                       message=''):
+                       message='', plain=False):
     """Upsert a SavedBadge row for this user and config.
 
     Deduplicates on the full param set — saving the same badge twice won't
@@ -6244,7 +6265,7 @@ def _save_badge_config(user, days, style, name, time_format, text_y, font_size, 
     from apps.accounts.models import SavedBadge
     try:
         existing = SavedBadge.objects.filter(
-            user=user, days=days, style=style, name=name, message=message,
+            user=user, days=days, style=style, name=name, message=message, plain=plain,
             time_format=time_format, text_y=text_y, font_size=font_size,
             color=color, outline=outline,
         ).first()
@@ -6252,7 +6273,7 @@ def _save_badge_config(user, days, style, name, time_format, text_y, font_size, 
             existing.save()  # bumps auto_now fields (none here, but keeps it warm)
             return existing
         return SavedBadge.objects.create(
-            user=user, days=days, style=style, name=name, message=message,
+            user=user, days=days, style=style, name=name, message=message, plain=plain,
             time_format=time_format, text_y=text_y, font_size=font_size,
             color=color, outline=outline,
         )
@@ -6283,6 +6304,7 @@ def save_badge(request):
         time_format = 'auto'
     name = _re.sub(r'[^\w\s.\'-]', '', request.POST.get('name', ''))[:30]
     message = clean_message(request.POST.get('message', ''))
+    plain = request.POST.get('plain') == '1'
     color = request.POST.get('color', 'white')
     outline = request.POST.get('outline', '1') == '1'
     try:
@@ -6294,7 +6316,7 @@ def save_badge(request):
     badge = _save_badge_config(
         user=request.user, days=days, style=style, name=name,
         time_format=time_format, text_y=text_y, font_size=font_size,
-        color=color, outline=outline, message=message,
+        color=color, outline=outline, message=message, plain=plain,
     )
     if badge is None:
         return JsonResponse({'error': 'Could not save badge'}, status=500)

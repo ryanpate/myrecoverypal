@@ -169,7 +169,7 @@ def _fit_font_to_width(draw, text, max_font, max_width, min_font=24):
 
 def generate_milestone_image(days, style='classic', name='', time_format='auto',
                               text_y=50, font_size=110, color='white', outline=True,
-                              size=1080, watermark=True, message=''):
+                              size=1080, watermark=True, message='', plain=False):
     """Generate a personalized milestone badge image.
 
     Places the sobriety time inside the gold center circle of the badge,
@@ -188,6 +188,8 @@ def generate_milestone_image(days, style='classic', name='', time_format='auto',
             so the HD pack (2048) looks identical, just sharper.
         watermark: Burn in the site URL. Only the paid HD pack turns it off.
         message: Optional short message under the time and name (see clean_message).
+        plain: Use the artwork without "MY RECOVERY PAL" on the rim. Callers
+            decide who gets it (see views.milestone_image_view).
     """
     params = (f'{days}_{style}_{time_format}_{text_y}_{font_size}_{color}_{int(outline)}_'
               f'{name.strip()[:30] if name else ""}')
@@ -195,13 +197,15 @@ def generate_milestone_image(days, style='classic', name='', time_format='auto',
         params += f'_{size}_{int(watermark)}'
     if message:
         params += f'_msg={clean_message(message)}'
+    if plain:
+        params += '_plain'
     cache_key = f'milestone_v11_{hashlib.md5(params.encode()).hexdigest()}'
     cached = cache.get(cache_key)
     if cached:
         return cached
 
     final = milestone_badge_image(days, style, name, time_format, text_y, font_size,
-                                  color, outline, size, watermark, message)
+                                  color, outline, size, watermark, message, plain)
     buffer = BytesIO()
     final.save(buffer, 'PNG', optimize=True)
     img_bytes = buffer.getvalue()
@@ -212,7 +216,7 @@ def generate_milestone_image(days, style='classic', name='', time_format='auto',
 
 def milestone_badge_image(days, style='classic', name='', time_format='auto',
                           text_y=50, font_size=110, color='white', outline=True,
-                          size=1080, watermark=True, message=''):
+                          size=1080, watermark=True, message='', plain=False):
     """Validate the badge options and return the rendered badge as an RGB PIL image."""
     if style not in BADGE_STYLES:
         style = 'classic'
@@ -226,13 +230,20 @@ def milestone_badge_image(days, style='classic', name='', time_format='auto',
     else:
         rgb = TEXT_COLORS.get(color, TEXT_COLORS['white'])
     return render_badge(days, style, safe_name, time_format, text_y, font_size, (*rgb, 255),
-                        outline, size, watermark, clean_message(message))
+                        outline, size, watermark, clean_message(message), bool(plain))
+
+
+def plain_template_path(style):
+    """The artwork without "MY RECOVERY PAL" on the rim: badge-<style>-plain.jpg."""
+    return os.path.join(BADGE_DIR, BADGE_STYLES[style]['file'].replace('.jpg', '-plain.jpg'))
 
 
 @lru_cache(maxsize=8)
-def _load_template(style, size):
-    """Badge artwork resized to `size` — cached, since the source PNGs are 2048px."""
+def _load_template(style, size, plain=False):
+    """Badge artwork resized to `size` — cached, since the source JPEGs are 2048px."""
     path = os.path.join(BADGE_DIR, BADGE_STYLES[style]['file'])
+    if plain and os.path.exists(plain_template_path(style)):
+        path = plain_template_path(style)
     return Image.open(path).convert('RGBA').resize((size, size), Image.LANCZOS)
 
 
@@ -323,9 +334,9 @@ def _layout_center_text(draw, primary_text, unit_text, safe_name, message, font_
 
 
 def render_badge(days, style, safe_name, time_format, text_y, font_size, fill,
-                 outline, size, watermark, message=''):
+                 outline, size, watermark, message='', plain=False):
     """Draw the badge and return it as an RGB PIL image (inputs already validated)."""
-    badge = _load_template(style, size)
+    badge = _load_template(style, size, plain)
     target = size
     # Every pixel measurement below is tuned for a 1080px badge; scale them.
     scale = target / 1080

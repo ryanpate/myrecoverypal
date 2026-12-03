@@ -85,6 +85,22 @@
             <span class="hint">Up to 40 characters, printed under your time and name</span>
         </div>
 
+        <div class="form-group">
+            <label>No Branding <span class="premium-tag">Premium</span></label>
+            <div class="toggle-row">
+                <label class="toggle-switch">
+                    <input type="checkbox" id="badge-plain" onchange="updatePreview()">
+                    <span class="toggle-slider"></span>
+                </label>
+                {% if is_premium_user %}
+                <span class="hint">Takes "My Recovery Pal" off the rim and the site stamp off your download</span>
+                {% else %}
+                <span class="hint">Takes "My Recovery Pal" off the rim. Included with
+                    <a href="{% url 'accounts:pricing' %}">Premium</a>, the HD pack and printed keepsakes; free downloads keep the site stamp.</span>
+                {% endif %}
+            </div>
+        </div>
+
         <input type="hidden" id="badge-text-y" value="50">
 
         <div class="form-row">
@@ -152,7 +168,7 @@
         {% csrf_token %}
         <input type="hidden" name="days" value="{{ days_sober }}">
         <input type="hidden" name="style"><input type="hidden" name="name">
-        <input type="hidden" name="message">
+        <input type="hidden" name="message"><input type="hidden" name="plain">
         <input type="hidden" name="time_format"><input type="hidden" name="font_size">
         <input type="hidden" name="color"><input type="hidden" name="outline">
         <div id="pack-cta" class="pack-cta">
@@ -172,7 +188,7 @@
         {% csrf_token %}
         <input type="hidden" name="days" value="{{ days_sober }}">
         <input type="hidden" name="style"><input type="hidden" name="name">
-        <input type="hidden" name="message">
+        <input type="hidden" name="message"><input type="hidden" name="plain">
         <input type="hidden" name="time_format"><input type="hidden" name="font_size">
         <input type="hidden" name="color"><input type="hidden" name="outline">
         <div class="pack-cta keepsake-cta">
@@ -350,11 +366,19 @@ function getParams() {
     if (message) {
         params += '&message=' + encodeURIComponent(message);
     }
+    if (document.getElementById('badge-plain').checked) {
+        params += '&plain=1';
+    }
     return params;
 }
 
 function fillDesignForm(form) {
-    // Freeze the current design into the pack / keepsake purchase.
+    // Freeze the current design into the pack / keepsake purchase. Clear the
+    // optional fields first so a message or No Branding turned off since the
+    // last submit isn't carried over.
+    ['name', 'message', 'plain'].forEach(function(key) {
+        if (form.elements[key]) form.elements[key].value = '';
+    });
     new URLSearchParams(getParams()).forEach(function(value, key) {
         if (form.elements[key]) form.elements[key].value = value;
     });
@@ -472,6 +496,7 @@ function persistBadge() {
     form.append('outline', document.getElementById('badge-outline').checked ? '1' : '0');
     form.append('name', document.getElementById('badge-name').value.trim());
     form.append('message', document.getElementById('badge-message').value.trim());
+    form.append('plain', document.getElementById('badge-plain').checked ? '1' : '0');
     fetch('{% url "accounts:save_badge" %}', {
         method: 'POST',
         body: form,
@@ -503,6 +528,7 @@ function postToFeed(btn) {
     form.append('outline', outEl.checked ? '1' : '0');
     form.append('name', nameEl.value.trim());
     form.append('message', document.getElementById('badge-message').value.trim());
+    form.append('plain', document.getElementById('badge-plain').checked ? '1' : '0');
     form.append('caption', caption);
     form.append('visibility', visibility);
 

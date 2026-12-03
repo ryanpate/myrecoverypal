@@ -63,6 +63,7 @@ def _badge_fields(data):
         'style': style if style in BADGE_STYLES else 'classic',
         'name': re.sub(r'[^\w\s.\'-]', '', data.get('name', ''))[:30],
         'message': clean_message(data.get('message', '')),
+        'plain': data.get('plain') == '1',
         'time_format': time_format if time_format in TIME_FORMATS else 'auto',
         'font_size': font_size,
         'color': color,
