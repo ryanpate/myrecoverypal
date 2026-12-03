@@ -82,9 +82,50 @@ class AlreadySubscribed(Exception):
     """The member already has a plan that bills; another checkout would charge twice."""
 
 
-def _already_subscribed_message():
-    return ('You already have a paid plan, so a new checkout would charge you twice. '
-            f"To switch plans, email {settings.SUPPORT_EMAIL} and we'll move you over.")
+APPLE_MANAGE_MESSAGE = ('Your plan is billed through Apple. To change it, open Settings on your '
+                        'iPhone, tap your name, then Subscriptions.')
+
+
+def _already_subscribed_message(user):
+    """For the one-click email links: never switch a plan from a GET."""
+    if user.subscription.subscription_source == 'apple':
+        return APPLE_MANAGE_MESSAGE
+    return 'You already have a paid plan. To change it, choose the new plan on the Pricing page.'
+
+
+def _plan_for_price(price_id):
+    return SubscriptionPlan.objects.filter(stripe_price_id=price_id).first() if price_id else None
+
+
+def _switch_blocker(sub, plan):
+    """Why this member can't move their Stripe subscription to `plan`, or ''."""
+    if sub.subscription_source == 'apple':
+        return APPLE_MANAGE_MESSAGE
+    if not sub.stripe_subscription_id or sub.status not in ('active', 'trialing', 'past_due'):
+        return "You don't have a plan to switch. Choose a plan on the Pricing page."
+    if sub.status == 'past_due':
+        return ("Your last payment didn't go through. Update your card under Manage "
+                "Subscription, then switch plans.")
+    if not plan.stripe_price_id:
+        return "That plan isn't available right now. Please try again later."
+    if sub.stripe_price_id == plan.stripe_price_id or (
+            sub.tier == plan.tier and sub.billing_period == plan.billing_period):
+        return "You're already on this plan."
+    return ''
+
+
+def _ends_trial(status, plan):
+    """The card trial is a Premium trial: moving to another tier ends it."""
+    return status == 'trialing' and plan.tier != 'premium'
+
+
+def _switch_message(sub, plan):
+    period = 'year' if plan.billing_period == 'yearly' else 'month'
+    message = f'Switch to {plan.name} (${plan.price}/{period})? '
+    if _ends_trial(sub.status, plan):
+        return message + f"Your free trial ends now and you'll be charged ${plan.price} today."
+    return message + ('Today you pay the difference for the rest of this billing period, '
+                      'or get credit toward your next bill if the new plan costs less.')
 
 
 def has_live_subscription(user):
@@ -228,7 +269,7 @@ def founding_offer(request):
         _queue_plan_checkout(request, plan)
         return redirect(checkout_session.url)
     except AlreadySubscribed:
-        messages.info(request, _already_subscribed_message())
+        messages.info(request, _already_subscribed_message(request.user))
         return redirect('accounts:subscription_management')
     except Exception as e:
         logger.error(f'founding offer checkout error for user {request.user.id}: {e}')
@@ -263,7 +304,15 @@ def create_checkout_session(request):
         })
 
     except AlreadySubscribed:
-        return JsonResponse({'error': _already_subscribed_message()}, status=400)
+        # Offer to move the existing subscription instead of opening a second.
+        subscription = request.user.subscription
+        reason = _switch_blocker(subscription, plan)
+        if reason:
+            return JsonResponse({'error': reason}, status=400)
+        return JsonResponse({'switch': {
+            'message': _switch_message(subscription, plan),
+            'url': reverse('accounts:change_plan'),
+        }}, status=409)
     except Exception as e:
         logger.error(f'Checkout session creation error: {e}')
         return JsonResponse({
@@ -291,7 +340,7 @@ def keep_premium(request):
         _queue_plan_checkout(request, plan)
         return redirect(checkout_session.url)
     except AlreadySubscribed:
-        messages.info(request, _already_subscribed_message())
+        messages.info(request, _already_subscribed_message(request.user))
         return redirect('accounts:subscription_management')
     except Exception as e:
         logger.error(f'keep_premium checkout error for user {request.user.id}: {e}')
@@ -343,7 +392,7 @@ def winback(request):
         _queue_plan_checkout(request, plan)
         return redirect(checkout_session.url)
     except AlreadySubscribed:
-        messages.info(request, _already_subscribed_message())
+        messages.info(request, _already_subscribed_message(request.user))
         return redirect('accounts:subscription_management')
     except Exception as e:
         logger.error(f'winback checkout error for user {request.user.id}: {e}')
@@ -581,6 +630,19 @@ def handle_payment_action_required(invoice):
         logger.error(f'Failed to send payment action email: {email_err}')
 
 
+def _is_one_time_purchase(payment_intent_id):
+    """A medallion pack, keepsake, court report or gift paid with this payment."""
+    if not payment_intent_id:
+        return False
+    from .court_models import CourtReportPurchase
+    from .gift_models import PremiumGift
+    from .medallion_models import KeepsakeOrder, MedallionPackPurchase
+    return any(
+        model.objects.filter(stripe_payment_intent_id=payment_intent_id).exists()
+        for model in (MedallionPackPurchase, KeepsakeOrder, CourtReportPurchase, PremiumGift)
+    )
+
+
 def handle_charge_refunded(charge):
     """Record a refund against the user's transaction history.
 
@@ -589,6 +651,10 @@ def handle_charge_refunded(charge):
     """
     from .medallion_pack import revoke_for_refund
     from .keepsakes import refund_keepsake
+    if charge.get('refunded') is False and _is_one_time_purchase(charge.get('payment_intent')):
+        # A partial refund (a goodwill credit, say) leaves the purchase in place.
+        logger.info(f"Partial refund on one-time purchase {charge.get('id')}; purchase kept")
+        return
     if revoke_for_refund(charge.get('payment_intent')):
         logger.info(f"Medallion pack refunded: {charge.get('id')}")
         return
@@ -748,16 +814,15 @@ def handle_checkout_session_completed(session):
             # Set tier from subscription metadata or price ID
             metadata = stripe_subscription.get('metadata', {})
             tier = metadata.get('tier', '')
+            price_id = stripe_subscription['items']['data'][0]['price']['id']
+            plan = _plan_for_price(price_id)
             if tier in ['premium', 'court', 'supporter']:
                 subscription.tier = tier
             else:
-                # Fallback: look up from SubscriptionPlan
-                price_id = stripe_subscription['items']['data'][0]['price']['id']
-                try:
-                    plan = SubscriptionPlan.objects.get(stripe_price_id=price_id, is_active=True)
-                    subscription.tier = plan.tier
-                except SubscriptionPlan.DoesNotExist:
-                    subscription.tier = 'premium'
+                subscription.tier = plan.tier if plan else 'premium'
+            subscription.stripe_price_id = price_id
+            if plan:
+                subscription.billing_period = plan.billing_period
 
             period_start, period_end = _subscription_period(stripe_subscription)
             if period_start and period_end:
@@ -910,6 +975,14 @@ def handle_subscription_updated(stripe_subscription):
 
         # Update subscription details
         subscription.status = stripe_subscription.get('status')
+        # Follow a price change (a plan switch) to the matching tier.
+        items = (stripe_subscription.get('items') or {}).get('data') or []
+        price_id = (items[0].get('price') or {}).get('id') if items else None
+        plan = _plan_for_price(price_id)
+        if plan and subscription.status in ('active', 'trialing', 'past_due'):
+            subscription.tier = plan.tier
+            subscription.billing_period = plan.billing_period
+            subscription.stripe_price_id = price_id
         period_start, period_end = _subscription_period(stripe_subscription)
         if period_start and period_end:
             subscription.current_period_start = period_start
@@ -942,6 +1015,9 @@ def handle_subscription_deleted(stripe_subscription):
     try:
         subscription = Subscription.objects.get(stripe_subscription_id=subscription_id)
 
+        # Name the plan that ended before dropping to free.
+        plan_name = subscription.get_tier_display() if subscription.tier != 'free' else 'Premium'
+
         # Downgrade to free tier
         subscription.tier = 'free'
         subscription.status = 'canceled'
@@ -953,21 +1029,21 @@ def handle_subscription_deleted(stripe_subscription):
         # Notify user of cancellation
         try:
             user = subscription.user
+            ended = (f'Your {plan_name} subscription has ended. You still have full access to our '
+                     'free features including the social feed, groups, and daily check-ins.')
             send_email(
-                subject='Your Premium Subscription Has Ended - MyRecoveryPal',
+                subject=f'Your {plan_name} Subscription Has Ended - MyRecoveryPal',
                 plain_message=(
                     f'Hi {user.first_name or user.username},\n\n'
-                    'Your Premium subscription has ended. You still have full access to our '
-                    'free features including the social feed, groups, and daily check-ins.\n\n'
+                    f'{ended}\n\n'
                     'If you\'d like to resubscribe, visit https://www.myrecoverypal.com/accounts/pricing/\n\n'
                     'Your recovery journey continues,\nThe MyRecoveryPal Team'
                 ),
                 html_message=_billing_email_html(
                     user,
                     'Subscription Ended',
-                    'Your Premium subscription has ended. You still have full access to our '
-                    'free features including the social feed, groups, and daily check-ins.',
-                    'Resubscribe to Premium',
+                    ended,
+                    f'Resubscribe to {plan_name}',
                     'https://www.myrecoverypal.com/accounts/pricing/'
                 ),
                 recipient_email=user.email,
@@ -1118,6 +1194,75 @@ def reactivate_subscription(request):
         messages.error(request, 'There was an error reactivating your subscription. Please try again.')
 
     return redirect('accounts:subscription_management')
+
+
+@login_required
+@require_POST
+def change_plan(request):
+    """Move the member's Stripe subscription to another plan (Premium -> Court,
+    monthly -> yearly, ...). The Customer Portal can't switch plans and a new
+    checkout would bill twice, so the pricing page sends members here.
+
+    The prorated difference is invoiced now, and with pending_if_incomplete
+    Stripe only applies the change if that payment succeeds.
+    """
+    plan = get_object_or_404(SubscriptionPlan, id=request.POST.get('plan_id'), is_active=True)
+    subscription = getattr(request.user, 'subscription', None)
+    reason = _switch_blocker(subscription, plan) if subscription else 'No plan found.'
+    if reason:
+        return JsonResponse({'error': reason}, status=400)
+
+    unchanged = "We couldn't change your plan, and nothing was charged. Please try again."
+    try:
+        stripe_subscription = stripe.Subscription.retrieve(subscription.stripe_subscription_id)
+        item = stripe_subscription['items']['data'][0]
+        if item['price']['id'] == plan.stripe_price_id:
+            return JsonResponse({'error': "You're already on this plan."}, status=400)
+        if stripe_subscription.status not in ('active', 'trialing'):
+            return JsonResponse({'error': _switch_blocker(subscription, plan) or unchanged}, status=400)
+        # Win-back and founding coupons sit on the subscription, so a switch
+        # would carry them to a plan they weren't offered for (half-price Court).
+        if stripe_subscription.get('discount') or stripe_subscription.get('discounts'):
+            return JsonResponse({'error': (
+                'Your plan has a discount that only applies to it, so it can\'t be switched '
+                f'here. Email {settings.SUPPORT_EMAIL} and we\'ll move you over.')}, status=400)
+        params = dict(
+            items=[{'id': item['id'], 'price': plan.stripe_price_id}],
+            proration_behavior='always_invoice',
+            payment_behavior='pending_if_incomplete',
+        )
+        if _ends_trial(stripe_subscription.status, plan):
+            params['trial_end'] = 'now'
+        updated = stripe.Subscription.modify(subscription.stripe_subscription_id, **params)
+    except stripe.error.StripeError as e:
+        logger.error(f'Plan change failed for user {request.user.id}: {e}')
+        return JsonResponse({'error': unchanged}, status=400)
+
+    if updated.get('pending_update'):
+        return JsonResponse({'error': (
+            "Your bank didn't approve the charge, so your plan wasn't changed. Update your "
+            "card under Manage Subscription and try again.")}, status=402)
+
+    # Pending updates can't carry metadata, so the tags follow separately.
+    try:
+        stripe.Subscription.modify(subscription.stripe_subscription_id, metadata={
+            'user_id': str(request.user.id), 'plan_id': str(plan.id), 'tier': plan.tier})
+    except stripe.error.StripeError as e:
+        logger.error(f'Plan change metadata update failed for user {request.user.id}: {e}')
+
+    subscription.tier = plan.tier
+    subscription.billing_period = plan.billing_period
+    subscription.stripe_price_id = plan.stripe_price_id
+    subscription.subscription_source = 'stripe'
+    subscription.status = updated.status
+    period_start, period_end = _subscription_period(updated)
+    if period_start and period_end:
+        subscription.current_period_start = period_start
+        subscription.current_period_end = period_end
+    subscription.save()
+    logger.info(f'User {request.user.id} switched to plan {plan.id}')
+    messages.success(request, f"You're now on {plan.name}.")
+    return JsonResponse({'redirect': reverse('accounts:subscription_management')})
 
 
 def _fetch_revenuecat_subscriber(app_user_id):

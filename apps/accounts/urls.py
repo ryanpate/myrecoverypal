@@ -228,6 +228,7 @@ urlpatterns = [
     path('subscription/', payment_views.subscription_management, name='subscription_management'),
     path('subscription/cancel/', payment_views.cancel_subscription, name='cancel_subscription'),
     path('subscription/reactivate/', payment_views.reactivate_subscription, name='reactivate_subscription'),
+    path('subscription/change-plan/', payment_views.change_plan, name='change_plan'),
     path('subscription/portal/', payment_views.create_customer_portal_session, name='customer_portal'),
     path('webhook/stripe/', payment_views.stripe_webhook, name='stripe_webhook'),
     path('api/ios-subscription/sync/', payment_views.ios_subscription_sync, name='ios_subscription_sync'),

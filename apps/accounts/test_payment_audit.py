@@ -114,8 +114,9 @@ class SecondSubscriptionGuardTest(TestCase):
         with patch.object(payment_views, 'stripe') as mock_stripe:
             resp = self.client.post(reverse('accounts:create_checkout_session'),
                                     {'plan_id': self.plan.id})
-        self.assertEqual(resp.status_code, 400)
-        self.assertIn('already', resp.json()['error'])
+        # Offered a switch of the existing subscription, never a second checkout.
+        self.assertEqual(resp.status_code, 409)
+        self.assertIn('switch', resp.json())
         mock_stripe.checkout.Session.create.assert_not_called()
 
     def test_keep_premium_link_goes_to_subscription_page(self):

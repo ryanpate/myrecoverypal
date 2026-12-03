@@ -1036,6 +1036,10 @@ ANTHROPIC_API_KEY = os.environ.get('ANTHROPIC_API_KEY', '')
 
 # iOS In-App Purchases (RevenueCat)
 REVENUECAT_IOS_API_KEY = os.environ.get('REVENUECAT_IOS_API_KEY', '')
+# Secret (sk_...) key for server-side checks of a member's entitlement
+# (ios_subscription_sync, resync_apple_subscriptions). Falls back to the
+# public iOS key when unset. Server only: never render it into a page.
+REVENUECAT_SECRET_API_KEY = os.environ.get('REVENUECAT_SECRET_API_KEY', '')
 
 # Push Notification Services
 # Firebase Cloud Messaging (Android/Web)
