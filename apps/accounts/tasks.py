@@ -1148,6 +1148,43 @@ def gifted_premium_daily():
     logger.info(f"Gifted Premium: reminders={sent}, expired={expired}")
 
 
+@shared_task(ignore_result=True)
+def resync_apple_subscriptions():
+    """Apple subscriptions renew or lapse in the App Store, and only the app
+    reported that (ios_subscription_sync), so a member who cancelled and never
+    reopened the app kept Premium forever. Once a period has ended, ask
+    RevenueCat: renewed -> new end date, lapsed -> Free. An outage changes
+    nothing and is retried the next day."""
+    from dateutil.parser import parse as parse_date
+    from .payment_models import Subscription
+    from .payment_views import _fetch_revenuecat_subscriber
+
+    now = timezone.now()
+    due = (Subscription.objects
+           .filter(subscription_source='apple', status='active', current_period_end__lt=now)
+           .exclude(tier='free')
+           .exclude(revenuecat_app_user_id__isnull=True)
+           .exclude(revenuecat_app_user_id=''))
+    renewed = lapsed = 0
+    for sub in due:
+        subscriber = _fetch_revenuecat_subscriber(sub.revenuecat_app_user_id)
+        if subscriber is None:
+            continue
+        entitlement = (subscriber.get('entitlements') or {}).get('premium')
+        expires = (parse_date(entitlement['expires_date'])
+                   if entitlement and entitlement.get('expires_date') else None)
+        if entitlement and (expires is None or expires > now):
+            sub.current_period_end = expires  # None = lifetime; stops re-checking
+            sub.save(update_fields=['current_period_end', 'updated_at'])
+            renewed += 1
+        else:
+            sub.tier = 'free'
+            sub.status = 'canceled'
+            sub.save(update_fields=['tier', 'status', 'updated_at'])
+            lapsed += 1
+    logger.info(f"Apple subscriptions resynced: renewed={renewed}, lapsed={lapsed}")
+
+
 @shared_task(bind=True, max_retries=3)
 def expire_ended_trials(self):
     """Downgrade trials whose 14-day window has passed to free, and email the user.

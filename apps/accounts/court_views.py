@@ -9,6 +9,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+import logging
 import secrets
 from datetime import timedelta
 
@@ -57,6 +58,8 @@ from apps.accounts.court_service import generate_court_report
 from apps.support_services.models import Meeting
 from apps.core.analytics import queue_begin_checkout, queue_ga_event, queue_one_off_purchase
 from datetime import date
+
+logger = logging.getLogger(__name__)
 
 
 @login_required
@@ -299,7 +302,12 @@ def court_report_success(request):
         session = stripe.checkout.Session.retrieve(session_id)
     except stripe.error.StripeError:
         session = None
-    purchase = (fulfil_court_report_session(session) if session else None) or purchase
+    try:
+        purchase = (fulfil_court_report_session(session) if session else None) or purchase
+    except Exception:
+        # The card is already charged; the webhook retries the report. Show
+        # "still confirming" rather than a 500.
+        logger.exception('Court report fulfilment failed on the success page for %s', session_id)
     if purchase.report_id:
         if not request.session.get(f'court_ga_{purchase.pk}'):
             request.session[f'court_ga_{purchase.pk}'] = True
