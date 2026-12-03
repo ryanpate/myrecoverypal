@@ -450,6 +450,33 @@
 
                 const data = await response.json();
 
+                // Already paying: move the current subscription instead of
+                // opening a second one.
+                if (data.switch) {
+                    if (!window.confirm(data.switch.message)) {
+                        this.disabled = false;
+                        this.innerHTML = originalLabel;
+                        return;
+                    }
+                    const switchResponse = await fetch(data.switch.url, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                            'X-CSRFToken': '{{ csrf_token }}'
+                        },
+                        body: `plan_id=${planId}`
+                    });
+                    const switched = await switchResponse.json();
+                    if (switched.redirect) {
+                        window.location.href = switched.redirect;
+                        return;
+                    }
+                    alert(switched.error || 'Something went wrong. Please try again.');
+                    this.disabled = false;
+                    this.innerHTML = originalLabel;
+                    return;
+                }
+
                 if (data.error) {
                     alert('Error: ' + data.error);
                     this.disabled = false;
