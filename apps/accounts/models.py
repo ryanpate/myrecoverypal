@@ -1916,6 +1916,7 @@ class SavedBadge(models.Model):
     style = models.CharField(max_length=32, default='classic')
     name = models.CharField(max_length=30, blank=True)
     message = models.CharField(max_length=40, blank=True)
+    plain = models.BooleanField(default=False)  # artwork without "MY RECOVERY PAL"
     time_format = models.CharField(max_length=16, default='auto')
     text_y = models.PositiveSmallIntegerField(default=50)
     font_size = models.PositiveSmallIntegerField(default=110)
@@ -1947,6 +1948,8 @@ class SavedBadge(models.Model):
             params['name'] = self.name
         if self.message:
             params['message'] = self.message
+        if self.plain:
+            params['plain'] = '1'
         return urlencode(params)
 
 
