@@ -6,7 +6,7 @@
     border: 0; background: var(--bg-gray); border-radius: var(--border-radius-lg); padding: 1.1rem 1.25rem; }
 .habit-value-item strong { color: var(--text-dark, #1a2a44); }
 .habit-value-item span { color: var(--text-muted, #555); font-size: 0.9rem; line-height: 1.45; }
-.habit-value-note { color: var(--text-muted, #888); font-size: 0.85rem; margin: 1rem 0 0; }
+.habit-value-note { color: var(--text-muted, #4b5563); font-size: 0.85rem; margin: 1rem 0 0; }
 @media (max-width: 700px) { .habit-value-grid { grid-template-columns: 1fr; } }
 /* Phones: get to the Premium price fast. The three tiles shrink to one
    line each (the Premium card repeats the detail) and the Premium card
@@ -102,7 +102,7 @@ h2.display-4 { font-variant-numeric: tabular-nums; }
 }
 .ai-coach-desc {
     font-size: 0.85rem;
-    color: var(--text-muted, #6c757d);
+    color: var(--text-muted, #4b5563);
     margin-left: 24px;
     margin-top: -4px;
     margin-bottom: 8px;

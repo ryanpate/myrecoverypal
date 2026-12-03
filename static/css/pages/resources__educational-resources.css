@@ -6,9 +6,7 @@
 }
 
 .gradient-text {
-    background: #1e4d8b;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: #1e4d8b;
     font-weight: 700;
     font-size: 3rem;
     margin-bottom: 1rem;
