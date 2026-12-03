@@ -179,7 +179,8 @@ class PremiumPitchTest(TestCase):
 
     def test_pricing_sells_the_new_premium(self):
         content = self.client.get(reverse('accounts:pricing')).content.decode()
-        for claim in ('Supporter seat included', 'milestone medallion', '20% off keepsakes'):
+        for claim in ('Supporter seat included', 'milestone medallion', '20% off keepsakes',
+                      'No Branding'):
             self.assertIn(claim, content)
         for dead in ('private groups', 'Create custom challenges', 'Unlimited groups'):
             self.assertNotIn(dead, content)

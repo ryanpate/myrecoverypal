@@ -704,7 +704,7 @@ iOS app is **live** (App Store ID 6760084657, v1.1.0). The full submission check
 | Private journal | Streak protection (one missed day a week) |
 | 3 Anchor messages a day | 90-day insights + weekly recap |
 | Craving SOS + free guided audio | Every program, full audio library, all reflections |
-| Today's reflection, first week of each program | Milestone medallions, 1 Supporter seat, PDFs & exports |
+| Today's reflection, first week of each program | Milestone medallions (No Branding), 1 Supporter seat, PDFs & exports |
 
 The pricing page (`accounts/pricing.html`) and the plan rows are the source of truth; update this table when they change.
 
