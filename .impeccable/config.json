@@ -20,6 +20,33 @@
         ],
         "createdAt": "2026-11-26T14:14:58.025Z",
         "reason": "Claude: third-party django-debug-toolbar CSS copied into gitignored staticfiles/ by collectstatic; not project design"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "templates/base.html"
+        ],
+        "createdAt": "2026-12-03T18:33:59.812Z",
+        "reason": "Claude: static scan of base.html without main.css/base-inline.css saw h3/h6 at the browser default 16px; the rendered-page scan of pages built on base.html reports no flat hierarchy"
+      },
+      {
+        "rule": "monotonous-spacing",
+        "value": "*",
+        "files": [
+          "templates/base.html"
+        ],
+        "createdAt": "2026-12-03T18:33:59.825Z",
+        "reason": "Claude: counted inline-style spacing in base.html scanned without its stylesheets; the rendered-page scan of pages built on base.html reports no monotonous spacing"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "apps/accounts/templates/accounts/pricing.html"
+        ],
+        "createdAt": "2026-12-03T18:34:07.147Z",
+        "reason": "Claude: accounts__pricing.css gives .pricing .card-header padding: 2rem; the static scan could not load the stylesheet. The rendered-page scan reports no cramped padding"
       }
     ]
   }
