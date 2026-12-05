@@ -2,9 +2,24 @@
 
 Every internal-link change made from an internal-linking pass, with how to undo it. Newest first.
 
+## 2026-12-05 (part 7): commit 0a33d4bd (branch `claude/ai-coach-fix`)
+
+AI recovery coach page rewrite (optimize-existing-page skill). Ryan asked for it. **Not deployed.** Link changes in it:
+
+| # | Where | Before | After | Target | Undo |
+|---|---|---|---|---|---|
+| 1 | `ai_recovery_coach.html`, "What can an AI recovery coach help with?" | (no link) | "Craving SOS" linked in the first card, and in the related tools row | `/craving-sos/` | revert 0a33d4bd |
+| 2 | same page, "What Anchor is not" box | (no link) | "recovery meeting" and "how to find a sponsor" linked | `/support/meetings/`, `/resources/resource/how-to-find-a-sponsor/` | as above |
+| 3 | same page, pricing section | (no link) | "pricing page" linked; Premium button goes to pricing for signed-in members | `/accounts/pricing/` | as above |
+| 4 | same page, related tools row | Recovery Community, Recovery Blog links | replaced with Craving SOS and Relapse Prevention Plan | `/craving-sos/`, `/relapse-prevention-plan/` | as above |
+
+Undo everything: `git revert 0a33d4bd` (before merge), or revert the merge commit after.
+
+Check in about 6 weeks: "ai sobriety coach" (9 impr, pos 6.2 on Dec 5) and the AI-search plan/price questions (pos 1.7-3.6).
+
 ## 2026-12-05 (part 6): commit 605953d8 (branch `claude/app-pages-fix`)
 
-Alcohol and drug recovery app pages: hidden features and unbacked claims removed. Ryan asked for it. **Not deployed.** Link changes in it:
+Alcohol and drug recovery app pages: hidden features and unbacked claims removed. Ryan asked for it. **Live 2026-12-05** (merged in #278, 30d4dbd2; checked on the live site the same day). Link changes in it:
 
 | # | Where | Before | After | Target | Undo |
 |---|---|---|---|---|---|
