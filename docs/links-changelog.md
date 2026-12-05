@@ -2,9 +2,21 @@
 
 Every internal-link change made from an internal-linking pass, with how to undo it. Newest first.
 
+## 2026-12-05 (part 22): commit 93b73e3d (branch `claude/relapse-plan-fix2`)
+
+Relapse prevention plan, second pass after part 8. The landing page's own copy was re-checked and left alone. The fix is the resource guide at `/resources/resource/relapse-prevention-plan/`, which had the same title ("Relapse Prevention Plan Template") and competed with the landing page; it is retitled "How to Write a Relapse Prevention Plan". Ryan asked for the page to be fixed. **Not deployed.**
+
+| # | Where | Before | After | Target | Undo |
+|---|---|---|---|---|---|
+| 1 | `relapse_prevention_plan.html`, template section intro | (no link) | "how to write a relapse prevention plan" | `/resources/resource/relapse-prevention-plan/` | revert 93b73e3d |
+
+The guide's title lives in `populate_resource_content.py` and is applied by `start.sh` on deploy; reverting the commit and redeploying restores the old title.
+
+Check in about 6 weeks: "relapse prevention plan template" on the landing page (20 impressions, pos 65.6 on Dec 5), and whether the guide gets indexed under its new title.
+
 ## 2026-12-05 (part 21): commit 1b112fb7 (branch `claude/clean-time-fix2`)
 
-Clean time calculator, third pass after parts 4 and 20: key tag names made consistent, an app FAQ added, FAQ markup built from the visible FAQ. Ryan asked for the page to be fixed. **Not deployed.** Title and H1 unchanged.
+Clean time calculator, third pass after parts 4 and 20: key tag names made consistent, an app FAQ added, FAQ markup built from the visible FAQ. Ryan asked for the page to be fixed. **Live 2026-12-05** (merged in #294, 54072b08; checked on the live site). Title and H1 unchanged.
 
 | # | Where | Before | After | Target | Undo |
 |---|---|---|---|---|---|
