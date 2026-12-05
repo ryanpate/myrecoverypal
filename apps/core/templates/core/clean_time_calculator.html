@@ -17,7 +17,7 @@
   "@context": "https://schema.org",
   "@type": "WebApplication",
   "name": "Free Clean Time Calculator",
-  "description": "Calculate how long you've been clean with our free clean time calculator. Shows days, weeks, months, and years clean plus NA key tag milestones and recovery benefits.",
+  "description": "Calculate how long you've been clean with our free clean time calculator. Shows days, weeks, months, and years clean plus NA key tag milestones, money saved and your next key tag.",
   "url": "https://www.myrecoverypal.com/clean-time-calculator/",
   "applicationCategory": "HealthApplication",
   "operatingSystem": "Any",
@@ -31,7 +31,7 @@
     "Track weeks and months clean",
     "NA key tag milestones",
     "Money saved calculator",
-    "Recovery benefits timeline"
+    "Days until your next key tag"
   ]
 }
 </script>
@@ -85,7 +85,7 @@
       "name": "Is this clean time calculator free and private?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. It's free with no signup, and your clean date stays in your browser; it isn't sent to our servers. To save it and get milestone reminders, create a free MyRecoveryPal account."
+        "text": "Yes. It's free with no signup, and your clean date stays in your browser unless you choose to send it: it only goes to our servers if you ask for milestone emails or create a free MyRecoveryPal account to save it."
       }
     }
   ]
@@ -103,7 +103,7 @@
 <section class="calculator-header">
     <div class="container">
         <h1>Clean Time Calculator: Count Your Days From Your Clean Date</h1>
-        <p>Calculate how long you've been clean instantly. See your NA key tag milestones, money saved, and recovery benefits.</p>
+        <p>Calculate how long you've been clean instantly. See your NA key tag milestones, the money you've saved and how far away the next key tag is.</p>
     </div>
 </section>
 
@@ -180,8 +180,9 @@
 
                     <!-- Recovery Benefits -->
                     <div class="health-benefits">
-                        <h3><i class="fas fa-heart"></i> Recovery Benefits Unlocked</h3>
+                        <h3><i class="fas fa-heart"></i> What Many People Notice</h3>
                         <div class="benefits-timeline" id="benefits-timeline"></div>
+                        <p class="benefits-note">What many people report, not a medical timeline. Everyone is different, and stopping heavy drinking or some drugs suddenly can be dangerous: talk to a doctor first.</p>
                     </div>
                 </div>
             </div>
@@ -215,7 +216,7 @@
 <section class="content-section">
     <div class="container">
         <h2>How to use this clean time calculator</h2>
-        <p>Enter your clean date, the first full day you were clean. The calculator shows how long you've been clean in days, weeks, months and hours, which NA key tags you've earned, how many days until the next one, and how much money you've saved. It's free, needs no signup, and your date never leaves your browser.</p>
+        <p>Enter your clean date, the first full day you were clean. The calculator shows how long you've been clean in days, weeks, months and hours, which NA key tags you've earned, how many days until the next one, and how much money you've saved. It's free, needs no signup, and your date stays in your browser unless you ask for milestone emails or create an account.</p>
 
         <h2>What is a clean date?</h2>
         <p>Your clean date is the day your continuous clean time starts, usually the day after you last used. If you last used on March 3, your clean date is March 4. Some people count from their last use of any mood-altering substance; choose the date that's honest and meaningful to your recovery.</p>
@@ -275,7 +276,7 @@
         </div>
         <div class="faq-item">
             <h3>Is this clean time calculator free and private?</h3>
-            <p>Yes. It's free with no signup, and your clean date stays in your browser; it isn't sent to our servers. To save it and get milestone reminders, create a free MyRecoveryPal account.</p>
+            <p>Yes. It's free with no signup, and your clean date stays in your browser unless you choose to send it: it only goes to our servers if you ask for milestone emails or create a free MyRecoveryPal account to save it.</p>
         </div>
     </div>
 </section>
@@ -330,16 +331,18 @@ document.addEventListener('DOMContentLoaded', function() {
         { days: 1825, label: '5 Years' }
     ];
 
+    // What people commonly report, worded as experience, not medical claims.
     const healthBenefits = [
-        { days: 1, benefit: '24 Hours', description: 'Acute withdrawal begins as your body clears the substance' },
-        { days: 3, benefit: '3 Days', description: 'Most substances clear your system; acute withdrawal often eases' },
-        { days: 7, benefit: '1 Week', description: 'Sleep and appetite begin to regulate' },
-        { days: 14, benefit: '2 Weeks', description: 'Energy returns and brain fog starts to lift' },
-        { days: 30, benefit: '30 Days', description: 'Dopamine receptors begin to recover; mood stabilizes' },
-        { days: 90, benefit: '90 Days', description: 'Significant cognitive recovery; cravings less frequent' },
-        { days: 180, benefit: '6 Months', description: 'Emotional regulation improves; routines feel natural' },
-        { days: 365, benefit: '1 Year', description: 'A full year of continuous recovery; new routines feel normal' }
+        { days: 1, benefit: '24 Hours', description: 'One full day clean. The first one is often the hardest.' },
+        { days: 3, benefit: '3 Days', description: 'Three days in. Early days can be rough; rest and lean on people.' },
+        { days: 7, benefit: '1 Week', description: 'A full week. Many people say sleep and appetite start to settle.' },
+        { days: 14, benefit: '2 Weeks', description: 'Many people report more energy and a clearer head.' },
+        { days: 30, benefit: '30 Days', description: 'A month clean. Many people notice a steadier mood.' },
+        { days: 90, benefit: '90 Days', description: 'Many people say cravings come less often.' },
+        { days: 180, benefit: '6 Months', description: 'Half a year. Routines start to feel natural.' },
+        { days: 365, benefit: '1 Year', description: 'A full year of continuous recovery.' }
     ];
+
 
     function calculateSobriety(sobrietyDate) {
         const now = new Date();
