@@ -2,9 +2,13 @@
 
 Every internal-link change made from an internal-linking pass, with how to undo it. Newest first.
 
+## 2026-12-05 (part 9): commit 5d0b1f40 (branch `claude/court-tracker-fix`)
+
+Court-ordered meeting tracker page: accuracy fixes and FAQ markup sync (optimize-existing-page skill). Ryan asked for it. **Not deployed.** No link changes: every link on the page is unchanged. Undo: `git revert 5d0b1f40` (before merge), or revert the merge commit after.
+
 ## 2026-12-05 (part 8): commit 59036af2 (branch `claude/relapse-plan-fix`)
 
-Relapse prevention plan page rewrite (optimize-existing-page skill). Ryan asked for it. **Not deployed.** Link changes in it:
+Relapse prevention plan page rewrite (optimize-existing-page skill). Ryan asked for it. **Live 2026-12-05** (merged in #281, 6057954d; checked on the live site the same day). Link changes in it:
 
 | # | Where | Before | After | Target | Undo |
 |---|---|---|---|---|---|
