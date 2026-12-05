@@ -79,7 +79,7 @@ MEETING_LIST_FAQS = [
     ('Where can I find NA meetings?',
      'This directory also lists Narcotics Anonymous meetings. '
      '<a href="/support/meetings/na/">Browse NA meetings by state</a>.'),
-    ('My area isn&rsquo;t listed. What can I do?',
+    ('My area isn’t listed. What can I do?',
      'Our in-person listings cover the states shown on this page, and we&rsquo;re adding more. Try an '
      'online meeting, search the worldwide meeting network, or submit a meeting you know about.'),
 ]
