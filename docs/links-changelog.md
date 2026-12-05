@@ -2,9 +2,15 @@
 
 Every internal-link change made from an internal-linking pass, with how to undo it. Newest first.
 
+## 2026-12-05 (part 10): commit 55c3957d (branch `claude/attendance-sheet-fix`)
+
+AA attendance sheet for court page: retitled to the search it gets, pricing section added, overclaims removed, FAQ markup built from the visible FAQ (optimize-existing-page skill). Ryan asked for it. **Not deployed.** No link changes: the page keeps every link it had (the online-proof FAQ link now comes from the FAQ list in the view, same URL). Undo: `git revert 55c3957d` (before merge), or revert the merge commit after.
+
+Check in about 6 weeks: "aa attendance sheet for court pdf" (24 impressions, pos 8.5, 0 clicks on Dec 5) and "aa attendance sheet for court" (7, pos 9.3).
+
 ## 2026-12-05 (part 9): commit 5d0b1f40 (branch `claude/court-tracker-fix`)
 
-Court-ordered meeting tracker page: accuracy fixes and FAQ markup sync (optimize-existing-page skill). Ryan asked for it. **Not deployed.** No link changes: every link on the page is unchanged. Undo: `git revert 5d0b1f40` (before merge), or revert the merge commit after.
+Court-ordered meeting tracker page: accuracy fixes and FAQ markup sync (optimize-existing-page skill). Ryan asked for it. **Live 2026-12-05** (merged in #282, 09573899; checked on the live site). No link changes: every link on the page is unchanged. Undo: `git revert 5d0b1f40` (before merge), or revert the merge commit after.
 
 ## 2026-12-05 (part 8): commit 59036af2 (branch `claude/relapse-plan-fix`)
 

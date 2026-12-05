@@ -131,7 +131,7 @@ class CourtPageClaimsTest(TestCase):
 
     def test_tracker_page_lists_the_reminder_as_free(self):
         resp = self.client.get(reverse('core:court_ordered_meeting_tracker'))
-        self.assertContains(resp, "and an evening reminder when you're behind.")
+        self.assertContains(resp, "and an evening reminder when you're behind while you're still logging meetings.")
         self.assertNotContains(resp, 'behind-pace reminders')
 
     def test_pricing_page_makes_no_acceptance_claim(self):
