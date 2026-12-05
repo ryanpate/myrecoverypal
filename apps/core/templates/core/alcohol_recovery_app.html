@@ -61,7 +61,7 @@
       "name": "What is the best free alcohol recovery app?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "MyRecoveryPal is a free-to-join alcohol recovery app that combines sobriety tracking with a supportive community. Unlike simple day counters, it offers peer support, private messaging, and milestone celebrations. Core features are free, with an optional Premium tier at $9.99/month for advanced features."
+        "text": "MyRecoveryPal is a free-to-join alcohol recovery app that combines sobriety tracking with peer support. Unlike simple day counters, it offers a full social network with a community feed, messaging, and milestone celebrations. Core features are free, with optional Premium for advanced tools."
       }
     },
     {
@@ -69,7 +69,7 @@
       "name": "How do alcohol recovery apps help with sobriety?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Alcohol recovery apps help by tracking your sober days, providing daily check-ins, connecting you with others in recovery, offering accountability through challenges, and celebrating your milestones. The social support component is particularly effective for long-term sobriety."
+        "text": "Recovery apps help by tracking your progress, providing daily accountability, connecting you with others in recovery, and celebrating your milestones. Support from other people is what MyRecoveryPal focuses on."
       }
     },
     {
@@ -85,7 +85,15 @@
       "name": "Can I stay anonymous on MyRecoveryPal?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Absolutely. MyRecoveryPal offers anonymous posting in groups, privacy controls for your profile, and you choose what to share. Your recovery journey is private unless you decide to share it."
+        "text": "Yes. You control your profile privacy and share only what you're comfortable with, and your journal is always private."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How is MyRecoveryPal different from I Am Sober or similar apps?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "While tracking apps focus mainly on counting sober days, MyRecoveryPal is a complete social network for recovery. You can follow people, send messages, find a Recovery Pal, and build real relationships—not just track numbers."
       }
     }
   ]
@@ -100,7 +108,7 @@
 {% block content %}
 <!-- Hero Section -->
 <section class="ar-hero">
-    <h1>The Free Alcohol Recovery App That Actually Works</h1>
+    <h1>Free Alcohol Recovery App: Sobriety Tracker and Support</h1>
     <p>More than a sobriety counter. MyRecoveryPal is a growing community of people helping each other stay sober—one day at a time. Be one of the first to join.</p>
     <a href="{% url 'accounts:register' %}" class="cta-button">Start Your Sober Journey Free</a>
 </section>
@@ -123,8 +131,8 @@
             <p>Track your mood, cravings, and gratitude each day. Identify patterns and celebrate your progress over time.</p>
         </div>
         <div class="feature-card">
-            <h3>30/60/90 Day Challenges</h3>
-            <p>Join structured challenges to stay accountable. Daily check-ins and community support keep you motivated.</p>
+            <h3>AA Meeting Finder</h3>
+            <p>Find AA meetings near you or online, with times and locations updated weekly.</p>
         </div>
         <div class="feature-card">
             <h3>Recovery Pal Matching</h3>
@@ -144,7 +152,7 @@
         <p>Quitting drinking is hard. Really hard. And doing it alone makes it even harder. That's why MyRecoveryPal was built—to ensure nobody has to face alcohol recovery alone.</p>
 
         <h3>More Than a Simple Sobriety Counter</h3>
-        <p>While counting sober days is important, research shows that social connection is one of the strongest predictors of long-term sobriety. MyRecoveryPal combines day tracking with a full social network designed specifically for the recovery community.</p>
+        <p>Counting sober days matters, but most people find it easier to stay sober with other people around them. MyRecoveryPal combines day tracking with a social network built for the recovery community.</p>
 
         <h3>How Your Brain Heals in Alcohol Recovery</h3>
         <p>One of the most powerful things you can understand about sobriety is what's happening to your brain's reward system. Alcohol floods the brain's dopamine pathways for years—and recovery is the slow, steady process of those pathways returning to normal. This is why cravings fade over time and why early recovery feels hard even when nothing externally is wrong. Our guide on <a href="/blog/post/dopamine-detox-addiction-recovery/">dopamine detox and addiction recovery</a> explains the brain science in plain language, so you know what to expect and why staying sober gets easier.</p>
@@ -154,8 +162,7 @@
             <li><strong>Sobriety Tracking:</strong> Track your alcohol-free days with automatic milestone celebrations at 1 day, 1 week, 1 month, 90 days, 1 year, and beyond.</li>
             <li><strong>Daily Check-ins:</strong> Log your mood, cravings, and gratitude each day. Spot patterns and celebrate your growth.</li>
             <li><strong>Peer Support:</strong> Connect with others who truly understand. Share your struggles, celebrate your wins, and never feel alone.</li>
-            <li><strong>Recovery Groups:</strong> Join groups focused on alcohol recovery, or groups based on your interests, location, or recovery stage.</li>
-            <li><strong>Accountability Challenges:</strong> Join 30, 60, or 90-day challenges with daily check-ins to stay on track.</li>
+            <li><strong>Meeting Finder:</strong> Find <a href="{% url 'support_services:meeting_list' %}">AA meetings near you or online</a>, updated weekly.</li>
             <li><strong>Recovery Pals:</strong> Get matched with an accountability partner for those tough moments.</li>
             <li><strong>Private Journal:</strong> Process your thoughts and feelings in a completely private space.</li>
         </ul>
@@ -174,8 +181,8 @@
             <p style="font-style: normal;">Connect with people who truly understand what you're going through. Not friends who mean well but don't get it—people who've been there.</p>
         </div>
         <div class="testimonial-card">
-            <h3 style="color: var(--brand-text, #1e4d8b); margin-bottom: 0.5rem;">24/7 Support</h3>
-            <p style="font-style: normal;">Cravings don't wait for business hours. Our community is here around the clock—whether it's 2 PM or 2 AM.</p>
+            <h3 style="color: var(--brand-text, #1e4d8b); margin-bottom: 0.5rem;">Any Time of Day</h3>
+            <p style="font-style: normal;">Cravings don't wait for business hours. Post to the feed, write in your journal or message your Recovery Pal, whether it's 2 PM or 2 AM.</p>
         </div>
         <div class="testimonial-card">
             <h3 style="color: var(--brand-text, #1e4d8b); margin-bottom: 0.5rem;">Free to Join</h3>
@@ -194,7 +201,7 @@
         </div>
         <div class="faq-item">
             <h3>How do alcohol recovery apps help with sobriety?</h3>
-            <p>Recovery apps help by tracking your progress, providing daily accountability, connecting you with others in recovery, and celebrating your milestones. Research shows social support is crucial for long-term sobriety—and that's what MyRecoveryPal focuses on.</p>
+            <p>Recovery apps help by tracking your progress, providing daily accountability, connecting you with others in recovery, and celebrating your milestones. Support from other people is what MyRecoveryPal focuses on.</p>
         </div>
         <div class="faq-item">
             <h3>Is MyRecoveryPal free to use?</h3>
@@ -202,11 +209,11 @@
         </div>
         <div class="faq-item">
             <h3>Can I stay anonymous on MyRecoveryPal?</h3>
-            <p>Absolutely. You can post anonymously in groups, control your profile privacy, and choose exactly what to share. Your recovery journey is yours to share on your own terms.</p>
+            <p>Yes. You control your profile privacy and share only what you're comfortable with, and your journal is always private.</p>
         </div>
         <div class="faq-item">
             <h3>How is MyRecoveryPal different from I Am Sober or similar apps?</h3>
-            <p>While tracking apps focus mainly on counting sober days, MyRecoveryPal is a complete social network for recovery. You can follow people, join groups, participate in challenges, send messages, and build real relationships—not just track numbers.</p>
+            <p>While tracking apps focus mainly on counting sober days, MyRecoveryPal is a complete social network for recovery. You can follow people, send messages, find a Recovery Pal, and build real relationships—not just track numbers.</p>
         </div>
     </div>
 </section>
