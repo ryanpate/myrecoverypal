@@ -1,5 +1,3 @@
-import html as htmllib
-import json
 from datetime import datetime
 from functools import lru_cache
 
@@ -7,7 +5,7 @@ from django.conf import settings
 from django.http import Http404, HttpResponse
 from django.shortcuts import render, redirect
 from django.template.loader import render_to_string
-from django.utils.html import strip_tags
+from apps.core.faq import faq_schema_json
 from django.views.generic import TemplateView, View
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
@@ -500,20 +498,6 @@ class OnlineMeetingProofView(TemplateView):
         context['faqs'] = ONLINE_PROOF_FAQS
         context['faq_schema'] = faq_schema_json(ONLINE_PROOF_FAQS)
         return context
-
-
-def faq_schema_json(faqs):
-    """FAQPage markup from the same (question, answer-html) list the page
-    shows, so the two can't drift apart. Answers lose their tags."""
-    return json.dumps({
-        '@context': 'https://schema.org',
-        '@type': 'FAQPage',
-        'mainEntity': [{
-            '@type': 'Question',
-            'name': q,
-            'acceptedAnswer': {'@type': 'Answer', 'text': htmllib.unescape(strip_tags(a))},
-        } for q, a in faqs],
-    }, ensure_ascii=False)
 
 
 ONLINE_PROOF_FAQS = [

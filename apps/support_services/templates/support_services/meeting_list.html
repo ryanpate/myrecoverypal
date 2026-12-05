@@ -1,6 +1,11 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static humanize %}
 
+{% block structured_data %}
+{% if not search_query and not meetings.has_previous %}
+<script type="application/ld+json">{{ faq_schema|safe }}</script>
+{% endif %}
+{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/pages/support_services__meeting_list.css' %}">
@@ -12,9 +17,9 @@
     <div class="container">
         <div class="row align-items-center">
             <div class="col-lg-12 text-center">
-                <h1 class="display-4 fw-bold mb-3" style="color: white;">Find Recovery Meetings</h1>
+                <h1 class="display-4 fw-bold mb-3" style="color: white;">AA Meeting Finder</h1>
                 <p class="lead mb-0" style="color: rgba(255, 255, 255, 0.9);">
-                    Connect with support groups in your area or join online meetings
+                    Find free AA and NA meetings near you by day, city or state, or join one online. No signup.
                 </p>
             </div>
         </div>
@@ -188,16 +193,25 @@
 
     {% include 'support_services/_court_compliance_nudge.html' %}
 
+    {% if popular_cities %}
+    <section class="mb-4 hub-browse">
+        <h2 class="h5">Popular cities</h2>
+        <p class="state-browse-list">
+            {% for c in popular_cities %}
+            <a href="{{ c.url }}">AA meetings in {{ c.city }}, {{ c.state }}</a>
+            {% endfor %}
+        </p>
+    </section>
+    {% endif %}
+
     {% if states %}
-    <section class="mb-4">
-        <details class="state-browse">
-            <summary><h2 style="display:inline; font-size:inherit; font-weight:inherit; margin:0;">Browse AA meetings by state</h2></summary>
-            <p class="state-browse-list">
-                {% for s in states %}
-                <a href="{% url 'support_services:state_hub' state=s.state|lower %}">{{ s.state }} ({{ s.count }})</a>
-                {% endfor %}
-            </p>
-        </details>
+    <section class="mb-4 hub-browse">
+        <h2 class="h5">Browse AA meetings by state</h2>
+        <p class="state-browse-list">
+            {% for s in states %}
+            <a href="{{ s.url }}">{{ s.name }} ({{ s.count|intcomma }})</a>
+            {% endfor %}
+        </p>
         <p class="mt-2 mb-0"><a href="{% url 'support_services:na_home' %}">
             Looking for Narcotics Anonymous? Browse NA meetings &rarr;</a></p>
     </section>
@@ -364,6 +378,18 @@
             {% endif %}
         </div>
     </div>
+
+    {% if not search_query and not meetings.has_previous %}
+    <section class="mt-5 mb-4 hub-faq">
+        <h2 class="h4">Frequently asked questions</h2>
+        {% for q, a in faqs %}
+        <details>
+            <summary>{{ q }}</summary>
+            <p>{{ a|safe }}</p>
+        </details>
+        {% endfor %}
+    </section>
+    {% endif %}
 </div>
 
 <script nonce="{{ csp_nonce }}">

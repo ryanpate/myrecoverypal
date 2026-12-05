@@ -171,3 +171,9 @@
 [data-theme="dark"] .meeting-time,
 [data-theme="dark"] .btn-filter:hover { color: #8fb8ee; border-color: #8fb8ee; }
 [data-theme="dark"] .btn-filter.active { color: #fff; }
+
+/* Hub browse lists and FAQ (2026-12-05) */
+.hub-browse h2 { color: var(--brand-text, #1e4d8b); margin-bottom: 0.25rem; }
+.hub-faq details { border-bottom: 1px solid #e3e8ef; }
+.hub-faq summary { min-height: 44px; padding-block: 0.75rem; font-weight: 600; cursor: pointer; }
+.hub-faq details p { margin: 0 0 1rem; }
