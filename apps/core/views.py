@@ -375,15 +375,7 @@ class CourtAttendanceSheetView(TemplateView):
         # One list feeds both the visible FAQ and the FAQPage markup, so they
         # can't drift apart. Answers may hold links; the schema gets plain text.
         context['faqs'] = ATTENDANCE_SHEET_FAQS
-        context['faq_schema'] = json.dumps({
-            '@context': 'https://schema.org',
-            '@type': 'FAQPage',
-            'mainEntity': [{
-                '@type': 'Question',
-                'name': q,
-                'acceptedAnswer': {'@type': 'Answer', 'text': htmllib.unescape(strip_tags(a))},
-            } for q, a in ATTENDANCE_SHEET_FAQS],
-        }, ensure_ascii=False)
+        context['faq_schema'] = faq_schema_json(ATTENDANCE_SHEET_FAQS)
         return context
 
 
@@ -454,11 +446,66 @@ class OnlineMeetingProofView(TemplateView):
     template_name = 'core/online_meeting_proof_of_attendance.html'
 
     def get_context_data(self, **kwargs):
+        from apps.accounts.court_purchase import SINGLE_REPORT_PRICE_CENTS
+        from apps.accounts.payment_models import SubscriptionPlan
         from apps.support_services.models import Meeting
         context = super().get_context_data(**kwargs)
+        # The page says "online AA meetings", so count them the way the
+        # online AA page does (NA has its own directory).
         context['online_count'] = Meeting.objects.filter(
-            is_active=True, is_approved=True, attendance_option='online').count()
+            is_active=True, is_approved=True, attendance_option='online',
+        ).exclude(program='NA').count()
+        context['single_report_price'] = SINGLE_REPORT_PRICE_CENTS / 100
+        context['court_monthly_plan'] = SubscriptionPlan.objects.filter(
+            tier='court', billing_period='monthly', is_active=True).first()
+        context['faqs'] = ONLINE_PROOF_FAQS
+        context['faq_schema'] = faq_schema_json(ONLINE_PROOF_FAQS)
         return context
+
+
+def faq_schema_json(faqs):
+    """FAQPage markup from the same (question, answer-html) list the page
+    shows, so the two can't drift apart. Answers lose their tags."""
+    return json.dumps({
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        'mainEntity': [{
+            '@type': 'Question',
+            'name': q,
+            'acceptedAnswer': {'@type': 'Answer', 'text': htmllib.unescape(strip_tags(a))},
+        } for q, a in faqs],
+    }, ensure_ascii=False)
+
+
+ONLINE_PROOF_FAQS = [
+    ('Do online AA meetings count for court-ordered attendance?',
+     'Some courts and probation officers accept online meetings, some don&rsquo;t, and some limit how '
+     'many of your required meetings can be online. Check your court order or ask your probation '
+     'officer before you rely on online meetings.'),
+    ('How do I get proof of attendance at a Zoom AA meeting?',
+     'After the meeting, message the host or secretary in the chat and ask them to confirm your '
+     'attendance. Some online groups have a secretary who emails attendance confirmations; check the '
+     'group&rsquo;s website. You can also log the meeting in MyRecoveryPal and paste its confirmation '
+     'link in the chat, so the host confirms it on their own device and the meeting is marked '
+     'chair-confirmed on your report. The link works from an hour before the meeting until six hours '
+     'after it starts.'),
+    ('Are online AA meetings with proof of attendance free?',
+     'AA meetings themselves are free; groups pass a virtual basket, but giving is optional. Asking '
+     'the host to confirm is free, and so is logging meetings and getting them confirmed in '
+     'MyRecoveryPal. You only pay if you want a verified PDF report for your probation officer.'),
+    ('Does this work for online NA meetings?',
+     'Yes. Log an online NA meeting the same way and paste the confirmation link in the meeting chat. '
+     'Whether NA meetings count toward your requirement is up to your court order. '
+     '<a href="/support/meetings/na/">Find NA meetings</a>.'),
+    ('Is a screenshot of the Zoom participant list enough proof?',
+     'A screenshot showing your name, the meeting and the time is useful backup, but it is easy to '
+     'fake, so some probation officers want a confirmation from the host as well. Never share '
+     'screenshots of other participants&rsquo; faces or full names: anonymity is a core tradition of '
+     'these meetings.'),
+    ('Do I need my camera on?',
+     'Some courts and some hosts expect your camera on for the whole meeting before they will confirm '
+     'attendance. If yours does, keep your camera on and use your real first name as your display name.'),
+]
 
 
 class ForRecoveryProgramsView(TemplateView):

@@ -1,44 +1,17 @@
 {% extends 'base.html' %}
 {% load static humanize %}
 
-{% block title %}Proof of Attendance for Online AA Meetings (Court-Ordered){% endblock %}
-{% block meta_description %}How to get proof of attendance for court-ordered online AA and NA meetings on Zoom: ask the host in chat, keep a record, and have the host confirm each meeting with a link.{% endblock %}
-{% block og_title %}Proof of Attendance for Online AA Meetings (Court-Ordered){% endblock %}
-{% block og_description %}How to get proof of attendance for court-ordered online AA and NA meetings on Zoom.{% endblock %}
-{% block twitter_title %}Proof of Attendance for Online AA Meetings (Court-Ordered){% endblock %}
-{% block twitter_description %}How to get proof of attendance for court-ordered online AA and NA meetings on Zoom.{% endblock %}
+{% block title %}Online AA Meetings with Proof of Attendance for Court{% endblock %}
+{% block meta_description %}Do online AA meetings count for court? How to get proof of attendance at online AA and NA meetings on Zoom: ask the host in chat, keep a record, or have the host confirm a link. Free to log.{% endblock %}
+{% block og_title %}Online AA Meetings with Proof of Attendance for Court{% endblock %}
+{% block og_description %}How to get proof of attendance at court-ordered online AA and NA meetings on Zoom, and whether online meetings count.{% endblock %}
+{% block twitter_title %}Online AA Meetings with Proof of Attendance for Court{% endblock %}
+{% block twitter_description %}How to get proof of attendance at court-ordered online AA and NA meetings on Zoom, and whether online meetings count.{% endblock %}
 
 {% block canonical_url %}https://www.myrecoverypal.com/online-meetings-proof-of-attendance/{% endblock %}
 
 {% block structured_data %}
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "Do online AA meetings count for court-ordered attendance?",
-      "acceptedAnswer": {"@type": "Answer", "text": "Many courts and probation officers accept online meetings, but not all, and some limit how many can be online. Check your court order or ask your probation officer before you rely on online meetings."}
-    },
-    {
-      "@type": "Question",
-      "name": "How do I get proof of attendance at a Zoom AA meeting?",
-      "acceptedAnswer": {"@type": "Answer", "text": "After the meeting, message the host or secretary in the chat and ask them to confirm your attendance. Some online groups have a secretary who emails attendance confirmations; check the group's website. You can also log the meeting in MyRecoveryPal and paste its confirmation link in the chat, so the host confirms it on their own device and the meeting is marked chair-confirmed on your report."}
-    },
-    {
-      "@type": "Question",
-      "name": "Is a screenshot of the Zoom participant list enough proof?",
-      "acceptedAnswer": {"@type": "Answer", "text": "A screenshot showing your name, the meeting and the time is useful backup, but it is easy to fake, so many probation officers want a confirmation from the host as well. Never share screenshots of other participants' faces or full names: anonymity is a core tradition of these meetings."}
-    },
-    {
-      "@type": "Question",
-      "name": "Do I need my camera on?",
-      "acceptedAnswer": {"@type": "Answer", "text": "Some courts and some hosts expect your camera on for the whole meeting before they will confirm attendance. If yours does, keep your camera on and use your real first name as your display name."}
-    }
-  ]
-}
-</script>
+<script type="application/ld+json">{{ faq_schema|safe }}</script>
 {% endblock %}
 
 {% block extra_css %}
@@ -47,16 +20,16 @@
 
 {% block content %}
 <div class="omp">
-    <h1>Proof of Attendance for Online AA Meetings</h1>
+    <h1>Online AA Meetings with Proof of Attendance for Court</h1>
     <p class="omp-lead">
-        Online meetings make a court-ordered requirement easier to keep: there are meetings every hour of the day.
+        Online AA and NA meetings make a court-ordered requirement easier to keep: you can find one at almost any hour.
         The hard part is proof. There&rsquo;s no chair to hand a paper card to on Zoom. Here&rsquo;s how to get a
         record your probation officer can trust.
     </p>
 
-    <h2>First: check that online meetings count</h2>
+    <h2>Do online AA meetings count for court?</h2>
     <p>
-        Many courts and probation officers accept online meetings, but not all, and some cap how many of your
+        Some courts and probation officers accept online meetings, some don&rsquo;t, and some cap how many of your
         required meetings can be online. Check your court order or ask your probation officer before you rely on them.
     </p>
 
@@ -71,10 +44,18 @@
     </div>
     <div class="omp-way best">
         <h3>3. Have the host confirm a link <span class="omp-tag">Best</span></h3>
-        <p>Log the meeting in MyRecoveryPal and paste its confirmation link in the chat. The host opens it on their own device, enters their name, and the meeting is marked <strong>chair-confirmed</strong> with the time on your attendance report. You can&rsquo;t confirm your own meetings, and editing an entry afterwards removes the confirmation.</p>
+        <p>Log the meeting in MyRecoveryPal and paste its confirmation link in the chat. The host opens it on their own device, enters their name, picks their role (chair, secretary or group member), and the meeting is marked <strong>chair-confirmed</strong> with the time on your attendance report. The link works from an hour before the meeting until six hours after it starts, so ask in the chat at the end of the meeting. You can&rsquo;t confirm a meeting while signed in to your own account, and editing an entry afterwards removes the confirmation.</p>
     </div>
 
     <p>Weighing paper cards against apps? <a href="{% url 'core:probation_proof_guide' %}">Compare your options for proving attendance to a probation officer</a>.</p>
+
+    <h2>What does it cost?</h2>
+    <ul class="omp-costs">
+        <li><strong>The meetings:</strong> AA and NA meetings are free. Groups pass a virtual basket, but giving is optional.</li>
+        <li><strong>Logging meetings and getting them confirmed:</strong> free, with no limit.</li>
+        <li class="stripe-only"><strong>A verified PDF report</strong> for your probation officer: ${{ single_report_price|floatformat:2 }} per report, only when you need one.</li>
+        <li class="stripe-only"><strong>Court Compliance plan:</strong> ${% firstof court_monthly_plan.price|floatformat:2 '29.99' %} a month for unlimited reports and automatic monthly emails to your probation officer. Cancel anytime.</li>
+    </ul>
 
     <h2>Tips that make hosts say yes</h2>
     <ul>
@@ -85,34 +66,24 @@
 
     <div class="omp-cta">
         <h2>Log meetings free and get them confirmed</h2>
-        <p>Log each meeting in about 20 seconds, see your weekly pace, and email your probation officer a PDF report they can verify online.</p>
+        <p>Log each meeting from your phone, see your weekly pace, and when you need it, email your probation officer a PDF report they can verify online.</p>
         <a class="btn-go" id="ompSignup" href="{% if user.is_authenticated %}{% url 'accounts:court_attendance_create' %}{% else %}{% url 'accounts:register' %}?next={% url 'accounts:court_attendance_create' %}{% endif %}">Start logging free &rarr;</a>
         <p class="small"><a href="{% url 'core:court_ordered_meeting_tracker' %}">How the court tracker works</a> &middot; Prefer paper? <a href="{% url 'core:court_attendance_sheet' %}">Free printable attendance sheet</a></p>
     </div>
 
     <h2>Find an online meeting now</h2>
     <p>
-        We list {% if online_count %}{{ online_count|intcomma }}{% else %}hundreds of{% endif %} online AA meetings, with join links and times in your time zone.
+        We list {% if online_count %}{{ online_count|intcomma }}{% else %}hundreds of{% endif %} online AA meetings, with join links and each meeting&rsquo;s start time and time zone.
         <a href="{% url 'core:online_aa_meetings' %}">See today&rsquo;s online AA meetings</a>.
     </p>
 
     <h2>Frequently asked questions</h2>
+    {% for q, a in faqs %}
     <details>
-        <summary>Do online AA meetings count for court-ordered attendance?</summary>
-        <p>Many courts and probation officers accept online meetings, but not all, and some limit how many can be online. Check your court order or ask your probation officer before you rely on online meetings.</p>
+        <summary>{{ q }}</summary>
+        <p>{{ a|safe }}</p>
     </details>
-    <details>
-        <summary>How do I get proof of attendance at a Zoom AA meeting?</summary>
-        <p>After the meeting, message the host or secretary in the chat and ask them to confirm your attendance. Some online groups have a secretary who emails attendance confirmations; check the group&rsquo;s website. You can also log the meeting in MyRecoveryPal and paste its confirmation link in the chat, so the host confirms it on their own device and the meeting is marked chair-confirmed on your report.</p>
-    </details>
-    <details>
-        <summary>Is a screenshot of the Zoom participant list enough proof?</summary>
-        <p>A screenshot showing your name, the meeting and the time is useful backup, but it is easy to fake, so many probation officers want a confirmation from the host as well. Never share screenshots of other participants&rsquo; faces or full names: anonymity is a core tradition of these meetings.</p>
-    </details>
-    <details>
-        <summary>Do I need my camera on?</summary>
-        <p>Some courts and some hosts expect your camera on for the whole meeting before they will confirm attendance. If yours does, keep your camera on and use your real first name as your display name.</p>
-    </details>
+    {% endfor %}
 </div>
 <script nonce="{{ csp_nonce }}">
 (function () {
