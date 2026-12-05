@@ -481,3 +481,6 @@
     .calc-cta .benefits-list { flex-direction: column; gap: 0.5rem; }
     .final-cta h2 { font-size: 1.8rem; }
 }
+
+/* Caveat under the "What many people notice" list (2026-12-05) */
+.benefits-note { margin: 0.75rem 0 0; font-size: 0.85rem; color: var(--text-muted, #666); }

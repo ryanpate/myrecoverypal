@@ -17,7 +17,7 @@
   "@context": "https://schema.org",
   "@type": "WebApplication",
   "name": "Free Sobriety Calculator",
-  "description": "Calculate how long you've been sober with our free sobriety calculator. Shows days, weeks, months, years plus milestones reached and health benefits.",
+  "description": "Calculate how long you've been sober with our free sobriety calculator. Shows days, weeks, months and years, milestones reached, money saved and your next milestone.",
   "url": "https://www.myrecoverypal.com/sobriety-calculator/",
   "applicationCategory": "HealthApplication",
   "operatingSystem": "Any",
@@ -31,7 +31,7 @@
     "Track weeks and months",
     "Milestone celebrations",
     "Money saved calculator",
-    "Health benefits timeline"
+    "Days until your next milestone"
   ]
 }
 </script>
@@ -53,7 +53,7 @@
       "name": "Is this sobriety calculator free and private?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. It's free with no signup, and your date stays in your browser; it isn't sent to our servers. If you want to save your date and get milestone reminders, you can create a free MyRecoveryPal account."
+        "text": "Yes. It's free with no signup, and your date stays in your browser unless you choose to send it: it only goes to our servers if you ask for milestone emails or create a free MyRecoveryPal account to save it."
       }
     },
     {
@@ -103,7 +103,7 @@
 <section class="calculator-header">
     <div class="container">
         <h1>How Long Have You Been Sober? Days, Money Saved &amp; Next Milestone</h1>
-        <p>Calculate how long you've been sober instantly. See milestones, money saved, and health benefits.</p>
+        <p>Calculate how long you've been sober instantly. See your milestones, the money you've saved and how far away the next one is.</p>
     </div>
 </section>
 
@@ -180,8 +180,9 @@
 
                     <!-- Health Benefits -->
                     <div class="health-benefits">
-                        <h3><i class="fas fa-heart"></i> Health Benefits Unlocked</h3>
+                        <h3><i class="fas fa-heart"></i> What Many People Notice</h3>
                         <div class="benefits-timeline" id="benefits-timeline"></div>
+                        <p class="benefits-note">What many people report, not a medical timeline. Everyone is different, and stopping heavy drinking or some drugs suddenly can be dangerous: talk to a doctor first.</p>
                     </div>
                 </div>
             </div>
@@ -213,7 +214,7 @@
 <section class="content-section">
     <div class="container">
         <h2>How to use this sobriety calculator</h2>
-        <p>Enter the date you stopped drinking or using. The calculator shows how long you've been sober in days, weeks, months and hours, which milestones you've reached, how many days until the next one, and how much money you've saved. It's free, needs no signup, and your date never leaves your browser.</p>
+        <p>Enter the date you stopped drinking or using. The calculator shows how long you've been sober in days, weeks, months and hours, which milestones you've reached, how many days until the next one, and how much money you've saved. It's free, needs no signup, and your date stays in your browser unless you ask for milestone emails or create an account.</p>
 
         <h2>What counts as your sobriety date?</h2>
         <p>Your sobriety date (also called your clean date or sober date) is usually the day after your last drink or use. If your last drink was on December 31, your sobriety date is January 1. In AA and NA it's the day you start counting continuous time. Some people count from their last use of any mood-altering substance, others from one substance; pick the date that means something to your recovery.</p>
@@ -252,7 +253,7 @@
         </div>
         <div class="faq-item">
             <h3>Is this sobriety calculator free and private?</h3>
-            <p>Yes. It's free with no signup, and your date stays in your browser; it isn't sent to our servers. If you want to save your date and get milestone reminders, you can create a free MyRecoveryPal account.</p>
+            <p>Yes. It's free with no signup, and your date stays in your browser unless you choose to send it: it only goes to our servers if you ask for milestone emails or create a free MyRecoveryPal account to save it.</p>
         </div>
         <div class="faq-item">
             <h3>Can I use it for NA clean time?</h3>
@@ -323,16 +324,18 @@ document.addEventListener('DOMContentLoaded', function() {
         { days: 1825, label: '5 Years' }
     ];
 
+    // What people commonly report, worded as experience, not medical claims.
     const healthBenefits = [
-        { days: 1, benefit: '24 Hours', description: 'Blood sugar levels begin to normalize' },
-        { days: 3, benefit: '3 Days', description: 'Alcohol completely leaves your bloodstream' },
-        { days: 7, benefit: '1 Week', description: 'Sleep quality improves, better hydration' },
-        { days: 14, benefit: '2 Weeks', description: 'Stomach lining heals, digestion improves' },
-        { days: 30, benefit: '1 Month', description: 'Liver fat reduces up to 15%, blood pressure drops' },
-        { days: 90, benefit: '3 Months', description: 'Mental clarity improves, skin looks healthier' },
-        { days: 180, benefit: '6 Months', description: 'Cardiovascular health significantly improves' },
-        { days: 365, benefit: '1 Year', description: 'Risk of heart disease and stroke reduced' }
+        { days: 1, benefit: '24 Hours', description: 'One full day sober. The first one is often the hardest.' },
+        { days: 3, benefit: '3 Days', description: 'Three days in. Early days can be rough; rest and lean on people.' },
+        { days: 7, benefit: '1 Week', description: 'A full week. Many people say sleep starts to improve.' },
+        { days: 14, benefit: '2 Weeks', description: 'Many people report more energy and a steadier mood.' },
+        { days: 30, benefit: '1 Month', description: 'A month sober. Many people notice clearer thinking.' },
+        { days: 90, benefit: '3 Months', description: 'New routines are settling in.' },
+        { days: 180, benefit: '6 Months', description: 'Half a year. Many say this is when it starts to feel normal.' },
+        { days: 365, benefit: '1 Year', description: 'A full year sober.' }
     ];
+
 
     function calculateSobriety(sobrietyDate) {
         const now = new Date();
