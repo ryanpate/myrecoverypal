@@ -2,9 +2,27 @@
 
 Every internal-link change made from an internal-linking pass, with how to undo it. Newest first.
 
+## 2026-12-05 (part 16): commit 314884f8 (branch `claude/homepage-fix`)
+
+Homepage: visible FAQ (markup built from it), H1 and title now say "sobriety tracker", links to the top tools added, descriptions rewritten; site-wide default descriptions in `base.html` no longer mention sponsors, support groups or 24/7. Ryan approved items 1-5 of the homepage audit. **Not deployed.**
+
+| # | Where | Before | After | Target | Undo |
+|---|---|---|---|---|---|
+| 1 | `index.html`, new "Free tools and guides" section | (no link) | "Sobriety calculator" | `/sobriety-calculator/` | delete the `#ml-tools` section |
+| 2 | same | (no link) | "Clean time calculator" | `/clean-time-calculator/` | as above |
+| 3 | same | (no link) | "Relapse prevention plan template" | `/relapse-prevention-plan/` | as above |
+| 4 | same | (no link) | "Alcohol recovery app" | `/alcohol-recovery-app/` | as above |
+| 5 | same | (no link) | "Drug addiction recovery app" | `/drug-addiction-recovery-app/` | as above |
+| 6 | same | (no link) | "Sober Grid alternative" | `/sober-grid-alternative/` | as above |
+| 7 | `index.html`, new FAQ answers | (none) | "privacy policy", "More about Anchor" | `/privacy/`, `/ai-recovery-coach/` | delete the `#ml-faq` section |
+
+Undo everything: `git revert 314884f8` (before merge), or revert the merge commit after.
+
+Check in about 6 weeks: "sobriety tracker" on the homepage (109 impressions, pos 25.6, 0 clicks on Dec 5) and the homepage overall (747 impressions, pos 28.9).
+
 ## 2026-12-05 (part 15): commit 9536150b (branch `claude/no-android-claims`)
 
-App markup on 12 page templates no longer lists Android as an operating system (no Android app is published; Ryan confirmed 2026-12-05). **Not deployed.** No link changes. When the Android app ships, add it back and delete `apps/core/test_no_android_claim.py`. Undo: `git revert 9536150b`.
+App markup on 12 page templates no longer lists Android as an operating system (no Android app is published; Ryan confirmed 2026-12-05). **Live 2026-12-05** (merged in #288, 915d2ad9; checked on six live pages). No link changes. When the Android app ships, add it back and delete `apps/core/test_no_android_claim.py`. Undo: `git revert 9536150b`.
 
 ## 2026-12-05 (part 14): commit 4f5c84fa (branch `claude/sober-grid-coach-fix`)
 
