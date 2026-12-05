@@ -2,9 +2,19 @@
 
 Every internal-link change made from an internal-linking pass, with how to undo it. Newest first.
 
+## 2026-12-05 (part 5): commit 59c66061 (branch `claude/sober-grid-fix`)
+
+Sober Grid alternative page rewrite (optimize-existing-page skill). Ryan asked for it. **Not deployed.** Link changes in it:
+
+| # | Where | Before | After | Target | Undo |
+|---|---|---|---|---|---|
+| 1 | `sober_grid_alternative.html`, "Why former Sober Grid members…" | (no link) | "free sobriety calculator" linked | `/sobriety-calculator/` | revert 59c66061 |
+
+The page itself also changed (not links): the founder and shutdown facts were corrected to Wikipedia/AP (missing November 2021, remains found May 2023, App Store removal November 2023, no statement from the company; no causal claim, no age). Hidden features (groups, challenges, anonymous posting) were removed here and from the shared alcohol-app card. The FAQ schema matches the visible FAQ. Check in about 6 weeks: "sober grid" (108 impr, pos 10.1 on Dec 5) and "best sober grid alternative" (9, pos 5.4).
+
 ## 2026-12-05 (part 4): commit d314a0c8 (branch `claude/clean-time-trim`)
 
-Clean time calculator page rewrite (optimize-existing-page skill). Ryan asked for it. **Not deployed.** Link changes in it:
+Clean time calculator page rewrite (optimize-existing-page skill). Ryan asked for it. **Live 2026-12-05** (merged in #276, e7793eaf; checked on the live site the same day). Link changes in it:
 
 | # | Where | Before | After | Target | Undo |
 |---|---|---|---|---|---|
