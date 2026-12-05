@@ -25,4 +25,4 @@ class PremiumClaimsTests(TestCase):
 
     def test_seo_pages_lead_premium_with_streak_protection(self):
         html = self.client.get(reverse('core:alcohol_recovery_app')).content.decode()
-        self.assertIn('Premium ($9.99/month) adds streak protection', html)
+        self.assertIn('with a 7-day free trial) adds streak protection', html)
