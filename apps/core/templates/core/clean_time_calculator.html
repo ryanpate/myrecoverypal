@@ -1,13 +1,13 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Clean Time Calculator: Days Clean, Key Tags & Milestones (Free){% endblock %}
-{% block meta_description %}Enter your clean date and instantly see days, weeks & months clean — plus NA key tag milestones, money saved, and recovery benefits. Free, no signup.{% endblock %}
+{% block title %}Clean Date & Clean Time Calculator: Days Clean + NA Key Tags{% endblock %}
+{% block meta_description %}Enter your clean date to see how many days clean you are, your next NA key tag, and money saved. A free clean time counter, no signup.{% endblock %}
 {% block meta_keywords %}clean time calculator, clean date calculator, NA clean time calculator, how long have i been clean, days clean calculator, narcotics anonymous clean time, clean time counter, NA key tags{% endblock %}
-{% block og_title %}Clean Time Calculator: Days Clean, Key Tags & Milestones (Free){% endblock %}
-{% block og_description %}Enter your clean date and instantly see days, weeks & months clean — plus NA key tag milestones, money saved, and recovery benefits. Free, no signup.{% endblock %}
-{% block twitter_title %}Clean Time Calculator: Days Clean, Key Tags & Milestones (Free){% endblock %}
-{% block twitter_description %}Enter your clean date and instantly see days, weeks & months clean — plus NA key tag milestones, money saved, and recovery benefits. Free, no signup.{% endblock %}
+{% block og_title %}Clean Date & Clean Time Calculator: Days Clean + NA Key Tags{% endblock %}
+{% block og_description %}Enter your clean date to see how many days clean you are, your next NA key tag, and money saved. A free clean time counter, no signup.{% endblock %}
+{% block twitter_title %}Clean Date & Clean Time Calculator: Days Clean + NA Key Tags{% endblock %}
+{% block twitter_description %}Enter your clean date to see how many days clean you are, your next NA key tag, and money saved. A free clean time counter, no signup.{% endblock %}
 
 {% block canonical_url %}https://www.myrecoverypal.com/clean-time-calculator/{% endblock %}
 
@@ -45,15 +45,7 @@
       "name": "What is clean time?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Clean time is the continuous length of time you've gone without using drugs or alcohol. In Narcotics Anonymous (NA), it's counted from your clean date — the day after you last used. Members celebrate clean time milestones with key tags and chips at meetings."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "How do I calculate my clean date?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Enter the first full day you were clean into the calculator above. The tool instantly calculates your total clean time in days, weeks, months, and years, and shows which NA key tag milestones you've reached."
+        "text": "Clean time is the continuous length of time you've gone without using drugs or alcohol. In Narcotics Anonymous it's counted from your clean date, usually the day after you last used, and members celebrate milestones with key tags at meetings."
       }
     },
     {
@@ -61,7 +53,7 @@
       "name": "What are the NA key tag colors and milestones?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Narcotics Anonymous key tags mark clean time milestones: white (welcome / desire to stop), orange (30 days), green (60 days), red (90 days), blue (6 months), yellow (9 months), glow-in-the-dark / moonstone (1 year), gray (18 months), and black (multiple years). Each is presented at an NA meeting."
+        "text": "White (welcome, or the desire to stop), orange (30 days), green (60 days), red (90 days), blue (6 months), yellow (9 months), glow-in-the-dark (1 year), gray (18 months) and black (multiple years). Each is given out at a meeting to mark that milestone."
       }
     },
     {
@@ -69,15 +61,7 @@
       "name": "Do I reset my clean time after a relapse?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "In NA tradition, clean time is counted as continuous time, so most members reset their clean date after a relapse and begin counting again. That said, a relapse never erases the recovery skills you built or the healing your body did. What matters most is coming back and starting again."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Does this clean time calculator work for any program?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes. While 'clean time' is the language used in Narcotics Anonymous, this calculator works for any recovery program — NA, AA, Cocaine Anonymous, SMART Recovery, or recovery on your own. Enter the date you stopped using and it counts your clean time the same way."
+        "text": "In NA, clean time is continuous, so most members reset their clean date after a relapse and start counting again. A relapse doesn't erase the recovery skills you've built or the healing your body has done. Many people with long-term recovery relapsed along the way."
       }
     },
     {
@@ -85,7 +69,23 @@
       "name": "What's the difference between clean time and sober time?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "They measure the same thing — continuous time in recovery. 'Clean time' is the term used in Narcotics Anonymous for time off all drugs, while 'sober time' or 'sobriety' is more common in Alcoholics Anonymous for time off alcohol. Both count the days, weeks, months, and years since your quit date."
+        "text": "They measure the same thing: continuous time in recovery. Clean time is NA's term, for time off all drugs; sobriety is more common in AA, for time off alcohol. If you prefer the AA framing, the sobriety calculator does the same count."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does this calculator work for any program?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Clean time is NA language, but it works for any path: NA, AA, Cocaine Anonymous, SMART Recovery or recovery on your own. Enter the day you stopped using."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is this clean time calculator free and private?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. It's free with no signup, and your clean date stays in your browser; it isn't sent to our servers. To save it and get milestone reminders, create a free MyRecoveryPal account."
       }
     }
   ]
@@ -102,7 +102,7 @@
 <!-- Page Header -->
 <section class="calculator-header">
     <div class="container">
-        <h1>Free Clean Time Calculator</h1>
+        <h1>Clean Time Calculator: Count Your Days From Your Clean Date</h1>
         <p>Calculate how long you've been clean instantly. See your NA key tag milestones, money saved, and recovery benefits.</p>
     </div>
 </section>
@@ -197,68 +197,55 @@
 <section class="content-section">
     <div class="container">
         <h2>Clean Time Milestones</h2>
-        <p>Enable JavaScript to use the interactive calculator above. Here are the NA clean time milestones and what they mean:</p>
+        <p>Enable JavaScript to use the calculator above. Here are the NA key tag milestones and what they add up to:</p>
         <ul>
-            <li><strong>30 days clean</strong> = 4 weeks, 720 hours. The orange NA key tag. Sleep and appetite begin to regulate.</li>
-            <li><strong>60 days clean</strong> = roughly 2 months. The green key tag. Energy returns and brain fog starts to lift.</li>
-            <li><strong>90 days clean</strong> = 12 weeks, 2,160 hours. The red key tag and a major recovery benchmark. Cravings become less frequent.</li>
-            <li><strong>6 months clean</strong> = 26 weeks. The blue key tag. Emotional regulation and routines feel more natural.</li>
-            <li><strong>9 months clean</strong> = the yellow key tag.</li>
-            <li><strong>1 year clean</strong> = 365 days. The glow-in-the-dark (moonstone) key tag — your recovery anniversary.</li>
+            <li><strong>30 days clean</strong> = about 4 weeks, 720 hours. The orange key tag.</li>
+            <li><strong>60 days clean</strong> = about 2 months, 1,440 hours. The green key tag.</li>
+            <li><strong>90 days clean</strong> = about 13 weeks, 2,160 hours. The red key tag.</li>
+            <li><strong>6 months clean</strong> = about 26 weeks. The blue key tag.</li>
+            <li><strong>9 months clean</strong> = about 39 weeks. The yellow key tag.</li>
+            <li><strong>1 year clean</strong> = 365 days, 8,760 hours. The glow-in-the-dark key tag.</li>
             <li><strong>18 months clean</strong> = the gray key tag. <strong>Multiple years</strong> = the black key tag.</li>
         </ul>
     </div>
 </section>
 </noscript>
 
-<!-- Content Section — expanded for search depth -->
+<!-- Content Section -->
 <section class="content-section">
     <div class="container">
-        <h2>How to Use This Clean Time Calculator</h2>
-        <p>Our free clean time calculator helps you track exactly how long you've been clean. Enter your clean date — the first full day you were clean — and the calculator instantly shows your clean time in days, weeks, months, and years, along with the NA key tag milestones you've reached, money you've saved, and recovery benefits you've unlocked.</p>
-        <p>No signup or account is needed. Your clean date stays in your browser and is never sent to our servers. If you want to save it and get milestone reminders, you can create a free MyRecoveryPal account.</p>
+        <h2>How to use this clean time calculator</h2>
+        <p>Enter your clean date, the first full day you were clean. The calculator shows how long you've been clean in days, weeks, months and hours, which NA key tags you've earned, how many days until the next one, and how much money you've saved. It's free, needs no signup, and your date never leaves your browser.</p>
 
-        <h3>What Is Clean Time?</h3>
-        <p>Clean time is the continuous length of time you've gone without using drugs or alcohol. In Narcotics Anonymous (NA), it's counted from your clean date, which is usually the day after you last used. "Clean time" is the term used in NA the same way "sobriety" is used in AA — both describe continuous time in recovery.</p>
-        <p>Your clean date is a personal and meaningful marker. Some people count from the last time they used any mood-altering substance; what matters most is choosing a date that's honest and meaningful to your recovery.</p>
+        <h2>What is a clean date?</h2>
+        <p>Your clean date is the day your continuous clean time starts, usually the day after you last used. If you last used on March 3, your clean date is March 4. Some people count from their last use of any mood-altering substance; choose the date that's honest and meaningful to your recovery.</p>
 
-        <h3>NA Key Tags and Clean Time Milestones</h3>
-        <p>In Narcotics Anonymous, clean time milestones are celebrated with colored key tags presented at meetings. The calculator above tracks these milestones for you:</p>
+        <h2>NA key tags and clean time milestones</h2>
+        <p>Narcotics Anonymous celebrates clean time with colored key tags given out at meetings. The calculator tracks them for you:</p>
         <ul>
-            <li><strong>White key tag:</strong> Welcome — the desire to stop using and your first day clean.</li>
-            <li><strong>Orange key tag (30 days):</strong> Your first month. New habits are starting to form.</li>
-            <li><strong>Green key tag (60 days):</strong> Two months clean. Energy returns and brain fog begins to lift.</li>
-            <li><strong>Red key tag (90 days):</strong> Three months — a major recovery benchmark. Research shows reaching 90 days significantly improves long-term outcomes.</li>
-            <li><strong>Blue key tag (6 months):</strong> Half a year clean. Emotional regulation improves and routines feel more natural.</li>
-            <li><strong>Yellow key tag (9 months):</strong> Nine months of continuous recovery.</li>
-            <li><strong>Glow-in-the-dark / moonstone key tag (1 year):</strong> Your recovery anniversary — a life-changing accomplishment.</li>
-            <li><strong>Gray key tag (18 months)</strong> and <strong>black key tag (multiple years):</strong> Long-term recovery, well established.</li>
+            <li><strong>White:</strong> welcome, and your first day clean.</li>
+            <li><strong>Orange (30 days):</strong> your first month.</li>
+            <li><strong>Green (60 days):</strong> two months clean.</li>
+            <li><strong>Red (90 days):</strong> three months, a milestone many treatment programs also mark.</li>
+            <li><strong>Blue (6 months):</strong> half a year clean.</li>
+            <li><strong>Yellow (9 months):</strong> nine months of continuous recovery.</li>
+            <li><strong>Glow-in-the-dark (1 year):</strong> your first anniversary.</li>
+            <li><strong>Gray (18 months)</strong> and <strong>black (multiple years):</strong> long-term recovery.</li>
         </ul>
+        <p>Want a keepsake for the day? Make a free <a href="{% url 'core:sobriety_medallion_maker' %}">recovery medallion</a> with your name and clean date.</p>
 
-        <h3>Why Tracking Clean Time Matters</h3>
-        <p>Tracking your clean time builds momentum and motivation. Research from the National Institute on Drug Abuse (NIDA) shows that recovery outcomes improve significantly the longer a person stays in continuous recovery, with relapse risk dropping sharply after the first year.</p>
+        <h2>What changes as you stay clean</h2>
+        <p>Everyone's recovery is different. Many people notice a pattern like this:</p>
         <ul>
-            <li><strong>Builds momentum:</strong> Each day adds to your count, creating a psychological investment that makes you less likely to break it.</li>
-            <li><strong>Celebrates progress:</strong> Key tags and milestones give you concrete achievements to celebrate. Even 24 hours clean is a real victory.</li>
-            <li><strong>Provides perspective:</strong> On hard days when cravings hit, seeing how far you've come helps you push through.</li>
-            <li><strong>Creates accountability:</strong> Having a number to protect motivates you to stay clean one more day.</li>
+            <li><strong>First days:</strong> withdrawal, which can be intense. Get medical support for opioids, benzodiazepines and alcohol.</li>
+            <li><strong>First weeks:</strong> sleep and appetite start to settle, and energy slowly comes back.</li>
+            <li><strong>First months:</strong> mood and motivation steady as the brain adjusts. Our guide to <a href="/blog/post/dopamine-detox-addiction-recovery/">dopamine and addiction recovery</a> explains what's going on.</li>
+            <li><strong>Later on:</strong> cravings usually come less often, and new routines start to feel normal.</li>
         </ul>
+        <p>This is a general guide, not medical advice. Work with a healthcare professional, especially during withdrawal.</p>
 
-        <h3>What Happens to Your Brain and Body When You Get Clean</h3>
-        <p>Recovery from drug use heals your brain and body in stages. Here's a general timeline of what many people experience:</p>
-        <ul>
-            <li><strong>First 24-72 hours:</strong> Acute withdrawal begins as your body clears the substance. This stage can be intense — medical support is recommended for opioids, benzodiazepines, and alcohol.</li>
-            <li><strong>After 1 week:</strong> Sleep and appetite start to regulate. Acute physical withdrawal usually begins to ease.</li>
-            <li><strong>After 2 weeks:</strong> Energy levels improve and brain fog begins to lift.</li>
-            <li><strong>After 30 days:</strong> Dopamine receptors begin to recover, so mood and motivation start to stabilize. Read our guide on <a href="/blog/post/dopamine-detox-addiction-recovery/">dopamine and addiction recovery</a> for the science behind this stage.</li>
-            <li><strong>After 90 days:</strong> Significant cognitive recovery. Cravings become less frequent and less intense for most people.</li>
-            <li><strong>After 6 months:</strong> Emotional regulation improves and healthy routines start to feel normal.</li>
-            <li><strong>After 1 year:</strong> The brain's reward system has substantially healed and relapse risk drops significantly.</li>
-        </ul>
-        <p>Everyone's recovery is different, and this timeline is a general guide, not medical advice. Always work with a healthcare professional, especially during withdrawal.</p>
-
-        <h3>How Much Money Do You Save by Getting Clean?</h3>
-        <p>The cost of active addiction adds up fast. Use the money calculator above to see your personal savings based on what you used to spend per day. Beyond the direct cost of substances, getting clean often saves money on legal fees, medical bills, and lost income — the real total is usually far higher than the substance cost alone.</p>
+        <h2>How much money do you save by getting clean?</h2>
+        <p>Put what you used to spend per day into the calculator above to see your total. That figure counts only the cost of the substance itself.</p>
     </div>
 </section>
 
@@ -268,35 +255,27 @@
     <div class="faq-container">
         <div class="faq-item">
             <h3>What is clean time?</h3>
-            <p>Clean time is the continuous length of time you've gone without using drugs or alcohol. In Narcotics Anonymous, it's counted from your clean date — the day after you last used. Members celebrate clean time milestones with key tags and chips at meetings.</p>
-        </div>
-        <div class="faq-item">
-            <h3>How do I calculate my clean date?</h3>
-            <p>Enter the first full day you were clean into the calculator above. It instantly calculates your total clean time in days, weeks, months, and years, and shows which NA key tag milestones you've reached and which are coming up next.</p>
+            <p>Clean time is the continuous length of time you've gone without using drugs or alcohol. In Narcotics Anonymous it's counted from your clean date, usually the day after you last used, and members celebrate milestones with key tags at meetings.</p>
         </div>
         <div class="faq-item">
             <h3>What are the NA key tag colors and milestones?</h3>
-            <p>The NA key tags are: white (welcome / desire to stop), orange (30 days), green (60 days), red (90 days), blue (6 months), yellow (9 months), glow-in-the-dark / moonstone (1 year), gray (18 months), and black (multiple years). Each is presented at a meeting to celebrate that milestone.</p>
+            <p>White (welcome, or the desire to stop), orange (30 days), green (60 days), red (90 days), blue (6 months), yellow (9 months), glow-in-the-dark (1 year), gray (18 months) and black (multiple years). Each is given out at a meeting to mark that milestone.</p>
         </div>
         <div class="faq-item">
             <h3>Do I reset my clean time after a relapse?</h3>
-            <p>In NA tradition, clean time is counted as continuous time, so most members reset their clean date after a relapse and begin counting again. That said, a relapse never erases the recovery skills you built or the healing your body did. What matters most is coming back and starting again — many people with long-term recovery relapsed first.</p>
+            <p>In NA, clean time is continuous, so most members reset their clean date after a relapse and start counting again. A relapse doesn't erase the recovery skills you've built or the healing your body has done. Many people with long-term recovery relapsed along the way.</p>
         </div>
         <div class="faq-item">
             <h3>What's the difference between clean time and sober time?</h3>
-            <p>They measure the same thing — continuous time in recovery. "Clean time" is the term used in Narcotics Anonymous for time off all drugs, while "sober time" or "sobriety" is more common in Alcoholics Anonymous for time off alcohol. If you prefer the AA framing, use our <a href="{% url 'core:sobriety_calculator' %}">sobriety calculator</a> instead — it does the same calculation.</p>
+            <p>They measure the same thing: continuous time in recovery. Clean time is NA's term, for time off all drugs; sobriety is more common in AA, for time off alcohol. If you prefer the AA framing, the <a href="{% url 'core:sobriety_calculator' %}">sobriety calculator</a> does the same count.</p>
         </div>
         <div class="faq-item">
-            <h3>Does this clean time calculator work for any program?</h3>
-            <p>Yes. While "clean time" is NA language, this calculator works for any recovery program — NA, AA, Cocaine Anonymous, SMART Recovery, or recovery on your own. Enter the date you stopped using and it counts your clean time the same way, regardless of what you're recovering from.</p>
+            <h3>Does this calculator work for any program?</h3>
+            <p>Yes. Clean time is NA language, but it works for any path: NA, AA, Cocaine Anonymous, SMART Recovery or recovery on your own. Enter the day you stopped using.</p>
         </div>
         <div class="faq-item">
-            <h3>Is this clean time calculator free?</h3>
-            <p>Yes, it's 100% free with no signup required. Your clean date stays in your browser and is never stored on our servers. If you want to save it and receive milestone reminder notifications, you can create a free MyRecoveryPal account.</p>
-        </div>
-        <div class="faq-item">
-            <h3>How many days clean am I?</h3>
-            <p>Enter your clean date in the calculator above and it will instantly show your total days clean, along with a breakdown in weeks, months, years, and hours, plus the NA key tag milestones you've reached.</p>
+            <h3>Is this clean time calculator free and private?</h3>
+            <p>Yes. It's free with no signup, and your clean date stays in your browser; it isn't sent to our servers. To save it and get milestone reminders, create a free MyRecoveryPal account.</p>
         </div>
     </div>
 </section>
@@ -359,7 +338,7 @@ document.addEventListener('DOMContentLoaded', function() {
         { days: 30, benefit: '30 Days', description: 'Dopamine receptors begin to recover; mood stabilizes' },
         { days: 90, benefit: '90 Days', description: 'Significant cognitive recovery; cravings less frequent' },
         { days: 180, benefit: '6 Months', description: 'Emotional regulation improves; routines feel natural' },
-        { days: 365, benefit: '1 Year', description: 'Brain reward system substantially healed; relapse risk drops' }
+        { days: 365, benefit: '1 Year', description: 'A full year of continuous recovery; new routines feel normal' }
     ];
 
     function calculateSobriety(sobrietyDate) {
