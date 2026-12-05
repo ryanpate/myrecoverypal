@@ -37,9 +37,17 @@ class SoberGridPageTests(TestCase):
         blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', self.html, re.S)
         faq = next(json.loads(b) for b in blocks if '"FAQPage"' in b)
         section = self.html.split('<section class="faq-section">', 1)[1].split('</section>', 1)[0]
-        visible = [re.sub(r'<.*?>', '', q).replace('&#x27;', "'").replace('&#39;', "'")
-                   for q in re.findall(r'<h3>(.*?)</h3>', section)]
-        self.assertEqual([q['name'] for q in faq['mainEntity']], visible)
+        visible = [(re.sub(r'<.*?>', '', q), re.sub(r'<.*?>', '', a))
+                   for q, a in re.findall(r'<h3>(.*?)</h3>\s*<p>(.*?)</p>', section, re.S)]
+        self.assertEqual(
+            [(q['name'], q['acceptedAnswer']['text']) for q in faq['mainEntity']], visible)
+
+    def test_ai_coach_is_not_listed_as_premium_only(self):
+        """Free members get 3 coach messages a day; Premium gets 20."""
+        self.assertNotIn('Premium ($9.99/mo)</td>', self.html)
+        self.assertIn('Free: 3 messages a day. Premium ($9.99/mo): 20 a day', self.html)
+        self.assertIn('3 AI coach messages a day are all free', self.html)
+        self.assertNotIn('Takes 30 seconds', self.html)
 
     @override_settings(SHOW_GROUPS_CHALLENGES_SPONSORS=False)
     def test_tools_block_card_does_not_promise_groups(self):
