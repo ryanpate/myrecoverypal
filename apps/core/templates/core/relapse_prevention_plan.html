@@ -1,13 +1,13 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Relapse Prevention Plan: Free Template & Guided Builder{% endblock %}
-{% block meta_description %}Build a relapse prevention plan in 10 minutes: triggers, warning signs, coping strategies, support contacts & emergency steps. Free guided template, printable PDF.{% endblock %}
-{% block meta_keywords %}relapse prevention plan, relapse prevention plan template, relapse prevention worksheet, how to make a relapse prevention plan, recovery plan template{% endblock %}
-{% block og_title %}Relapse Prevention Plan: Free Template & Guided Builder{% endblock %}
-{% block og_description %}Build a relapse prevention plan in 10 minutes: triggers, warning signs, coping strategies, support contacts & emergency steps. Free guided template, printable PDF.{% endblock %}
-{% block twitter_title %}Relapse Prevention Plan: Free Template & Guided Builder{% endblock %}
-{% block twitter_description %}Build a relapse prevention plan in 10 minutes: triggers, warning signs, coping strategies, support contacts & emergency steps. Free guided template, printable PDF.{% endblock %}
+{% block title %}Relapse Prevention Plan Template: Free, Fill In Online + Example{% endblock %}
+{% block meta_description %}A free relapse prevention plan template for addiction recovery: 7 sections with prompts, a filled-in example, and a private builder that saves your plan.{% endblock %}
+{% block meta_keywords %}relapse prevention plan template, relapse prevention plan example, relapse prevention plan form, alcohol relapse prevention plan template, relapse prevention plan{% endblock %}
+{% block og_title %}Relapse Prevention Plan Template: Free, Fill In Online + Example{% endblock %}
+{% block og_description %}A free relapse prevention plan template for addiction recovery: 7 sections with prompts, a filled-in example, and a private builder that saves your plan.{% endblock %}
+{% block twitter_title %}Relapse Prevention Plan Template: Free, Fill In Online + Example{% endblock %}
+{% block twitter_description %}A free relapse prevention plan template for addiction recovery: 7 sections with prompts, a filled-in example, and a private builder that saves your plan.{% endblock %}
 
 {% block canonical_url %}https://www.myrecoverypal.com/relapse-prevention-plan/{% endblock %}
 
@@ -22,7 +22,7 @@
       "name": "What is a relapse prevention plan?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "A relapse prevention plan is a written document that maps your personal triggers, early warning signs, coping strategies, support contacts, and exact steps to take if a slip happens or feels close. Therapists and counselors assign it because relapse usually starts days or weeks before the first drink or use — a plan catches the drift early."
+        "text": "A relapse prevention plan is a written plan that lists your personal triggers, early warning signs, coping strategies, support contacts and the steps to take if a slip happens or feels close. Relapse often starts well before the first drink or use, with small changes in thinking and routine, and the plan is there to help you catch that drift early."
       }
     },
     {
@@ -30,15 +30,31 @@
       "name": "What should a relapse prevention plan include?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "The standard structure has six parts: your triggers (people, places, feelings), early warning signs, coping strategies that work for you, support contacts with phone numbers, your reasons for recovery, and emergency steps for a slip. Many plans add a HALT self-check — how hunger, anger, loneliness, and tiredness show up for you."
+        "text": "This template has seven parts: triggers, early warning signs, coping strategies, support contacts with phone numbers, your reasons for recovery, a HALT self-check (how hunger, anger, loneliness and tiredness show up for you) and emergency steps for a slip."
       }
     },
     {
       "@type": "Question",
-      "name": "Do relapse prevention plans actually work?",
+      "name": "Is this relapse prevention plan template free?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Relapse prevention planning comes from cognitive-behavioral relapse prevention therapy, one of the most-studied approaches in addiction treatment. The core insight holds up: people who can name their triggers and have a decided response ready are far better at interrupting a lapse before it becomes a relapse. A plan works because you write it on a calm day and read it on a hard one."
+        "text": "Yes. Filling in and saving your plan is free, and it stays free. Exporting it as a print-ready PDF is part of MyRecoveryPal Premium ($9.99 a month or $59.99 a year). Free members can still read their plan on any device, and it is linked from the Craving SOS page."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Who can see my plan?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Only you. Your plan is saved to your account and isn't shown to other members, your followers or a Supporter. If you want someone to see it, share it with them yourself."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do relapse prevention plans work?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Relapse prevention is a well-established part of addiction treatment, built on the cognitive-behavioral model developed by G. Alan Marlatt and Judith Gordon. A plan doesn't guarantee anything, but it means that on a hard day you have your own decided next steps written down instead of having to think of them under pressure."
       }
     },
     {
@@ -46,7 +62,7 @@
       "name": "How often should I update my plan?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Review it after anything it didn't predict: a close call, a new trigger, a changed relationship, a slip. Many people also revisit it at recovery milestones. A plan that never changes is a plan that has stopped describing your life."
+        "text": "Review it after anything it didn't predict: a close call, a new trigger, a change in a relationship or a slip. Many people also look at it again at recovery milestones."
       }
     },
     {
@@ -54,7 +70,7 @@
       "name": "Is a relapse prevention plan a substitute for treatment?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No. It's a tool that supports treatment, meetings, therapy, and community — not a replacement for professional care. If you are in crisis or thinking about harming yourself, call or text 988 (Suicide and Crisis Lifeline) or 911 right away."
+        "text": "No. It supports treatment, meetings, therapy and the people around you; it doesn't replace professional care. If you are in crisis or thinking about harming yourself, call or text 988, or call 911."
       }
     }
   ]
@@ -68,41 +84,88 @@
 
 {% block content %}
 <div class="rpl-hero">
-    <h1>Build Your Relapse Prevention Plan</h1>
-    <p>Ten calm minutes now is what future-you reaches for on a hard day.
-        Free guided builder, private like a journal, printable as a PDF.</p>
-    <a class="rpl-cta" href="{% url 'accounts:relapse_plan' %}">Start your plan free</a>
+    <h1>Free Relapse Prevention Plan Template for Addiction Recovery</h1>
+    <p>Seven sections with prompts, a filled-in example, and a private builder that saves your plan to your account. Write it on a calm day so it's ready on a hard one.</p>
+    {% if user.is_authenticated %}
+    <a class="rpl-cta" href="{% url 'accounts:relapse_plan' %}">Open my plan</a>
+    {% else %}
+    <a class="rpl-cta" href="{% url 'accounts:register' %}">Fill in your plan free</a>
+    {% endif %}
 </div>
 
 <div class="rpl-section">
-    <h2>What goes in the plan — the template</h2>
+    <h2>The relapse prevention plan template: 7 sections</h2>
+    <p>Use the prompts to get started. Short, specific answers work better than long ones: you'll be reading this when it's hard to concentrate.</p>
     <div class="rpl-card"><h3>1. My triggers</h3>
-        <p>People, places, and feelings that put you at risk. Knowing them turns ambushes into forecasts.</p></div>
+        <p>The people, places, times and feelings that put you at risk.</p>
+        <p><em>Ask yourself:</em> Where was I, who was I with and how was I feeling the last few times I drank or used? What time of day or week is hardest?</p></div>
     <div class="rpl-card"><h3>2. My early warning signs</h3>
-        <p>Relapse starts before the first drink or use &mdash; skipped meetings, "just one" thoughts, isolating.</p></div>
+        <p>The small changes that come before a slip.</p>
+        <p><em>Ask yourself:</em> What do I start doing, or stop doing, when I'm drifting? Skipping meetings, sleeping badly, isolating, thinking "just one won't hurt"?</p></div>
     <div class="rpl-card"><h3>3. Coping strategies that work for me</h3>
-        <p>In the moment you won't invent a strategy. You'll reach for one you wrote down.</p></div>
+        <p>What you'll actually do when a craving hits.</p>
+        <p><em>Ask yourself:</em> What has got me through a craving before? What can I do in the next five minutes, wherever I am?</p></div>
     <div class="rpl-card"><h3>4. My support contacts</h3>
-        <p>Names and numbers of people you can actually call. Two minutes on the phone beats two hours in your head.</p></div>
+        <p>Names and phone numbers of people you can really call.</p>
+        <p><em>Ask yourself:</em> Who picks up at night? Who will listen without lecturing? Add a sponsor, a friend, a family member, a counselor.</p></div>
     <div class="rpl-card"><h3>5. My reasons for recovery</h3>
-        <p>On the hardest days, the "why" carries you when willpower can't.</p></div>
-    <div class="rpl-card"><h3>6. HALT self-check + emergency steps</h3>
-        <p>How hunger, anger, loneliness, and tiredness show up for you &mdash; and the exact steps if a slip happens.</p></div>
+        <p>Why you're doing this, in your own words.</p>
+        <p><em>Ask yourself:</em> What has sobriety given me so far? What do I want the next year to look like?</p></div>
+    <div class="rpl-card"><h3>6. HALT self-check</h3>
+        <p>How Hungry, Angry, Lonely and Tired show up for you.</p>
+        <p><em>Ask yourself:</em> Which of the four catches me most often, and what heads it off?</p></div>
+    <div class="rpl-card"><h3>7. If a slip happens: my emergency steps</h3>
+        <p>What the next hour looks like if you slip or feel close.</p>
+        <p><em>Ask yourself:</em> Where do I go, who do I call first, and what do I do tomorrow morning?</p></div>
+</div>
+
+<div class="rpl-section">
+    <h2>Relapse prevention plan example</h2>
+    <p>Here is a filled-in plan for a made-up person, Jordan, four months sober from alcohol. Yours should use your own triggers, people and words.</p>
+    <ul>
+        <li><strong>Triggers:</strong> Payday Fridays. Driving past my old bar on the way home. My brother's house. Feeling left out at work. Being bored after 9 PM.</li>
+        <li><strong>Early warning signs:</strong> I stop going to my Tuesday meeting. I stay up late scrolling. I start thinking I was never that bad. I stop answering texts.</li>
+        <li><strong>Coping strategies:</strong> Call Sam. Take the long way home on Fridays. 4-7-8 breathing. Leave the situation. Open Craving SOS and ride the urge out for 15 minutes.</li>
+        <li><strong>Support contacts:</strong> Sam (sponsor). Maria (sister). Dave from the Tuesday meeting. My counselor's office line.</li>
+        <li><strong>Reasons for recovery:</strong> My kids trusting me again. Waking up without dread. Keeping my job. The person I'm becoming.</li>
+        <li><strong>HALT self-check:</strong> Anger sneaks up at work, so I take a walk at lunch. Loneliness hits on Sunday nights, so I plan a call. Keep snacks in the car.</li>
+        <li><strong>Emergency steps:</strong> 1) Leave wherever I am. 2) Call Sam, then Maria if he doesn't answer. 3) Open Craving SOS. 4) Go to a meeting the next day and tell someone. 5) If I feel unsafe, call 988.</li>
+    </ul>
+</div>
+
+<div class="rpl-section">
+    <h2>How to fill in your plan online</h2>
+    <div class="rpl-card"><h3>1. Create a free account</h3>
+        <p>Your plan is saved to your account, so you can reach it from your phone or computer.</p></div>
+    <div class="rpl-card"><h3>2. Write each section</h3>
+        <p>Every section has an example to start from. Save and come back to add more; you don't need to finish in one sitting.</p></div>
+    <div class="rpl-card"><h3>3. Add the people you'd call</h3>
+        <p>Add up to 10 support contacts with their name, phone number and how you know them.</p></div>
+    <div class="rpl-card"><h3>4. Find it when you need it</h3>
+        <p>Once your plan has something in it, the <a href="{% url 'core:craving_sos' %}">Craving SOS</a> page shows a button that opens it. Premium members can also export it as a print-ready PDF.</p></div>
+    {% if user.is_authenticated %}
+    <a class="rpl-cta" href="{% url 'accounts:relapse_plan' %}">Open my plan</a>
+    {% else %}
     <a class="rpl-cta" href="{% url 'accounts:register' %}">Create a free account to save yours</a>
+    {% endif %}
 </div>
 
 <div class="rpl-section rpl-faq">
     <h2>Relapse prevention plan FAQ</h2>
     <h3>What is a relapse prevention plan?</h3>
-    <p>A relapse prevention plan is a written document that maps your <a href="{% url 'resources:detail' slug='trigger-identification-worksheet' %}">personal triggers</a>, early warning signs, coping strategies, support contacts, and exact steps to take if a slip happens or feels close. Therapists and counselors assign it because relapse usually starts days or weeks before the first drink or use &mdash; a plan catches the drift early.</p>
+    <p>A relapse prevention plan is a written plan that lists your <a href="{% url 'resources:detail' slug='trigger-identification-worksheet' %}">personal triggers</a>, early warning signs, coping strategies, support contacts and the steps to take if a slip happens or feels close. Relapse often starts well before the first drink or use, with small changes in thinking and routine, and the plan is there to help you catch that drift early.</p>
     <h3>What should a relapse prevention plan include?</h3>
-    <p>The standard structure has six parts: your triggers (people, places, feelings), early warning signs, <a href="{% url 'resources:detail' slug='coping-skills-for-cravings' %}">coping strategies</a> that work for you, support contacts with phone numbers, your reasons for recovery, and emergency steps for a slip. Many plans add a HALT self-check &mdash; how hunger, anger, loneliness, and tiredness show up for you.</p>
-    <h3>Do relapse prevention plans actually work?</h3>
-    <p>Relapse prevention planning comes from cognitive-behavioral relapse prevention therapy, one of the most-studied approaches in addiction treatment. The core insight holds up: people who can name their triggers and have a decided response ready are far better at interrupting a lapse before it becomes a relapse. A plan works because you write it on a calm day and read it on a hard one.</p>
+    <p>This template has seven parts: triggers, early warning signs, <a href="{% url 'resources:detail' slug='coping-skills-for-cravings' %}">coping strategies</a>, support contacts with phone numbers, your reasons for recovery, a HALT self-check (how hunger, anger, loneliness and tiredness show up for you) and emergency steps for a slip.</p>
+    <h3>Is this relapse prevention plan template free?</h3>
+    <p>Yes. Filling in and saving your plan is free, and it stays free. Exporting it as a print-ready PDF is part of MyRecoveryPal Premium ($9.99 a month or $59.99 a year). Free members can still read their plan on any device, and it is linked from the Craving SOS page.</p>
+    <h3>Who can see my plan?</h3>
+    <p>Only you. Your plan is saved to your account and isn't shown to other members, your followers or a Supporter. If you want someone to see it, share it with them yourself.</p>
+    <h3>Do relapse prevention plans work?</h3>
+    <p>Relapse prevention is a well-established part of addiction treatment, built on the cognitive-behavioral model developed by G. Alan Marlatt and Judith Gordon. A plan doesn't guarantee anything, but it means that on a hard day you have your own decided next steps written down instead of having to think of them under pressure.</p>
     <h3>How often should I update my plan?</h3>
-    <p>Review it after anything it didn't predict: a close call, a new trigger, a changed relationship, a slip. Many people also revisit it at recovery milestones. A plan that never changes is a plan that has stopped describing your life.</p>
+    <p>Review it after anything it didn't predict: a close call, a new trigger, a change in a relationship or a slip. Many people also look at it again at recovery milestones.</p>
     <h3>Is a relapse prevention plan a substitute for treatment?</h3>
-    <p>No. It's a tool that supports treatment, meetings, therapy, and community &mdash; not a replacement for professional care. If you are in crisis or thinking about harming yourself, call or text 988 (Suicide and Crisis Lifeline) or 911 right away.</p>
+    <p>No. It supports treatment, meetings, therapy and the people around you; it doesn't replace professional care. If you are in crisis or thinking about harming yourself, call or text 988, or call 911.</p>
 </div>
 
 {% include 'core/partials/_related_tools.html' with exclude='relapse_prevention_plan' %}
