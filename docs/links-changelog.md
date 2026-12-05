@@ -2,9 +2,19 @@
 
 Every internal-link change made from an internal-linking pass, with how to undo it. Newest first.
 
+## 2026-12-05 (part 4): commit d314a0c8 (branch `claude/clean-time-trim`)
+
+Clean time calculator page rewrite (optimize-existing-page skill). Ryan asked for it. **Not deployed.** Link changes in it:
+
+| # | Where | Before | After | Target | Undo |
+|---|---|---|---|---|---|
+| 1 | `clean_time_calculator.html`, key tags section | (no link) | "Make a free recovery medallion" line | `/sobriety-medallion-maker/` | revert d314a0c8 |
+
+The page itself also changed (not links): title now leads with "Clean Date & Clean Time Calculator", new H1, duplicate sections merged (~1,650 → ~1,120 words), unsourced research lines removed, FAQ schema matches the visible FAQ. The sobriety-calculator and dopamine-guide links stay. Check in about 6 weeks: "clean date calculator" (190 impr, pos 7.9 on Dec 5) and "clean time calculator" (168, pos 7.9).
+
 ## 2026-12-05 (part 3): commit c2b7f527 (branch `claude/sobriety-calc-trim`)
 
-Sobriety calculator page rewrite (optimize-existing-page skill). Ryan approved the title, heading and trim. **Not deployed.** Link changes in it:
+Sobriety calculator page rewrite (optimize-existing-page skill). Ryan approved the title, heading and trim. **Live 2026-12-05** (merged in #275, 87ddf97c; checked on the live site the same day). Link changes in it:
 
 | # | Where | Before | After | Target | Undo |
 |---|---|---|---|---|---|
