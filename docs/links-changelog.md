@@ -2,9 +2,20 @@
 
 Every internal-link change made from an internal-linking pass, with how to undo it. Newest first.
 
+## 2026-12-05 (part 6): commit 605953d8 (branch `claude/app-pages-fix`)
+
+Alcohol and drug recovery app pages: hidden features and unbacked claims removed. Ryan asked for it. **Not deployed.** Link changes in it:
+
+| # | Where | Before | After | Target | Undo |
+|---|---|---|---|---|---|
+| 1 | `alcohol_recovery_app.html`, features list | "Recovery Groups" and "Accountability Challenges" items (no links) | "Meeting Finder" item, "AA meetings near you or online" linked | `/support/meetings/` | revert 605953d8 |
+| 2 | `drug_addiction_recovery_app.html`, features list | "Recovery Groups" item (no link) | "Meeting Finder" item, "NA meetings near you or online" linked | `/support/meetings/na/` | as above |
+
+The pages also changed (not links): groups, challenges, sponsors, anonymous posting, "24/7 community", unsourced "research shows" lines, "That Actually Works" and "our community includes…" were removed. The FAQ schema matches the visible FAQ on both.
+
 ## 2026-12-05 (part 5): commit 59c66061 (branch `claude/sober-grid-fix`)
 
-Sober Grid alternative page rewrite (optimize-existing-page skill). Ryan asked for it. **Not deployed.** Link changes in it:
+Sober Grid alternative page rewrite (optimize-existing-page skill). Ryan asked for it. **Live 2026-12-05** (merged in #277, 27b4b465; checked on the live site the same day). Link changes in it:
 
 | # | Where | Before | After | Target | Undo |
 |---|---|---|---|---|---|
