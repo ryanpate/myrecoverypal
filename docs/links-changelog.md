@@ -2,9 +2,20 @@
 
 Every internal-link change made from an internal-linking pass, with how to undo it. Newest first.
 
+## 2026-12-05 (part 3): commit c2b7f527 (branch `claude/sobriety-calc-trim`)
+
+Sobriety calculator page rewrite (optimize-existing-page skill). Ryan approved the title, heading and trim. **Not deployed.** Link changes in it:
+
+| # | Where | Before | After | Target | Undo |
+|---|---|---|---|---|---|
+| 1 | `sobriety_calculator.html`, milestones section | (no link) | "Make a free sobriety medallion" line | `/sobriety-medallion-maker/` | revert c2b7f527 |
+| 2 | same page | links inside the removed "clock, calendar or counter" section and the AA/Grapevine FAQ | removed with that copy; the clean-time calculator and app links stay in the FAQ | - | as above |
+
+The page itself also changed (not links): new title and H1, body 2,425 → ~1,080 words, unsourced health claims removed, FAQ schema now matches the visible FAQ. Check in about 6 weeks: position and CTR for "sobriety calculator" (35 on Dec 5) and "sobriety calculator money saved" (8.8).
+
 ## 2026-12-05 (part 2): commit 176861b5 (branch `claude/orphans-and-guides`)
 
-The report's structural fixes: orphan pages and resource guides 4 clicks deep. Ryan asked for both. **Not deployed.** Correction to the report: `/opioid-recovery-app/` is not an orphan. It 301s to the drug-addiction page on purpose (see `recovery_hub/sitemaps.py`).
+The report's structural fixes: orphan pages and resource guides 4 clicks deep. Ryan asked for both. **Live 2026-12-05** (merged in #274, 847bc0e6; checked on the live site the same day). Correction to the report: `/opioid-recovery-app/` is not an orphan. It 301s to the drug-addiction page on purpose (see `recovery_hub/sitemaps.py`).
 
 | # | Where | Before | After | Target | Undo |
 |---|---|---|---|---|---|
