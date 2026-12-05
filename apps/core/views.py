@@ -61,7 +61,42 @@ class IndexView(TemplateView):
         context.update(context_for(self.request.user, context['premium_yearly_plan']))
         context['wheel'] = HOME_WHEEL
         context['designs'] = HOME_DESIGNS
+        context['faqs'] = HOME_FAQS
+        context['faq_schema'] = faq_schema_json(HOME_FAQS)
         return context
+
+
+# Homepage FAQ. One list feeds the visible FAQ and the FAQPage markup. No
+# prices here: the plan cards above show them from the plan rows, and hide
+# them where prices can't be shown (stripe-only).
+HOME_FAQS = [
+    ('Is MyRecoveryPal a free sobriety tracker?',
+     'Yes. Enter your sober date at the top of this page to count your days, see the date of your '
+     'next medallion and what you&rsquo;ve kept by not spending. It works without an account; a free '
+     'account saves your counter and adds a daily pledge and check-in.'),
+    ('What is free and what does Premium add?',
+     'Free covers the community feed and private messaging, your sobriety counter, the daily check-in '
+     'and pledge, Craving SOS, free guided audio, today&rsquo;s reflection, the first week of every '
+     'guided program, worksheets to fill in and print, and 3 AI coach messages a day. Premium adds '
+     'every guided program, the full audio and reflection library, saved worksheets with a workbook '
+     'PDF, 20 AI coach messages a day, and mood and craving trends. It starts with a 7-day free trial.'),
+    ('Who is MyRecoveryPal for?',
+     'People in recovery from alcohol, drugs or other addictions, people thinking about quitting, and '
+     'family and friends supporting someone. It works alongside any path, including AA, NA, SMART '
+     'Recovery or none.'),
+    ('Is my information private?',
+     'Your journal is private; only you can read it. You choose what goes on your profile and in the '
+     'community feed. We don&rsquo;t sell your data and we don&rsquo;t show ads. Messages you send to '
+     'the AI coach are processed by Anthropic to write the reply; the '
+     '<a href="/privacy/">privacy policy</a> has the details.'),
+    ('What is Anchor, the AI coach?',
+     'Anchor is an AI coach you can message about cravings, triggers and hard days. Free members get '
+     '3 messages a day and Premium members get 20. It isn&rsquo;t therapy and can&rsquo;t replace '
+     'professional treatment. <a href="/ai-recovery-coach/">More about Anchor</a>.'),
+    ('Is MyRecoveryPal a replacement for professional treatment?',
+     'No. MyRecoveryPal is peer support and self-help tools, not medical treatment or therapy. Keep '
+     'working with your doctor, counselor or program. If you are in crisis in the US, call or text 988.'),
+]
 class AboutView(TemplateView):
     template_name = 'core/about.html'
 

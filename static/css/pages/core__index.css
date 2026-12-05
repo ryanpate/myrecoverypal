@@ -217,3 +217,12 @@
 [data-theme="dark"] .ml a.ml-link, [data-theme="dark"] .ml .ml-list a { color:var(--ml-text-strong); }
 [data-theme="dark"] .ml a.ml-link:hover, [data-theme="dark"] .ml .ml-list a:hover { color:var(--ml-primary); }
 [data-theme="dark"] .ml .ml-gift { box-shadow:0 0 0 1px var(--ml-border); }
+
+/* ---- FAQ (2026-12-05) ---- */
+.ml-faq-list { margin-top:var(--ml-s4); max-width:760px; }
+.ml-faq-list details { border-top:1px solid var(--ml-border); }
+.ml-faq-list details:last-child { border-bottom:1px solid var(--ml-border); }
+.ml-faq-list summary { min-height:56px; padding:1rem 0; cursor:pointer; color:var(--ml-text-strong); font-size:1.15rem; font-weight:600; }
+.ml-faq-list details p { padding-bottom:1.1rem; color:var(--ml-text-muted); max-width:62ch; }
+.ml .ml-faq-list a, .ml .ml-faq-list a:hover { color:var(--ml-text-strong); font-weight:600; text-decoration:underline; text-underline-offset:4px; }
+.ml .ml-faq-list a:hover { color:var(--ml-primary); }
