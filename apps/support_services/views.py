@@ -9,6 +9,7 @@ from apps.support_services.hubs import (
 from apps.support_services.grouping import group_seo
 from apps.support_services import schema
 from apps.support_services.coverage import record_coverage_gap
+from apps.core.faq import faq_schema_json
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.http import JsonResponse, HttpResponse, Http404
@@ -60,6 +61,28 @@ def meeting_finder(request):
         'tsml_data_source': getattr(settings, 'TSML_DATA_SOURCE', None),
     }
     return render(request, 'support_services/meeting_finder.html', context)
+
+
+POPULAR_CITY_COUNT = 12
+
+MEETING_LIST_FAQS = [
+    ('Are AA meetings free?',
+     'Yes. AA has no dues or fees. Most groups pass a basket to cover rent and literature, but giving '
+     'is optional, and newcomers are often asked not to give at all.'),
+    ('What is the difference between open and closed AA meetings?',
+     'Anyone can attend an open meeting, including family, friends and students. Closed meetings are '
+     'only for people who have a desire to stop drinking. Each listing shows whether a meeting is open '
+     'or closed when the group has said so.'),
+    ('Can I go to an AA meeting online?',
+     'Yes. Many groups meet on Zoom and anyone can join from anywhere. '
+     '<a href="/online-aa-meetings/">See online AA meetings happening today</a>.'),
+    ('Where can I find NA meetings?',
+     'This directory also lists Narcotics Anonymous meetings. '
+     '<a href="/support/meetings/na/">Browse NA meetings by state</a>.'),
+    ('My area isn&rsquo;t listed. What can I do?',
+     'Our in-person listings cover the states shown on this page, and we&rsquo;re adding more. Try an '
+     'online meeting, search the worldwide meeting network, or submit a meeting you know about.'),
+]
 
 
 def meeting_list(request):
@@ -139,6 +162,8 @@ def meeting_list(request):
     if search_query and not meetings_page.object_list:
         record_coverage_gap(search_query)
 
+    hub_city_list = hub_cities()
+
     context = {
         'meetings': meetings_page,
         'search_query': search_query,
@@ -158,7 +183,12 @@ def meeting_list(request):
         # <title>, meta description, og: and twitter: tags together.
         # seo_url is pinned to the bare hub URL so filtered permutations
         # (?day=, ?city=, ...) canonicalise here instead of competing.
-        'states': hub_states(),
+        'states': hub_states(cities=hub_city_list),
+        # The hub linked only state pages, leaving every city page three
+        # clicks from the homepage; the biggest cities get a direct link.
+        'popular_cities': hub_city_list[:POPULAR_CITY_COUNT],
+        'faqs': MEETING_LIST_FAQS,
+        'faq_schema': faq_schema_json(MEETING_LIST_FAQS),
         # The in-person directory only covers the metros we hold feeds for,
         # so a miss needs to say why and point at the online meetings, which
         # work from anywhere. Only computed when there is nothing to show.
@@ -171,7 +201,7 @@ def meeting_list(request):
         ),
         # The directory carries AA (intergroup feeds) and NA (regional lists).
         # Earlier copy claimed SMART meetings it does not carry.
-        'seo_title': 'AA Meeting Finder — Search Local & Online AA Meetings',
+        'seo_title': 'AA Meeting Finder: Local & Online AA Meetings Near You',
         'seo_description': (
             'Search thousands of free AA meetings and NA meetings by day, '
             'city, state or online. Times, addresses and Zoom links, updated '

@@ -161,7 +161,7 @@ class MeetingPageMetaTests(TestCase):
         self.assertNotIn(BOILERPLATE, html)
         self.assertIn('Search thousands of free AA meetings', html)
         self.assertIn(
-            '<title>AA Meeting Finder — Search Local &amp; Online AA Meetings</title>',
+            '<title>AA Meeting Finder: Local &amp; Online AA Meetings Near You</title>',
             html,
         )
 

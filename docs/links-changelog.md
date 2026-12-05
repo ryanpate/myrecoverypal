@@ -2,9 +2,23 @@
 
 Every internal-link change made from an internal-linking pass, with how to undo it. Newest first.
 
+## 2026-12-05 (part 13): commit 82943db2 (branch `claude/meetings-hub-fix`)
+
+Meetings hub (`/support/meetings/`): city links added, state links renamed, H1 and title aligned, FAQ added (optimize-existing-page skill, plus the "Meetings hub links no city pages" structural fix from `docs/internal-linking-2026-12-05.md`). Ryan asked for the page to be fixed. **Not deployed.**
+
+| # | Where | Before | After | Target | Undo |
+|---|---|---|---|---|---|
+| 1 | `meeting_list.html`, new "Popular cities" section | (no city links) | 12 links, text "AA meetings in <City>, <ST>", the 12 hub cities with the most meetings (`hub_cities()[:12]`) | each city hub page | delete the `{% if popular_cities %}` block |
+| 2 | same page, state list | inside a collapsed `<details>`, link text "CA (4984)" | always visible, link text "California (4,984)" | each state hub page | revert 82943db2 |
+| 3 | same page, FAQ answers | (none) | "See online AA meetings happening today", "Browse NA meetings by state" | `/online-aa-meetings/`, `/support/meetings/na/` | delete the FAQ section |
+
+Undo everything: `git revert 82943db2` (before merge), or revert the merge commit after.
+
+Check in about 6 weeks: Search Console for the top city pages (Chula Vista, Costa Mesa, Lakewood, Phoenix) and for the hub itself (15 impressions, pos 16.5 on Dec 5).
+
 ## 2026-12-05 (part 12): commit 0408051c (branch `claude/probation-proof-fix`)
 
-Prove-meeting-attendance-to-probation-officer page: accuracy fixes and FAQ markup sync (optimize-existing-page skill). Ryan asked for it. **Not deployed.** One link added: the online-meetings FAQ answer links "How to get proof at online meetings" to `/online-meetings-proof-of-attendance/`. Every other link is unchanged. Undo: `git revert 0408051c` (before merge), or revert the merge commit after.
+Prove-meeting-attendance-to-probation-officer page: accuracy fixes and FAQ markup sync (optimize-existing-page skill). Ryan asked for it. **Live 2026-12-05** (merged in #285, 9cf4f311; checked on the live site). One link added: the online-meetings FAQ answer links "How to get proof at online meetings" to `/online-meetings-proof-of-attendance/`. Every other link is unchanged. Undo: `git revert 0408051c` (before merge), or revert the merge commit after.
 
 ## 2026-12-05 (part 11): commit 56464e23 (branch `claude/online-proof-fix`)
 

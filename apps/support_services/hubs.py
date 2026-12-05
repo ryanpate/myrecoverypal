@@ -95,12 +95,14 @@ def hub_cities(state=None, program='AA'):
     ]
 
 
-def hub_states(program='AA'):
-    """States with at least one qualifying city."""
+def hub_states(program='AA', cities=None):
+    """States with at least one qualifying city. Pass `cities` (from
+    hub_cities) to skip a second aggregate query."""
     by_state = {}
-    for c in hub_cities(program=program):
+    for c in (hub_cities(program=program) if cities is None else cities):
         s = by_state.setdefault(
             c['state'], {'state': c['state'], 'count': 0, 'city_count': 0,
+                         'name': US_STATES.get(c['state'].upper(), c['state']),
                          'url': hub_url(program, c['state'])})
         s['count'] += c['count']
         s['city_count'] += 1
