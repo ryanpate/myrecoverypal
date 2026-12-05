@@ -2,6 +2,24 @@
 
 Every internal-link change made from an internal-linking pass, with how to undo it. Newest first.
 
+## 2026-12-05 (part 2): commit 176861b5 (branch `claude/orphans-and-guides`)
+
+The report's structural fixes: orphan pages and resource guides 4 clicks deep. Ryan asked for both. **Not deployed.** Correction to the report: `/opioid-recovery-app/` is not an orphan. It 301s to the drug-addiction page on purpose (see `recovery_hub/sitemaps.py`).
+
+| # | Where | Before | After | Target | Undo |
+|---|---|---|---|---|---|
+| 1 | `_related_tools.html` ("More Recovery Tools", on most landing pages) | card "Sobriety Counter App" → `/sobriety-counter-app/` (301 to the calculator, already in the block) | card "Drug Addiction Recovery App" | `/drug-addiction-recovery-app/` | revert 176861b5 |
+| 2 | `sober_grid_alternative.html` tools grid | same "Sobriety Counter App" card | same swap | `/drug-addiction-recovery-app/` | as above |
+| 3 | `sobriety_calculator.html` (2 links) | "MyRecoveryPal sobriety counter app" / "sobriety counter app" → `/sobriety-counter-app/`, which 301s back to the calculator | same text | `/` (the app) | as above |
+| 4 | `base.html` footer | links to Sobriety Counter App, Mental Health Recovery App, Free AA App (all 301) | removed | (none) | as above; the redirects still work |
+| 5 | `/resources/` hub (`resource_list.html` + `ResourceListView`) | guides reachable only through category pages | "All Recovery Guides" list of every active guide | each `/resources/resource/<slug>/` | delete the `{% if all_guides %}` block and the `all_guides` context |
+| 6 | `relapse_prevention_plan.html`, FAQ answer 1 | "maps your personal triggers" | "personal triggers" linked | `/resources/resource/trigger-identification-worksheet/` | as above |
+| 7 | same page, FAQ answer 2 | "coping strategies that work for you" | "coping strategies" linked | `/resources/resource/coping-skills-for-cravings/` | as above |
+
+Undo everything: `git revert 176861b5` (before merge), or revert the merge commit after.
+
+Check in about 6 weeks: Page indexing for the resource guides (were "Crawled - currently not indexed") and `/drug-addiction-recovery-app/` (666 impressions, pos 47.6 on Dec 5).
+
 ## 2026-12-05: commit 43b85dfa (branch `claude/internal-links-2026-12`)
 
 From the internal-linking report of 2026-12-05 (`docs/internal-linking-2026-12-05.md` in the main checkout). Ryan approved all five rows. **Live 2026-12-05** (merged in #272, fd9a6dd5; checked on the live site the same day: all five present, Chula Vista's nearby row shows National City, Bonita, Imperial Beach, San Ysidro, Lemon Grove, Coronado).
