@@ -4,7 +4,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from apps.support_services.hubs import (
     PROGRAM_NAMES, US_STATES, for_program, hub_cities, hub_program, hub_states,
-    hub_url, resolve_city,
+    hub_url, nearby_cities, resolve_city,
 )
 from apps.support_services.grouping import group_seo
 from apps.support_services import schema
@@ -631,6 +631,7 @@ def city_hub(request, state, city_slug, program='AA'):
         'state_url': hub_url(program, state),
         'meetings': meetings,
         'by_day': by_day,
+        'nearby_cities': nearby_cities(state, city, program),
         'total': total,
         'online_count': online,
         'in_person_count': total - online,

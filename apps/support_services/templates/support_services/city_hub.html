@@ -44,6 +44,17 @@
     </section>
     {% endfor %}
 
+    {% if nearby_cities %}
+    <nav aria-label="Nearby cities" class="mb-3">
+        <h2 style="font-size:1.15rem;">Nearby cities</h2>
+        <ul class="list-inline">
+            {% for c in nearby_cities %}
+            <li class="list-inline-item mb-1"><a href="{{ c.url }}">{{ program }} meetings in {{ c.city }}</a></li>
+            {% endfor %}
+        </ul>
+    </nav>
+    {% endif %}
+
     <p><a href="{{ state_url }}">
         All {{ program }} meetings in {{ state_name }} &rarr;</a></p>
 </div>
