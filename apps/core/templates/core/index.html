@@ -1,21 +1,21 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}MyRecoveryPal - Recovery Support Community & Sobriety Tracker{% endblock %}
-{% block meta_description %}Recovery social network with AI coaching. Share your journey, celebrate milestones, and build real connections with people who understand. Free to join.{% endblock %}
+{% block title %}MyRecoveryPal: Free Sobriety Tracker & Recovery Community{% endblock %}
+{% block meta_description %}Free sobriety tracker: count your days, see your next medallion and what you've saved, no signup needed. Plus a recovery community, an AI coach, meetings and Craving SOS.{% endblock %}
 {% block meta_keywords %}addiction recovery community, sobriety support group, recovery social network, alcohol recovery app, drug addiction help, mental health support, sober living community, recovery tracker, addiction support forum, peer support recovery, free sobriety app, 12 step alternative, recovery journey, substance abuse support{% endblock %}
-{% block og_title %}MyRecoveryPal - Recovery Support Community & Sobriety Tracker{% endblock %}
-{% block og_description %}Recovery social network with AI coaching. Share your journey, celebrate milestones, and build real connections with people who understand. Free to join.{% endblock %}
-{% block twitter_title %}MyRecoveryPal - Recovery Support Community & Sobriety Tracker{% endblock %}
-{% block twitter_description %}Recovery social network with AI coaching. Share your journey, celebrate milestones, and build real connections with people who understand. Free to join.{% endblock %}
+{% block og_title %}MyRecoveryPal: Free Sobriety Tracker & Recovery Community{% endblock %}
+{% block og_description %}Free sobriety tracker: count your days, see your next medallion and what you've saved, no signup needed. Plus a recovery community, an AI coach, meetings and Craving SOS.{% endblock %}
+{% block twitter_title %}MyRecoveryPal: Free Sobriety Tracker & Recovery Community{% endblock %}
+{% block twitter_description %}Free sobriety tracker: count your days, see your next medallion and what you've saved, no signup needed. Plus a recovery community, an AI coach, meetings and Craving SOS.{% endblock %}
 
 {% block structured_data %}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "WebPage",
-  "name": "MyRecoveryPal - Recovery Support Community",
-  "description": "Join MyRecoveryPal's social community for addiction recovery, sobriety support, and mental health. Connect with others in recovery, track milestones, and find hope.",
+  "name": "MyRecoveryPal: Free Sobriety Tracker & Recovery Community",
+  "description": "Free sobriety tracker and recovery community: count your days, see your next medallion, check in daily, find meetings, and message an AI coach.",
   "url": "https://www.myrecoverypal.com",
   "mainEntity": {
     "@type": "SoftwareApplication",
@@ -30,7 +30,7 @@
       "offerCount": "2"
     },
     "featureList": [
-      "24/7 AI Recovery Coach for personalized support",
+      "AI recovery coach: 3 messages a day free, 20 with Premium",
       "Sobriety tracking and milestone celebrations",
       "Social community for recovery support",
       "Private journaling and daily check-ins",
@@ -69,62 +69,7 @@
   }
 }
 </script>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "Is MyRecoveryPal free to use?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "MyRecoveryPal is free to join with core features like the social feed, {% if SHOW_GROUPS_CHALLENGES_SPONSORS %}groups, challenges, {% else %}messaging, {% endif %}daily check-ins, and journaling. Free members also get Craving SOS, free guided audio for cravings, today's daily reflection, the first week of every guided program, and printable worksheets. MyRecoveryPal Premium adds every guided program, the full audio and reflection library, saved worksheets and a personal workbook PDF, the AI Recovery Coach, and detailed analytics, with a 7-day free trial. We believe recovery support should be accessible to everyone."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Who is MyRecoveryPal for?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "MyRecoveryPal serves people in recovery from alcohol, drugs, or behavioral addictions, individuals in active addiction seeking support, family members and friends supporting loved ones, and anyone seeking mental health support and peer connection."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Is my information private and secure?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes, privacy and security are our top priorities. Your journal entries are always private, and you have full control over what information you share. We offer anonymous posting options and never sell your data."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "What features does MyRecoveryPal offer?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "MyRecoveryPal offers a 24/7 AI Recovery Coach for personalized support and coping strategies, guided day-by-day recovery programs, guided audio for cravings, calm and sleep, daily reflections, interactive recovery worksheets, sobriety tracking with milestone celebrations, a social community for sharing your story, private journaling and daily check-ins, recovery challenges and support groups, connections with sponsors and recovery pals, and mobile-friendly access anywhere."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "What is the AI Recovery Coach?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "The AI Recovery Coach (called Anchor) is a 24/7 AI-powered companion that provides personalized recovery support, evidence-based coping strategies informed by CBT and mindfulness, and encouragement. Free users get 3 messages a day, while Premium members get 20 messages per day. Anchor is not a replacement for professional medical or mental health treatment."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Is MyRecoveryPal a replacement for professional treatment?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "No, MyRecoveryPal is a peer support community and is not a replacement for professional medical treatment or therapy. We encourage members to work with healthcare professionals and use our platform as an additional support tool."
-      }
-    }
-  ]
-}
-</script>
+<script type="application/ld+json">{{ faq_schema|safe }}</script>
 {% endblock %}
 
 {% block extra_css %}
@@ -138,7 +83,7 @@
   <div id="ml-count">
     <header class="ml-hero">
       <div class="ml-container">
-        <h1 class="ml-h1">Your next sobriety medallion is closer than you think</h1>
+        <h1 class="ml-h1">A free sobriety tracker that shows your next medallion</h1>
         <div class="ml-since">
           <label for="ml-count-date">Sober since</label>
           <input type="date" id="ml-count-date">
@@ -344,6 +289,53 @@
     </div>
     <p class="ml-plans-foot">Court-ordered to attend meetings? <a class="ml-link" href="{% url 'core:court_ordered_meeting_tracker' %}" data-promo="landing_plans_court">See how attendance reports work</a>.
       On an iPhone? <a class="ml-link" href="{% url 'core:get_app' %}" data-promo="landing_plans_app">Get the app</a>.</p>
+  </section>
+
+  <!-- FREE TOOLS: the pages most people find us through, one click from home. -->
+  <section id="ml-tools" class="ml-container ml-section">
+    <h2 class="ml-h2">Free tools and guides</h2>
+    <ul class="ml-list">
+        <li>
+          <a href="{% url 'core:sobriety_calculator' %}" data-promo="landing_tools_sobriety_calc">Sobriety calculator</a>
+          <span class="ml-list-note">No signup</span>
+          <p>Days sober, money saved and your next milestone from your sober date.</p>
+        </li>
+        <li>
+          <a href="{% url 'core:clean_time_calculator' %}" data-promo="landing_tools_clean_time">Clean time calculator</a>
+          <span class="ml-list-note">No signup</span>
+          <p>Your clean date in days, months and years, with NA key tag milestones.</p>
+        </li>
+        <li>
+          <a href="{% url 'core:relapse_prevention_plan' %}" data-promo="landing_tools_relapse_plan">Relapse prevention plan template</a>
+          <span class="ml-list-note">Template and example</span>
+          <p>Seven sections with prompts and a filled-in example. Fill it in online with a free account.</p>
+        </li>
+        <li>
+          <a href="{% url 'core:alcohol_recovery_app' %}" data-promo="landing_tools_alcohol_app">Alcohol recovery app</a>
+          <p>How MyRecoveryPal works if you&rsquo;re quitting drinking.</p>
+        </li>
+        <li>
+          <a href="{% url 'core:drug_addiction_recovery_app' %}" data-promo="landing_tools_drug_app">Drug addiction recovery app</a>
+          <p>How it works for staying clean, with NA meetings and clean time tracking.</p>
+        </li>
+        <li>
+          <a href="{% url 'core:sober_grid_alternative' %}" data-promo="landing_tools_sober_grid">Sober Grid alternative</a>
+          <p>What happened to Sober Grid, and where its members can pick up their count.</p>
+        </li>
+    </ul>
+  </section>
+
+  <!-- FAQ: the same list builds the FAQPage markup (HOME_FAQS in views.py). -->
+  <section id="ml-faq" class="ml-container ml-section ml-faq">
+    <h2 class="ml-h2">Questions people ask</h2>
+    <div class="ml-faq-list">
+      {% for q, a in faqs %}
+      <details>
+        <summary>{{ q }}</summary>
+        <p>{{ a|safe }}</p>
+      </details>
+      {% endfor %}
+    </div>
   </section>
 
 </div>
