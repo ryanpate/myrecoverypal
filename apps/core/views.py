@@ -1,3 +1,5 @@
+import html as htmllib
+import json
 from datetime import datetime
 from functools import lru_cache
 
@@ -5,6 +7,7 @@ from django.conf import settings
 from django.http import Http404, HttpResponse
 from django.shortcuts import render, redirect
 from django.template.loader import render_to_string
+from django.utils.html import strip_tags
 from django.views.generic import TemplateView, View
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
@@ -363,12 +366,54 @@ class CourtAttendanceSheetView(TemplateView):
 
     def get_context_data(self, **kwargs):
         from apps.accounts.court_purchase import SINGLE_REPORT_PRICE_CENTS
+        from apps.accounts.payment_models import SubscriptionPlan
         context = super().get_context_data(**kwargs)
         context['single_report_price'] = SINGLE_REPORT_PRICE_CENTS / 100
+        context['court_monthly_plan'] = SubscriptionPlan.objects.filter(
+            tier='court', billing_period='monthly', is_active=True).first()
+        context['sheet_rows'] = ATTENDANCE_SHEET_ROWS
+        # One list feeds both the visible FAQ and the FAQPage markup, so they
+        # can't drift apart. Answers may hold links; the schema gets plain text.
+        context['faqs'] = ATTENDANCE_SHEET_FAQS
+        context['faq_schema'] = json.dumps({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            'mainEntity': [{
+                '@type': 'Question',
+                'name': q,
+                'acceptedAnswer': {'@type': 'Answer', 'text': htmllib.unescape(strip_tags(a))},
+            } for q, a in ATTENDANCE_SHEET_FAQS],
+        }, ensure_ascii=False)
         return context
 
 
 ATTENDANCE_SHEET_ROWS = 15
+
+ATTENDANCE_SHEET_FAQS = [
+    ('Who signs an AA meeting attendance sheet?',
+     'Usually the meeting chair or secretary. Arrive a few minutes early or stay after the meeting '
+     'and ask them to print their name, sign, and add a group phone number or contact. Some groups '
+     'use a stamp or initials instead; your probation officer decides what they accept.'),
+    ('Will my court accept this attendance sheet?',
+     'Some courts and probation officers accept any sheet that shows the date, meeting, location and '
+     'a chair&rsquo;s signature; others issue their own form. Check your court order or ask your '
+     'probation officer before you rely on it. If your court gave you a form, use theirs.'),
+    ('Can I use it for NA, SMART Recovery or other meetings?',
+     'Yes. The sheet isn&rsquo;t AA-only: write the meeting name and type in each row, whether it&rsquo;s '
+     'AA, NA, CA, SMART Recovery, Celebrate Recovery or another group. Whether non-12-step meetings '
+     'count toward your requirement is up to your court order, so check it first.'),
+    ('How many meetings fit on one sheet?',
+     'Fifteen, one per row. It prints on one letter-size page in landscape. Print as many copies as '
+     'you need and number them, so a run of 90 meetings is six sheets.'),
+    ('How do I get an attendance sheet signed at an online meeting?',
+     'There is no one to hand a paper sheet to on Zoom. Message the host in the meeting chat after '
+     'the meeting and ask them to confirm your attendance, or log the meeting in MyRecoveryPal and '
+     'paste its confirmation link in the chat so the host can confirm it on their own device. '
+     '<a href="/online-meetings-proof-of-attendance/">More on proof of attendance for online meetings</a>.'),
+    ('What if I lose my attendance sheet?',
+     'A lost paper sheet usually means those meetings can&rsquo;t be proven. Take a photo of the sheet '
+     'after every meeting, or log meetings digitally so the record can&rsquo;t be lost.'),
+]
 
 
 def court_attendance_sheet_pdf(request):

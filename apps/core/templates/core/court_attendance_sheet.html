@@ -1,44 +1,17 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Free AA Meeting Attendance Sheet for Court (Printable PDF){% endblock %}
-{% block meta_description %}Free printable AA/NA meeting attendance sheet for court, probation, DUI and drug court. 15 rows for the chair's printed name and signature. Download the PDF, no signup.{% endblock %}
-{% block og_title %}Free AA Meeting Attendance Sheet for Court (Printable PDF){% endblock %}
-{% block og_description %}Free printable AA/NA meeting attendance sheet for court, probation, DUI and drug court. Download the PDF, no signup.{% endblock %}
-{% block twitter_title %}Free AA Meeting Attendance Sheet for Court (Printable PDF){% endblock %}
-{% block twitter_description %}Free printable AA/NA meeting attendance sheet for court, probation, DUI and drug court. Download the PDF, no signup.{% endblock %}
+{% block title %}AA Attendance Sheet for Court: Free Printable PDF{% endblock %}
+{% block meta_description %}Free AA attendance sheet for court as a printable PDF: a sign-in sheet with 15 rows for the chair's name, signature and contact. Works for AA, NA and other meetings. No signup.{% endblock %}
+{% block og_title %}AA Attendance Sheet for Court: Free Printable PDF{% endblock %}
+{% block og_description %}Free printable AA attendance sheet for court, probation, DUI and drug court. 15 rows for the chair's signature. Download the PDF, no signup.{% endblock %}
+{% block twitter_title %}AA Attendance Sheet for Court: Free Printable PDF{% endblock %}
+{% block twitter_description %}Free printable AA attendance sheet for court, probation, DUI and drug court. 15 rows for the chair's signature. Download the PDF, no signup.{% endblock %}
 
 {% block canonical_url %}https://www.myrecoverypal.com/court-ordered-meeting-attendance-sheet/{% endblock %}
 
 {% block structured_data %}
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "Who signs an AA meeting attendance sheet?",
-      "acceptedAnswer": {"@type": "Answer", "text": "Usually the meeting chair or secretary. Arrive a few minutes early or stay after the meeting and ask them to print their name, sign, and add a group phone number or contact. Some groups use a stamp or initials instead; your probation officer decides what they accept."}
-    },
-    {
-      "@type": "Question",
-      "name": "Will my court accept this attendance sheet?",
-      "acceptedAnswer": {"@type": "Answer", "text": "Many courts and probation officers accept any sheet that shows the date, meeting, location and a chair's signature, but some issue their own form. Check your court order or ask your probation officer before you rely on it. If your court gave you a form, use theirs."}
-    },
-    {
-      "@type": "Question",
-      "name": "How do I get an attendance sheet signed at an online meeting?",
-      "acceptedAnswer": {"@type": "Answer", "text": "There is no one to hand a paper sheet to on Zoom. Message the host in the meeting chat after the meeting and ask them to confirm your attendance, or log the meeting in MyRecoveryPal and paste its confirmation link in the chat so the host can confirm it on their own device."}
-    },
-    {
-      "@type": "Question",
-      "name": "What if I lose my attendance sheet?",
-      "acceptedAnswer": {"@type": "Answer", "text": "A lost paper sheet usually means those meetings can't be proven. Take a photo of the sheet after every meeting, or log meetings digitally so the record can't be lost."}
-    }
-  ]
-}
-</script>
+<script type="application/ld+json">{{ faq_schema|safe }}</script>
 {% endblock %}
 
 {% block extra_css %}
@@ -47,9 +20,9 @@
 
 {% block content %}
 <div class="cas">
-    <h1>Free Court-Ordered Meeting Attendance Sheet (Printable PDF)</h1>
+    <h1>Free AA Attendance Sheet for Court (Printable PDF)</h1>
     <p class="cas-lead">
-        A one-page AA, NA and recovery meeting attendance sheet for probation, DUI/DWI and drug court requirements.
+        A one-page meeting sign-in sheet for court-ordered AA, NA and other recovery meetings: probation, DUI/DWI and drug court.
         Fifteen rows, each with space for the chair or secretary to print their name, sign, and leave a contact.
     </p>
     <a class="cas-download" href="{% url 'core:court_attendance_sheet_pdf' %}" target="_blank" rel="noopener" id="casDownload">
@@ -76,10 +49,18 @@
     <h2>How to use it</h2>
     <ol>
         <li><strong>Fill in the top</strong> with your name, case number, court and how many meetings you need (for example, 3 per week for 90 days).</li>
-        <li><strong>Bring it to every meeting.</strong> Afterwards, ask the chair or secretary to fill in one row and sign. Most groups are used to this.</li>
+        <li><strong>Bring it to every meeting.</strong> Afterwards, ask the chair or secretary to fill in one row and sign. Many groups are used to this.</li>
         <li><strong>Photograph it after each meeting.</strong> If the sheet is lost, the photos are your backup.</li>
         <li><strong>Turn it in</strong> the way your probation officer asks, and keep a copy.</li>
     </ol>
+
+    <h2>What does it cost?</h2>
+    <ul class="cas-costs">
+        <li><strong>The printable sheet:</strong> free, no account needed.</li>
+        <li><strong>Logging meetings on your phone:</strong> free, with no limit on how many you log.</li>
+        <li class="stripe-only"><strong>A verified PDF report</strong> for your probation officer: ${{ single_report_price|floatformat:2 }} per report, only when you need one.</li>
+        <li class="stripe-only"><strong>Court Compliance plan:</strong> ${% firstof court_monthly_plan.price|floatformat:2 '29.99' %} a month for unlimited reports and automatic monthly emails to your probation officer. Cancel anytime.</li>
+    </ul>
 
     <h2>What probation officers look for</h2>
     <p>
@@ -93,9 +74,9 @@
     <div class="cas-upgrade">
         <h2>Paper sheets get lost. Your phone doesn&rsquo;t</h2>
         <ul>
-            <li>Log each meeting in about 20 seconds, free, as often as you need.</li>
+            <li>Log each meeting from your phone, free, as often as you need.</li>
             <li>The chair confirms on their own phone by scanning a QR code, or through a link you paste in the chat at online meetings.</li>
-            <li>See your weekly pace and get a reminder when you&rsquo;re behind.</li>
+            <li>See your weekly pace, and once you enter your weekly requirement, get an evening reminder when you&rsquo;re behind.</li>
             <li>Email your PO a PDF report with a tamper-evident fingerprint they can check online.</li>
         </ul>
         <a class="btn-go" id="casSignup" href="{% if user.is_authenticated %}{% url 'accounts:court_attendance_create' %}{% else %}{% url 'accounts:register' %}?next={% url 'accounts:court_attendance_create' %}{% endif %}">Log meetings on your phone free &rarr;</a>
@@ -103,22 +84,12 @@
     </div>
 
     <h2>Frequently asked questions</h2>
+    {% for q, a in faqs %}
     <details>
-        <summary>Who signs an AA meeting attendance sheet?</summary>
-        <p>Usually the meeting chair or secretary. Arrive a few minutes early or stay after the meeting and ask them to print their name, sign, and add a group phone number or contact. Some groups use a stamp or initials instead; your probation officer decides what they accept.</p>
+        <summary>{{ q }}</summary>
+        <p>{{ a|safe }}</p>
     </details>
-    <details>
-        <summary>Will my court accept this attendance sheet?</summary>
-        <p>Many courts and probation officers accept any sheet that shows the date, meeting, location and a chair&rsquo;s signature, but some issue their own form. Check your court order or ask your probation officer before you rely on it. If your court gave you a form, use theirs.</p>
-    </details>
-    <details>
-        <summary>How do I get an attendance sheet signed at an online meeting?</summary>
-        <p>There is no one to hand a paper sheet to on Zoom. Message the host in the meeting chat after the meeting and ask them to confirm your attendance, or log the meeting in MyRecoveryPal and paste its confirmation link in the chat so the host can confirm it on their own device. <a href="{% url 'core:online_meeting_proof' %}">More on proof of attendance for online meetings</a>.</p>
-    </details>
-    <details>
-        <summary>What if I lose my attendance sheet?</summary>
-        <p>A lost paper sheet usually means those meetings can&rsquo;t be proven. Take a photo of the sheet after every meeting, or log meetings digitally so the record can&rsquo;t be lost.</p>
-    </details>
+    {% endfor %}
 
     <h2>Find a meeting</h2>
     <p>Search <a href="{% url 'support_services:meeting_list' %}">in-person meetings near you</a> or browse <a href="{% url 'core:online_aa_meetings' %}">online AA meetings</a> happening today.</p>
