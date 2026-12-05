@@ -4,7 +4,8 @@ from datetime import datetime, time, timezone as dt_timezone
 from django.test import TestCase
 
 from apps.support_services.hubs import (
-    MIN_MEETINGS_FOR_HUB, city_slug, hub_cities, hub_states, resolve_city,
+    MIN_MEETINGS_FOR_HUB, city_slug, hub_cities, hub_states, nearby_cities,
+    resolve_city,
 )
 from apps.support_services.models import Meeting
 
@@ -242,3 +243,49 @@ class HubSitemapTests(TestCase):
     def test_below_threshold_city_is_not_listed(self):
         xml = self.client.get('/sitemap.xml').content.decode()
         self.assertNotIn('/support/meetings/tx/weimar/', xml)
+
+
+class NearbyCitiesTests(TestCase):
+    """City pages link to their closest neighbours (internal-linking pass,
+    Dec 2026) so they aren't reachable only from their state page."""
+
+    def setUp(self):
+        # Chula Vista is ~8 mi from San Diego, ~90 from Costa Mesa.
+        make_meetings('Chula Vista', 'CA', 3, latitude=32.64, longitude=-117.08)
+        make_meetings('San Diego', 'CA', 3, latitude=32.72, longitude=-117.16)
+        make_meetings('Costa Mesa', 'CA', 5, latitude=33.64, longitude=-117.92)
+        make_meetings('Fresno', 'CA', 4)                      # no coordinates
+        make_meetings('Houston', 'TX', 3, latitude=29.76, longitude=-95.37)
+
+    def test_closest_first_then_no_coordinates(self):
+        names = [c['city'] for c in nearby_cities('CA', 'Chula Vista')]
+        self.assertEqual(names, ['San Diego', 'Costa Mesa', 'Fresno'])
+
+    def test_excludes_self_and_other_states(self):
+        names = [c['city'] for c in nearby_cities('CA', 'Chula Vista')]
+        self.assertNotIn('Chula Vista', names)
+        self.assertNotIn('Houston', names)
+
+    def test_limit(self):
+        self.assertEqual(len(nearby_cities('CA', 'Chula Vista', limit=1)), 1)
+
+    def test_only_city_in_state_gets_none(self):
+        self.assertEqual(nearby_cities('TX', 'Houston'), [])
+
+
+@override_settings(PREPEND_WWW=False, SECURE_SSL_REDIRECT=False)
+class CityHubNearbyLinksTests(TestCase):
+    def test_city_page_links_its_neighbours(self):
+        make_meetings('Chula Vista', 'CA', 3, latitude=32.64, longitude=-117.08)
+        make_meetings('San Diego', 'CA', 3, latitude=32.72, longitude=-117.16)
+        resp = self.client.get(reverse('support_services:city_hub',
+                                       kwargs={'state': 'ca', 'city_slug': 'chula-vista'}))
+        self.assertContains(resp, 'Nearby cities')
+        self.assertContains(resp, 'href="/support/meetings/ca/san-diego/"')
+        self.assertContains(resp, 'AA meetings in San Diego</a>')
+
+    def test_no_row_when_city_has_no_neighbours(self):
+        make_meetings('Houston', 'TX', 3)
+        resp = self.client.get(reverse('support_services:city_hub',
+                                       kwargs={'state': 'tx', 'city_slug': 'houston'}))
+        self.assertNotContains(resp, 'Nearby cities')

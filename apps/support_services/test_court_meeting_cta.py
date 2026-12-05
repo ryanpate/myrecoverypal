@@ -146,3 +146,30 @@ class AttendancePrefillTests(TestCase):
         self.assertEqual(resp.status_code, 302)
         att = self.user.meeting_attendances.get()
         self.assertEqual(att.meeting, meeting)
+
+
+@override_settings(PREPEND_WWW=False, SECURE_SSL_REDIRECT=False)
+class CourtMeetingCtaLinkTextTests(TestCase):
+    """Link text on the anonymous CTA is the search each target ranks for
+    (internal-linking pass, Dec 2026), not "How it works"."""
+
+    def test_links_use_descriptive_text(self):
+        resp = self.client.get(_meeting().get_absolute_url())
+        self.assertContains(resp, 'Court-ordered meeting tracker</a>')
+        self.assertContains(resp, 'Free AA attendance sheet for court</a>')
+        self.assertNotContains(resp, '>How it works</a>')
+        self.assertNotContains(resp, '>Free printable sheet</a>')
+
+    def test_online_meeting_links_to_online_proof_page(self):
+        resp = self.client.get(_meeting(attendance_option='online').get_absolute_url())
+        self.assertContains(resp, reverse('core:online_meeting_proof'))
+
+    def test_hybrid_meeting_links_to_online_proof_page(self):
+        resp = self.client.get(_meeting(attendance_option='hybrid').get_absolute_url())
+        self.assertContains(resp, reverse('core:online_meeting_proof'))
+
+    def test_in_person_meeting_does_not(self):
+        resp = self.client.get(_meeting(
+            attendance_option='in_person', conference_url='',
+            city='Austin', state='TX', address='1 Main St').get_absolute_url())
+        self.assertNotContains(resp, reverse('core:online_meeting_proof'))

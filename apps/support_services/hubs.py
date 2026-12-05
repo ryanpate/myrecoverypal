@@ -107,6 +107,43 @@ def hub_states(program='AA'):
     return sorted(by_state.values(), key=lambda s: (-s['count'], s['state']))
 
 
+def nearby_cities(state, city, program='AA', limit=6):
+    """Other hub cities in the same state, closest first.
+
+    City pages were reached only through their state page; linking each to
+    its neighbours gives them more than one way in. Distance is between the
+    average coordinates of each city's meetings. Cities with no coordinates
+    sort last, biggest first, so the row is never empty when the state has
+    other hubs.
+    """
+    from math import atan2, cos, radians, sin, sqrt
+
+    from django.db.models import Avg
+
+    others = [c for c in hub_cities(state, program) if c['city'] != city]
+    if not others:
+        return []
+    centres = {
+        r['city']: (r['lat'], r['lng'])
+        for r in _base_qs(program).filter(state__iexact=state)
+        .exclude(latitude=None).exclude(longitude=None)
+        .values('city').annotate(lat=Avg('latitude'), lng=Avg('longitude'))
+    }
+    here = centres.get(city)
+
+    def miles(c):
+        there = centres.get(c['city'])
+        if not here or not there:
+            return float('inf')
+        la1, lo1, la2, lo2 = (radians(float(v)) for v in (*here, *there))
+        a = sin((la2 - la1) / 2) ** 2 + cos(la1) * cos(la2) * sin((lo2 - lo1) / 2) ** 2
+        return 3959 * 2 * atan2(sqrt(a), sqrt(1 - a))
+
+    # hub_cities is already biggest-first and sorted() is stable, so ties
+    # (including "no coordinates") keep that order.
+    return sorted(others, key=miles)[:limit]
+
+
 def resolve_city(state, slug, program='AA'):
     """Stored city name for a slug within a state, or None.
 

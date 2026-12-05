@@ -42,8 +42,12 @@ Court Compliance CTA for a single meeting page.
             <strong>Court-ordered to attend meetings?</strong>
             Log this meeting free, have the chair confirm it, and get a verified
             PDF for your probation officer when you need one.
-            <a href="{% url 'core:court_ordered_meeting_tracker' %}" style="color:#fff;">How it works</a>
-            &middot; <a href="{% url 'core:court_attendance_sheet' %}" style="color:#fff;">Free printable sheet</a>
+            {# Link text is the search each target page ranks for (Search Console, Dec 2026). #}
+            <a href="{% url 'core:court_ordered_meeting_tracker' %}" style="color:#fff;">Court-ordered meeting tracker</a>
+            &middot; <a href="{% url 'core:court_attendance_sheet' %}" style="color:#fff;">Free AA attendance sheet for court</a>
+            {% if meeting.attendance_option != 'in_person' %}
+            &middot; <a href="{% url 'core:online_meeting_proof' %}" style="color:#fff;">Proof of attendance for online meetings</a>
+            {% endif %}
         </span>
         {% url 'accounts:court_attendance_create' as attendance_url %}
         <a class="court-meeting-cta-btn"
