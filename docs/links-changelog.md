@@ -2,9 +2,17 @@
 
 Every internal-link change made from an internal-linking pass, with how to undo it. Newest first.
 
+## 2026-12-05 (part 14): commit 4f5c84fa (branch `claude/sober-grid-coach-fix`)
+
+Sober Grid alternative page, follow-up to part 5: the AI coach was listed as Premium-only (free members get 3 messages a day). Ryan asked for the page to be fixed again. **Not deployed.**
+
+| # | Where | Before | After | Target | Undo |
+|---|---|---|---|---|---|
+| 1 | `sober_grid_alternative.html`, feature table | "AI Recovery Coach" (no link) | "AI recovery coach" linked | `/ai-recovery-coach/` | revert 4f5c84fa |
+
 ## 2026-12-05 (part 13): commit 82943db2 (branch `claude/meetings-hub-fix`)
 
-Meetings hub (`/support/meetings/`): city links added, state links renamed, H1 and title aligned, FAQ added (optimize-existing-page skill, plus the "Meetings hub links no city pages" structural fix from `docs/internal-linking-2026-12-05.md`). Ryan asked for the page to be fixed. **Not deployed.**
+Meetings hub (`/support/meetings/`): city links added, state links renamed, H1 and title aligned, FAQ added (optimize-existing-page skill, plus the "Meetings hub links no city pages" structural fix from `docs/internal-linking-2026-12-05.md`). Ryan asked for the page to be fixed. **Live 2026-12-05** (merged in #286, c377a87c; checked on the live site: the 12 cities are Las Vegas, New York, Houston, Phoenix, San Diego, San Antonio, Tucson, Omaha, Seattle, Brooklyn, Columbus, Minneapolis, all 200).
 
 | # | Where | Before | After | Target | Undo |
 |---|---|---|---|---|---|
