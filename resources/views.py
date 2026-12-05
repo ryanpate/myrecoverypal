@@ -86,6 +86,14 @@ class ResourceListView(ListView):
                 featured=True
             ).select_related('category', 'resource_type')[:3]
 
+            # Every guide, linked straight from the hub. They were reachable
+            # only through category pages (3-4 clicks from home) and Google
+            # left most of them "Crawled - currently not indexed". Same
+            # filter as ResourceSitemap, so the hub and sitemap agree.
+            context['all_guides'] = Resource.objects.filter(
+                is_active=True
+            ).only('title', 'slug').order_by('title')
+
             from .audio_views import active_tracks
             from .program_views import program_cards
             from .programs import PROGRAMS
