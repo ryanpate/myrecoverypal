@@ -46,7 +46,7 @@
       "name": "How does the court verify AA meeting attendance?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Courts traditionally verify AA or NA attendance with a paper card signed by the meeting chair, which your probation officer reviews. Increasingly, courts and POs also accept digital attendance logs. MyRecoveryPal generates a PDF attendance report with a tamper-evident SHA-256 fingerprint and a public verification URL, so a probation officer can independently confirm the report hasn't been altered. Always confirm with your PO which formats your court accepts."
+        "text": "Courts traditionally verify AA or NA attendance with a paper card signed by the meeting chair, which your probation officer reviews at check-ins. Some courts and POs also accept digital attendance logs. MyRecoveryPal generates a PDF attendance report with a tamper-evident SHA-256 fingerprint and a public verification link, so your probation officer can confirm the report hasn't been altered — something a paper card can't offer. Always confirm with your PO which formats your court accepts."
       }
     },
     {
@@ -54,7 +54,7 @@
       "name": "Does this work for DUI classes and drug court programs?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. The report covers any date range, so it works for a 90-day DUI meeting requirement, a multi-year drug court program, or family court orders. DUI education classes issue their own completion certificates — MyRecoveryPal documents the recovery-meeting attendance portion of your requirements (AA, NA, SMART, and other programs)."
+        "text": "Yes. The report covers any date range, so it works for a 90-day DUI meeting requirement, a multi-year drug court program, or family court orders. Note that DUI education classes (state-certified programs) issue their own completion certificates — MyRecoveryPal documents the recovery-meeting attendance portion of your requirements (AA, NA, SMART, and other programs)."
       }
     },
     {
@@ -62,7 +62,7 @@
       "name": "Will my court accept a PDF report instead of a signed paper card?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Many courts and probation officers accept digital documentation, but not all, and some issue their own form. Check your court order or ask your probation officer before you rely on it. The tamper-evident fingerprint and verification URL let a probation officer confirm the report has not been altered. Self-reported entries are clearly flagged in the report."
+        "text": "Some courts and probation officers accept digital documentation, but not all, and some issue their own form. Check your court order or ask your probation officer before you rely on it. The tamper-evident fingerprint and verification URL let a probation officer confirm the report has not been altered. Self-reported entries are clearly flagged in the report."
       }
     },
     {
@@ -70,7 +70,7 @@
       "name": "What if my court requires meeting chair signatures?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "At the meeting, you show a one-time QR code and the chair or secretary confirms it on their own phone. The report marks that meeting Chair-confirmed with their name and the time. If your court specifically requires an ink signature, keep a paper card alongside this and use MyRecoveryPal for the cumulative, verifiable report."
+        "text": "At the meeting, you show a one-time QR code and the chair or secretary confirms it on their own phone. The report marks that meeting “Chair-confirmed” with their name and the time; everything else is labeled “Self-reported”. You can’t confirm your own attendance, and editing an entry afterwards removes its confirmation. If your court specifically requires an ink signature, keep a paper card alongside this and use MyRecoveryPal for the cumulative, verifiable report."
       }
     },
     {
@@ -87,6 +87,14 @@
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "No. This is a record-keeping tool, and self-reported entries are clearly flagged. Give your court an honest record."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How is my information protected?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Your case number and probation officer's email are visible only to you and (when you choose) the people you email reports to. The public verify page intentionally does not show your name, case number, or any personal information — only that a report with that fingerprint exists."
       }
     }
   ]
@@ -131,20 +139,20 @@
     <h3>The Fields Courts Expect</h3>
     <p>Reports include defendant name, case number, court, judge, meeting date/time/address/type, and signed attestation block. Same fields courts already expect on paper attendance cards. Requirements differ, so check with your probation officer which format they accept.</p>
     <h3>Tamper-Evident Fingerprint</h3>
-    <p>Every PDF includes a SHA-256 fingerprint. Courts can paste the fingerprint at <strong>myrecoverypal.com/verify/court/</strong> to confirm the document hasn't been edited. (<a href="{% url 'core:for_probation_officers' %}">Verification guide for probation officers</a>)</p>
+    <p>Every PDF includes a SHA-256 fingerprint and prints its own verification link, <strong>myrecoverypal.com/verify/court/</strong> followed by the first characters of the fingerprint. Opening that link shows the report's period, meeting count and the date it was generated, so a court can confirm the document hasn't been edited. (<a href="{% url 'core:for_probation_officers' %}">Verification guide for probation officers</a>)</p>
     <h3>All Recovery Programs</h3>
     <p>Tracks AA, NA, CA, SMART Recovery, Refuge Recovery, LifeRing, and secular meetings. If a 12-step program isn't for you, ask your probation officer which programs count toward your requirement.</p>
     <h3>Direct Email to PO &mdash; or Fully Automatic</h3>
-    <p>One click sends the PDF straight to your probation officer's inbox, with the verification link in the body. Or turn on auto-send and last month's report goes out on the 1st, every month, without you lifting a finger.</p>
+    <p>One click sends the PDF straight to your probation officer's inbox, with the verification link in the body. On the Court Compliance plan you can also turn on auto-send, and last month's report goes to your PO on the 1st of every month.</p>
     <h3>Weekly Progress Dashboard + Reminders</h3>
-    <p>See at a glance whether you're on pace for the week. If your court requires 3 meetings per week, you'll get an evening reminder when you're behind &mdash; before Sunday night, not after.</p>
+    <p>See at a glance whether you're on pace for the week. Enter your weekly requirement (say, 3 meetings) and you'll get an evening app notification on days you're behind and haven't logged a meeting &mdash; before Sunday night, not after.</p>
 
     <h2>Pay only for what your court needs</h2>
     <div class="cmt-plans">
         <div>
             <h3>Log meetings</h3>
             <p class="cmt-price">Free</p>
-            <p>Unlimited meeting logs and chair QR confirmations. Your weekly pace at a glance, and an evening reminder when you're behind.</p>
+            <p>Unlimited meeting logs and chair QR confirmations. Your weekly pace at a glance, and an evening reminder when you're behind while you're still logging meetings.</p>
         </div>
         <div class="cmt-plan-main">
             <h3>One verified report</h3>
@@ -154,7 +162,8 @@
         <div>
             <h3>Court Compliance</h3>
             <p class="cmt-price">${% firstof court_monthly_plan.price|floatformat:2 '29.99' %}<span>/mo</span></p>
-            <p>Unlimited reports, automatic monthly report to your PO, plus everything in Premium.</p>
+            {% if court_yearly_plan %}<p>or ${{ court_yearly_plan.price|floatformat:2 }} a year</p>{% endif %}
+            <p>Unlimited reports, automatic monthly report to your PO, plus everything in Premium. Cancel anytime.</p>
             <a href="{% url 'accounts:pricing' %}">See the plan &rarr;</a>
         </div>
     </div>
@@ -170,9 +179,8 @@
     <p>
         A MyRecoveryPal attendance report covers all three in one PDF: every logged meeting with full details,
         a summary against your court's weekly requirement, and a SHA-256 fingerprint printed on the document
-        that your PO can check at our public verification page in ten seconds. Self-reported entries are
-        clearly flagged as such — the report never overstates what it can prove, which is exactly why POs can
-        take it seriously.
+        that your PO can check on our public verification page. Self-reported entries are
+        clearly flagged as such, so the report never claims more than it can prove.
     </p>
     <p>
         Prefer paper, or need a backup? Download our <a href="{% url 'core:court_attendance_sheet' %}">free printable
@@ -194,7 +202,7 @@
     <h2>Frequently Asked Questions</h2>
     <details>
         <summary>How does the court verify AA meeting attendance?</summary>
-        <p>Courts traditionally verify AA or NA attendance with a paper card signed by the meeting chair, which your probation officer reviews at check-ins. Increasingly, courts and POs also accept digital attendance logs. MyRecoveryPal generates a PDF attendance report with a tamper-evident SHA-256 fingerprint and a public verification URL, so your probation officer can independently confirm the report hasn't been altered &mdash; something a paper card can't offer. Always confirm with your PO which formats your court accepts.</p>
+        <p>Courts traditionally verify AA or NA attendance with a paper card signed by the meeting chair, which your probation officer reviews at check-ins. Some courts and POs also accept digital attendance logs. MyRecoveryPal generates a PDF attendance report with a tamper-evident SHA-256 fingerprint and a public verification link, so your probation officer can confirm the report hasn't been altered &mdash; something a paper card can't offer. Always confirm with your PO which formats your court accepts.</p>
     </details>
 
     <details>
@@ -204,7 +212,7 @@
 
     <details>
         <summary>Will my court accept a PDF report instead of a signed paper card?</summary>
-        <p>Many courts and probation officers accept digital documentation, but not all, and some issue their own form. Check your court order or ask your probation officer before you rely on it. The tamper-evident fingerprint and verification URL let a probation officer confirm the report has not been altered. Self-reported entries are clearly flagged in the report.</p>
+        <p>Some courts and probation officers accept digital documentation, but not all, and some issue their own form. Check your court order or ask your probation officer before you rely on it. The tamper-evident fingerprint and verification URL let a probation officer confirm the report has not been altered. Self-reported entries are clearly flagged in the report.</p>
     </details>
 
     <details>
