@@ -1,13 +1,13 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Free Alcohol Recovery App (2026): Sobriety Tracker & Support{% endblock %}
-{% block meta_description %}Free alcohol recovery app with sobriety tracking, peer support, and a growing recovery community. Celebrate milestones together. Join MyRecoveryPal today.{% endblock %}
-{% block meta_keywords %}alcohol recovery app, sobriety tracker app, stop drinking app, alcohol addiction app, sober app, quit drinking app, alcohol free tracker, sobriety counter app, alcohol recovery community, sober living app, free sobriety app{% endblock %}
-{% block og_title %}Free Alcohol Recovery App 2026 - Sobriety Tracker & Support Community | MyRecoveryPal{% endblock %}
-{% block og_description %}Free alcohol recovery app with sobriety tracking, peer support, and a growing recovery community. Celebrate milestones together. Join MyRecoveryPal today.{% endblock %}
-{% block twitter_title %}Free Alcohol Recovery App 2026 - Sobriety Tracker & Support Community | MyRecoveryPal{% endblock %}
-{% block twitter_description %}Free alcohol recovery app with sobriety tracking, peer support, and a growing recovery community. Celebrate milestones together. Join MyRecoveryPal today.{% endblock %}
+{% block title %}Sobriety Calculator App for Alcohol Recovery: Free on iPhone & Web{% endblock %}
+{% block meta_description %}A free sobriety calculator app for alcohol recovery: count your days sober, mark milestones, check in daily and talk to people who get it. On iPhone and any web browser.{% endblock %}
+{% block meta_keywords %}sobriety calculator app, alcohol recovery app, sobriety tracker app, sobriety counter app, free sobriety app, quit drinking app, sober app{% endblock %}
+{% block og_title %}Sobriety Calculator App for Alcohol Recovery: Free on iPhone & Web{% endblock %}
+{% block og_description %}A free sobriety calculator app for alcohol recovery: count your days sober, mark milestones, check in daily and talk to people who get it. On iPhone and any web browser.{% endblock %}
+{% block twitter_title %}Sobriety Calculator App for Alcohol Recovery: Free on iPhone & Web{% endblock %}
+{% block twitter_description %}A free sobriety calculator app for alcohol recovery: count your days sober, mark milestones, check in daily and talk to people who get it. On iPhone and any web browser.{% endblock %}
 
 {% block canonical_url %}https://www.myrecoverypal.com/alcohol-recovery-app/{% endblock %}
 
@@ -16,8 +16,8 @@
 {
   "@context": "https://schema.org",
   "@type": "WebPage",
-  "name": "Free Alcohol Recovery App 2026 - MyRecoveryPal",
-  "description": "MyRecoveryPal is the free alcohol recovery app with sobriety tracking, peer support, and community features to help you stay sober.",
+  "name": "Sobriety Calculator App for Alcohol Recovery: Free on iPhone & Web",
+  "description": "A free sobriety calculator app for alcohol recovery: count your days sober, mark milestones, check in daily and talk to people who get it. On iPhone and any web browser.",
   "url": "https://www.myrecoverypal.com/alcohol-recovery-app/",
   "mainEntity": {
     "@type": "SoftwareApplication",
@@ -51,54 +51,7 @@
   }
 }
 </script>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "What is the best free alcohol recovery app?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "MyRecoveryPal is a free-to-join alcohol recovery app that combines sobriety tracking with peer support. Unlike simple day counters, it offers a full social network with a community feed, messaging, and milestone celebrations. Core features are free, with optional Premium for advanced tools."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "How do alcohol recovery apps help with sobriety?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Recovery apps help by tracking your progress, providing daily accountability, connecting you with others in recovery, and celebrating your milestones. Support from other people is what MyRecoveryPal focuses on."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Is MyRecoveryPal free to use?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "MyRecoveryPal is free to join. The sobriety counter, daily pledge and check-ins, social feed, private journal and meeting finder are all free. Premium ($9.99/month) adds streak protection, your mood and craving insights with a weekly recap, and the AI Recovery Coach."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Can I stay anonymous on MyRecoveryPal?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes. You control your profile privacy and share only what you're comfortable with, and your journal is always private."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "How is MyRecoveryPal different from I Am Sober or similar apps?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "While tracking apps focus mainly on counting sober days, MyRecoveryPal is a complete social network for recovery. You can follow people, send messages, find a Recovery Pal, and build real relationships—not just track numbers."
-      }
-    }
-  ]
-}
-</script>
+<script type="application/ld+json">{{ faq_schema|safe }}</script>
 {% endblock %}
 
 {% block extra_css %}
@@ -108,15 +61,16 @@
 {% block content %}
 <!-- Hero Section -->
 <section class="ar-hero">
-    <h1>Free Alcohol Recovery App: Sobriety Tracker and Support</h1>
-    <p>More than a sobriety counter. MyRecoveryPal is a growing community of people helping each other stay sober—one day at a time. Be one of the first to join.</p>
+    <h1>A Free Sobriety Calculator App for Alcohol Recovery</h1>
+    <p>Count your days sober, mark every milestone and check in each day, alongside a growing community of people helping each other stay sober. Free on iPhone and in any web browser.</p>
     <a href="{% url 'accounts:register' %}" class="cta-button">Start Your Sober Journey Free</a>
+    <p style="margin-top: 1rem;"><a href="{% url 'core:get_app' %}" style="color: inherit; text-decoration: underline;">Get the iPhone app</a> &middot; <a href="{% url 'core:sobriety_calculator' %}" style="color: inherit; text-decoration: underline;">Try the sobriety calculator, no signup</a></p>
 </section>
 
 <!-- Features Section -->
 <section class="features-section">
     <h2>Everything You Need to Stay Sober</h2>
-    <p class="subtitle">Built by people in recovery, for people in recovery</p>
+    <p class="subtitle">A day counter, a daily routine and people to lean on</p>
     <div class="features-grid">
         <div class="feature-card">
             <h3>Sobriety Day Counter</h3>
@@ -135,8 +89,8 @@
             <p>Find AA meetings near you or online, with times and locations updated weekly.</p>
         </div>
         <div class="feature-card">
-            <h3>Recovery Pal Matching</h3>
-            <p>Get matched with an accountability partner. Someone who checks on you during tough moments.</p>
+            <h3>Recovery Pals</h3>
+            <p>Ask another member to be your Recovery Pal: an accountability partner you check in with during tough moments.</p>
         </div>
         <div class="feature-card">
             <h3>Private Recovery Journal</h3>
@@ -154,8 +108,8 @@
         <h3>More Than a Simple Sobriety Counter</h3>
         <p>Counting sober days matters, but most people find it easier to stay sober with other people around them. MyRecoveryPal combines day tracking with a social network built for the recovery community.</p>
 
-        <h3>How Your Brain Heals in Alcohol Recovery</h3>
-        <p>One of the most powerful things you can understand about sobriety is what's happening to your brain's reward system. Alcohol floods the brain's dopamine pathways for years—and recovery is the slow, steady process of those pathways returning to normal. This is why cravings fade over time and why early recovery feels hard even when nothing externally is wrong. Our guide on <a href="/blog/post/dopamine-detox-addiction-recovery/">dopamine detox and addiction recovery</a> explains the brain science in plain language, so you know what to expect and why staying sober gets easier.</p>
+        <h3>Understanding Cravings in Early Recovery</h3>
+        <p>Early recovery can feel hard even when nothing around you is wrong, and it helps to know why. Our guide on <a href="/blog/post/dopamine-detox-addiction-recovery/">dopamine detox and addiction recovery</a> explains the brain science in plain language. When a craving hits, <a href="{% url 'core:craving_sos' %}">Craving SOS</a> has breathing and grounding tools you can open without an account.</p>
 
         <h3>Features That Support Lasting Sobriety</h3>
         <ul>
@@ -163,12 +117,13 @@
             <li><strong>Daily Check-ins:</strong> Log your mood, cravings, and gratitude each day. Spot patterns and celebrate your growth.</li>
             <li><strong>Peer Support:</strong> Connect with others who truly understand. Share your struggles, celebrate your wins, and never feel alone.</li>
             <li><strong>Meeting Finder:</strong> Find <a href="{% url 'support_services:meeting_list' %}">AA meetings near you or online</a>, updated weekly.</li>
-            <li><strong>Recovery Pals:</strong> Get matched with an accountability partner for those tough moments.</li>
+            <li><strong>Recovery Pals:</strong> Ask another member to be your accountability partner for those tough moments.</li>
+            <li><strong>AI coach:</strong> Message <a href="{% url 'core:ai_recovery_coach' %}">Anchor, the AI recovery coach</a>, about cravings and hard days. 3 messages a day free.</li>
             <li><strong>Private Journal:</strong> Process your thoughts and feelings in a completely private space.</li>
         </ul>
 
-        <h3>Free to Join, With Optional Premium</h3>
-        <p>We believe that financial situation should never be a barrier to recovery support. MyRecoveryPal's core features are free—no credit card required. For those who want more, our optional Premium plan ($9.99/month) unlocks advanced analytics, the AI Recovery Coach, and more.</p>
+        <h3>How Much Does It Cost?</h3>
+        <p>The sobriety counter, daily check-ins, community, meeting finder, Craving SOS and 3 AI coach messages a day are free, with no credit card required. Premium is $9.99 a month or $59.99 a year, with a 7-day free trial. It adds streak protection, mood and craving insights, every guided program and 20 AI coach messages a day. <a href="{% url 'accounts:pricing' %}">Compare the plans</a>.</p>
     </div>
 </section>
 
@@ -186,7 +141,7 @@
         </div>
         <div class="testimonial-card">
             <h3 style="color: var(--brand-text, #1e4d8b); margin-bottom: 0.5rem;">Free to Join</h3>
-            <p style="font-style: normal;">Core features are free with no credit card required. Optional Premium ($9.99/mo) for advanced tools. Recovery support should be accessible to everyone.</p>
+            <p style="font-style: normal;">Core features are free with no credit card required. Optional Premium ($9.99/mo) adds more programs, insights and coach messages.</p>
         </div>
     </div>
 </section>
@@ -195,26 +150,12 @@
 <section class="faq-section">
     <h2>Frequently Asked Questions</h2>
     <div class="faq-container">
+        {% for q, a in faqs %}
         <div class="faq-item">
-            <h3>What is the best free alcohol recovery app?</h3>
-            <p>MyRecoveryPal is a free-to-join alcohol recovery app that combines sobriety tracking with peer support. Unlike simple day counters, it offers a full social network with a community feed, messaging, and milestone celebrations. Core features are free, with optional Premium for advanced tools.</p>
+            <h3>{{ q }}</h3>
+            <p>{{ a|safe }}</p>
         </div>
-        <div class="faq-item">
-            <h3>How do alcohol recovery apps help with sobriety?</h3>
-            <p>Recovery apps help by tracking your progress, providing daily accountability, connecting you with others in recovery, and celebrating your milestones. Support from other people is what MyRecoveryPal focuses on.</p>
-        </div>
-        <div class="faq-item">
-            <h3>Is MyRecoveryPal free to use?</h3>
-            <p>MyRecoveryPal is free to join. The sobriety counter, daily pledge and check-ins, social feed, private journal and meeting finder are all free. Premium ($9.99/month) adds streak protection, your mood and craving insights with a weekly recap, and the AI Recovery Coach.</p>
-        </div>
-        <div class="faq-item">
-            <h3>Can I stay anonymous on MyRecoveryPal?</h3>
-            <p>Yes. You control your profile privacy and share only what you're comfortable with, and your journal is always private.</p>
-        </div>
-        <div class="faq-item">
-            <h3>How is MyRecoveryPal different from I Am Sober or similar apps?</h3>
-            <p>While tracking apps focus mainly on counting sober days, MyRecoveryPal is a complete social network for recovery. You can follow people, send messages, find a Recovery Pal, and build real relationships—not just track numbers.</p>
-        </div>
+        {% endfor %}
     </div>
 </section>
 
@@ -236,6 +177,6 @@
     <h2>Ready to Start Your Alcohol-Free Journey?</h2>
     <p>Join a growing community of people finding support, accountability, and hope on MyRecoveryPal.</p>
     <a href="{% url 'accounts:register' %}" class="cta-button">Join Free Today</a>
-    <p class="subtext">No credit card required. Takes 30 seconds to sign up.</p>
+    <p class="subtext">No credit card required.</p>
 </section>
 {% endblock %}
