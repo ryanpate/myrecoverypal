@@ -355,6 +355,32 @@ class CleanTimeCalculatorView(DryJanuaryBannerMixin, TemplateView):
     recovery timeline — distinct enough to avoid duplicate-content overlap."""
     template_name = 'core/clean_time_calculator.html'
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['faqs'] = CLEAN_TIME_FAQS
+        context['faq_schema'] = faq_schema_json(CLEAN_TIME_FAQS)
+        return context
+
+
+# One list feeds the visible FAQ and the FAQPage markup. Questions are plain
+# text (no HTML entities); answers may hold links.
+CLEAN_TIME_FAQS = [
+    ('What is clean time?',
+     "Clean time is the continuous length of time you've gone without using drugs or alcohol. In Narcotics Anonymous it's counted from your clean date, usually the day after you last used, and members celebrate milestones with key tags at meetings."),
+    ('What are the NA key tag colors and milestones?',
+     'White (welcome, or the desire to stop), orange (30 days), green (60 days), red (90 days), blue (6 months), yellow (9 months), glow-in-the-dark (1 year), gray (18 months) and black (multiple years). Each is given out at a meeting to mark that milestone.'),
+    ('Do I reset my clean time after a relapse?',
+     "In NA, clean time is continuous, so most members reset their clean date after a relapse and start counting again. A relapse doesn't erase the recovery skills you've built or the healing your body has done. Many people with long-term recovery relapsed along the way."),
+    ("What's the difference between clean time and sober time?",
+     'They measure the same thing: continuous time in recovery. Clean time is NA\'s term, for time off all drugs; sobriety is more common in AA, for time off alcohol. If you prefer the AA framing, the <a href="/sobriety-calculator/">sobriety calculator</a> does the same count.'),
+    ('Does this calculator work for any program?',
+     'Yes. Clean time is NA language, but it works for any path: NA, AA, Cocaine Anonymous, SMART Recovery or recovery on your own. Enter the day you stopped using.'),
+    ('Is there a clean time calculator app?',
+     'Yes. MyRecoveryPal has a free iPhone app that keeps your clean time counting, with a daily check-in and milestone reminders. There is no Android app yet, but this page and the rest of the site work in any phone browser. <a href="/get-app/">Get the iPhone app</a>.'),
+    ('Is this clean time calculator free and private?',
+     "Yes. It's free with no signup, and your clean date stays in your browser unless you choose to send it: it only goes to our servers if you ask for milestone emails or create a free MyRecoveryPal account to save it."),
+]
+
 
 class OnlineAAMeetingsView(TemplateView):
     """SEO landing page targeting "online AA meetings" queries.

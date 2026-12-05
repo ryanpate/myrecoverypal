@@ -35,62 +35,7 @@
   ]
 }
 </script>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "What is clean time?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Clean time is the continuous length of time you've gone without using drugs or alcohol. In Narcotics Anonymous it's counted from your clean date, usually the day after you last used, and members celebrate milestones with key tags at meetings."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "What are the NA key tag colors and milestones?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "White (welcome, or the desire to stop), orange (30 days), green (60 days), red (90 days), blue (6 months), yellow (9 months), glow-in-the-dark (1 year), gray (18 months) and black (multiple years). Each is given out at a meeting to mark that milestone."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Do I reset my clean time after a relapse?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "In NA, clean time is continuous, so most members reset their clean date after a relapse and start counting again. A relapse doesn't erase the recovery skills you've built or the healing your body has done. Many people with long-term recovery relapsed along the way."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "What's the difference between clean time and sober time?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "They measure the same thing: continuous time in recovery. Clean time is NA's term, for time off all drugs; sobriety is more common in AA, for time off alcohol. If you prefer the AA framing, the sobriety calculator does the same count."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Does this calculator work for any program?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes. Clean time is NA language, but it works for any path: NA, AA, Cocaine Anonymous, SMART Recovery or recovery on your own. Enter the day you stopped using."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Is this clean time calculator free and private?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes. It's free with no signup, and your clean date stays in your browser unless you choose to send it: it only goes to our servers if you ask for milestone emails or create a free MyRecoveryPal account to save it."
-      }
-    }
-  ]
-}
-</script>
+<script type="application/ld+json">{{ faq_schema|safe }}</script>
 {% endblock %}
 
 {% block extra_css %}
@@ -222,7 +167,7 @@
         <p>Your clean date is the day your continuous clean time starts, usually the day after you last used. If you last used on March 3, your clean date is March 4. Some people count from their last use of any mood-altering substance; choose the date that's honest and meaningful to your recovery.</p>
 
         <h2>NA key tags and clean time milestones</h2>
-        <p>Narcotics Anonymous celebrates clean time with colored key tags given out at meetings. The calculator tracks them for you:</p>
+        <p>Narcotics Anonymous celebrates clean time with colored key tags given out at meetings (<a href="{% url 'support_services:na_home' %}">find an NA meeting</a>). The calculator tracks them for you:</p>
         <ul>
             <li><strong>White:</strong> welcome, and your first day clean.</li>
             <li><strong>Orange (30 days):</strong> your first month.</li>
@@ -254,30 +199,12 @@
 <section class="faq-section">
     <h2>Frequently Asked Questions</h2>
     <div class="faq-container">
+        {% for q, a in faqs %}
         <div class="faq-item">
-            <h3>What is clean time?</h3>
-            <p>Clean time is the continuous length of time you've gone without using drugs or alcohol. In Narcotics Anonymous it's counted from your clean date, usually the day after you last used, and members celebrate milestones with key tags at meetings.</p>
+            <h3>{{ q }}</h3>
+            <p>{{ a|safe }}</p>
         </div>
-        <div class="faq-item">
-            <h3>What are the NA key tag colors and milestones?</h3>
-            <p>White (welcome, or the desire to stop), orange (30 days), green (60 days), red (90 days), blue (6 months), yellow (9 months), glow-in-the-dark (1 year), gray (18 months) and black (multiple years). Each is given out at a meeting to mark that milestone.</p>
-        </div>
-        <div class="faq-item">
-            <h3>Do I reset my clean time after a relapse?</h3>
-            <p>In NA, clean time is continuous, so most members reset their clean date after a relapse and start counting again. A relapse doesn't erase the recovery skills you've built or the healing your body has done. Many people with long-term recovery relapsed along the way.</p>
-        </div>
-        <div class="faq-item">
-            <h3>What's the difference between clean time and sober time?</h3>
-            <p>They measure the same thing: continuous time in recovery. Clean time is NA's term, for time off all drugs; sobriety is more common in AA, for time off alcohol. If you prefer the AA framing, the <a href="{% url 'core:sobriety_calculator' %}">sobriety calculator</a> does the same count.</p>
-        </div>
-        <div class="faq-item">
-            <h3>Does this calculator work for any program?</h3>
-            <p>Yes. Clean time is NA language, but it works for any path: NA, AA, Cocaine Anonymous, SMART Recovery or recovery on your own. Enter the day you stopped using.</p>
-        </div>
-        <div class="faq-item">
-            <h3>Is this clean time calculator free and private?</h3>
-            <p>Yes. It's free with no signup, and your clean date stays in your browser unless you choose to send it: it only goes to our servers if you ask for milestone emails or create a free MyRecoveryPal account to save it.</p>
-        </div>
+        {% endfor %}
     </div>
 </section>
 
@@ -319,13 +246,13 @@ document.addEventListener('DOMContentLoaded', function() {
     dateInput.max = localISO(today);
 
     const milestones = [
-        { days: 1, label: '1 Day' },
+        { days: 1, label: '1 Day (White)' },
         { days: 30, label: '30 Days (Orange)' },
         { days: 60, label: '60 Days (Green)' },
         { days: 90, label: '90 Days (Red)' },
         { days: 180, label: '6 Months (Blue)' },
         { days: 270, label: '9 Months (Yellow)' },
-        { days: 365, label: '1 Year (Moonstone)' },
+        { days: 365, label: '1 Year (Glow-in-the-dark)' },
         { days: 547, label: '18 Months (Gray)' },
         { days: 730, label: '2 Years (Black)' },
         { days: 1825, label: '5 Years' }

@@ -2,9 +2,18 @@
 
 Every internal-link change made from an internal-linking pass, with how to undo it. Newest first.
 
+## 2026-12-05 (part 21): commit 1b112fb7 (branch `claude/clean-time-fix2`)
+
+Clean time calculator, third pass after parts 4 and 20: key tag names made consistent, an app FAQ added, FAQ markup built from the visible FAQ. Ryan asked for the page to be fixed. **Not deployed.** Title and H1 unchanged.
+
+| # | Where | Before | After | Target | Undo |
+|---|---|---|---|---|---|
+| 1 | `clean_time_calculator.html`, key tag section | "given out at meetings" (no link) | "find an NA meeting" | `/support/meetings/na/` | revert 1b112fb7 |
+| 2 | same, new FAQ answer | (none) | "Get the iPhone app" | `/get-app/` | as above |
+
 ## 2026-12-05 (part 20): commit 8ba003bc (branch `claude/sobriety-calc-fix2`)
 
-Sobriety calculator, second pass after part 3, and the same fix on the clean-time calculator: the "benefits unlocked" timeline no longer makes medical claims, and the privacy wording allows for the milestone-email form. Ryan asked for the sobriety calculator to be fixed. **Not deployed.** No link changes. Titles and H1s unchanged. Undo: `git revert 8ba003bc` (before merge), or revert the merge commit after.
+Sobriety calculator, second pass after part 3, and the same fix on the clean-time calculator: the "benefits unlocked" timeline no longer makes medical claims, and the privacy wording allows for the milestone-email form. Ryan asked for the sobriety calculator to be fixed. **Live 2026-12-05** (merged in #293, d2dbd78b; checked on the live site and in a browser). No link changes. Titles and H1s unchanged. Undo: `git revert 8ba003bc` (before merge), or revert the merge commit after.
 
 ## 2026-12-05 (part 19): commit babcb3b2 (branch `claude/medallion-maker-fix`)
 
