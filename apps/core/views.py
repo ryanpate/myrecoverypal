@@ -188,6 +188,41 @@ ALCOHOL_APP_FAQS = [
 class DrugAddictionRecoveryAppView(TemplateView):
     template_name = 'core/drug_addiction_recovery_app.html'
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['faqs'] = DRUG_APP_FAQS
+        context['faq_schema'] = faq_schema_json(DRUG_APP_FAQS)
+        return context
+
+
+# One list feeds the visible FAQ and the FAQPage markup.
+DRUG_APP_FAQS = [
+    ('Is there a free addiction recovery app for drugs?',
+     'Yes. MyRecoveryPal is free to join. It counts your clean time, gives you a daily pledge and '
+     'check-in, lists NA meetings, and connects you with other people in recovery. It runs in any web '
+     'browser and as an iPhone app; there is no Android app yet, but the website works on Android phones.'),
+    ('Is there an app for Narcotics Anonymous (NA)?',
+     'MyRecoveryPal is not affiliated with NA, but it works alongside an NA program: track your clean '
+     'time, <a href="/support/meetings/na/">find NA meetings</a>, and stay in touch with other members '
+     'between meetings. The <a href="/clean-time-calculator/">clean time calculator</a> shows your next '
+     'key tag without an account.'),
+    ('Is MyRecoveryPal free?',
+     'It is free to join. The clean time counter, daily pledge and check-ins, community feed, private '
+     'messages, private journal, meeting finder, Craving SOS and 3 AI coach messages a day are all '
+     'free. Premium ($9.99/month or $59.99/year, with a 7-day free trial) adds streak protection, mood '
+     'and craving insights with a weekly recap, every guided program and 20 AI coach messages a day.'),
+    ('Can I keep my recovery private?',
+     'You choose your username and what goes on your profile. Your profile stays hidden from other '
+     'members unless you make it public, and your journal is only ever visible to you.'),
+    ('Does the app work for all drug addictions?',
+     'Yes. It works the same whatever you are recovering from: opioids, stimulants, benzodiazepines, '
+     'marijuana or anything else.'),
+    ('Is MyRecoveryPal a replacement for detox or treatment?',
+     'No. It is peer support and self-help tools. Stopping some drugs can be medically dangerous, so '
+     'talk to a doctor before you stop. In the US, SAMHSA&rsquo;s National Helpline is free and open '
+     '24 hours a day at 1-800-662-4357.'),
+]
+
 
 class SobrietyCounterAppView(TemplateView):
     """Redirects to sobriety calculator - consolidated for better SEO"""

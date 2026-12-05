@@ -2,9 +2,25 @@
 
 Every internal-link change made from an internal-linking pass, with how to undo it. Newest first.
 
+## 2026-12-05 (part 18): commit 07411c37 (branch `claude/drug-app-fix`)
+
+Drug addiction recovery app page, second pass after part 6: unsourced withdrawal timelines replaced with "get medical advice" and SAMHSA links, claims corrected, FAQ markup built from the visible FAQ. Ryan asked for the page to be fixed. **Not deployed.**
+
+| # | Where | Before | After | Target | Undo |
+|---|---|---|---|---|---|
+| 1 | `drug_addiction_recovery_app.html`, hero | (no link) | "Get the iPhone app" | `/get-app/` | revert 07411c37 |
+| 2 | same, hero | (no link) | "Try the clean time calculator, no signup" | `/clean-time-calculator/` | as above |
+| 3 | same, features list | (no link) | "Anchor, the AI recovery coach" | `/ai-recovery-coach/` | as above |
+| 4 | same, features list | "Crisis Resources" (no link) | "Breathing and grounding tools" | `/craving-sos/` | as above |
+| 5 | same, pricing paragraph | (no link) | "Compare the plans" | `/accounts/pricing/` | as above |
+| 6 | same, NA FAQ answer | (no link) | "find NA meetings", "clean time calculator" | `/support/meetings/na/`, `/clean-time-calculator/` | as above |
+| 7 | same, withdrawal section (external) | (no link) | "SAMHSA's National Helpline", "FindTreatment.gov" | samhsa.gov, findtreatment.gov | as above |
+
+Check in about 6 weeks: "addiction recovery app" (100 impressions, pos 93.5 on Dec 5), "addiction tracker" (15, pos 48.1), page overall (666 impressions, pos 47.6).
+
 ## 2026-12-05 (part 17): commit 0e275556 (branch `claude/alcohol-app-fix`)
 
-Alcohol recovery app page, second pass after part 6: retitled to "sobriety calculator app", claims corrected, FAQ markup built from the visible FAQ. Ryan asked for the page to be fixed. **Not deployed.**
+Alcohol recovery app page, second pass after part 6: retitled to "sobriety calculator app", claims corrected, FAQ markup built from the visible FAQ. Ryan asked for the page to be fixed. **Live 2026-12-05** (merged in #290, 9fa1dbc8; checked on the live site).
 
 | # | Where | Before | After | Target | Undo |
 |---|---|---|---|---|---|

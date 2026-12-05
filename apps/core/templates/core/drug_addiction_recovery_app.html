@@ -2,12 +2,12 @@
 {% load static %}
 
 {% block title %}Free Drug Addiction Recovery App (2026): Clean Time Tracker{% endblock %}
-{% block meta_description %}Looking for a drug addiction recovery app? MyRecoveryPal is the free NA-friendly sobriety tracker and support community. Track clean days, connect with others in recovery, and find hope. Join free today.{% endblock %}
-{% block meta_keywords %}drug addiction recovery app, NA app, narcotics anonymous app, drug recovery app, addiction recovery app, sobriety tracker, clean time counter, drug free tracker, substance abuse app, recovery community app{% endblock %}
-{% block og_title %}Free Drug Addiction Recovery App 2026 - NA Support & Sobriety Tracker | MyRecoveryPal{% endblock %}
-{% block og_description %}Looking for a drug addiction recovery app? MyRecoveryPal is the free NA-friendly sobriety tracker and support community. Track clean days, connect with others in recovery, and find hope. Join free today.{% endblock %}
-{% block twitter_title %}Free Drug Addiction Recovery App 2026 - NA Support & Sobriety Tracker | MyRecoveryPal{% endblock %}
-{% block twitter_description %}Looking for a drug addiction recovery app? MyRecoveryPal is the free NA-friendly sobriety tracker and support community. Track clean days, connect with others in recovery, and find hope. Join free today.{% endblock %}
+{% block meta_description %}A free addiction recovery app for getting clean from drugs: track your clean time, check in daily, find NA meetings and talk to people who get it. On iPhone and any web browser.{% endblock %}
+{% block meta_keywords %}drug addiction recovery app, addiction recovery app, addiction tracker, NA app, clean time counter, drug recovery app, recovery community app{% endblock %}
+{% block og_title %}Free Drug Addiction Recovery App (2026): Clean Time Tracker{% endblock %}
+{% block og_description %}A free addiction recovery app for getting clean from drugs: track your clean time, check in daily, find NA meetings and talk to people who get it. On iPhone and any web browser.{% endblock %}
+{% block twitter_title %}Free Drug Addiction Recovery App (2026): Clean Time Tracker{% endblock %}
+{% block twitter_description %}A free addiction recovery app for getting clean from drugs: track your clean time, check in daily, find NA meetings and talk to people who get it. On iPhone and any web browser.{% endblock %}
 
 {% block canonical_url %}https://www.myrecoverypal.com/drug-addiction-recovery-app/{% endblock %}
 
@@ -16,8 +16,8 @@
 {
   "@context": "https://schema.org",
   "@type": "WebPage",
-  "name": "Free Drug Addiction Recovery App 2026 - MyRecoveryPal",
-  "description": "MyRecoveryPal is the free drug addiction recovery app with clean time tracking, NA-friendly community, and peer support features.",
+  "name": "Free Drug Addiction Recovery App (2026): Clean Time Tracker",
+  "description": "A free addiction recovery app for getting clean from drugs: clean time tracking, daily check-ins, NA meeting finder and peer support.",
   "url": "https://www.myrecoverypal.com/drug-addiction-recovery-app/",
   "mainEntity": {
     "@type": "SoftwareApplication",
@@ -51,54 +51,7 @@
   }
 }
 </script>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "What is the best free drug addiction recovery app?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "MyRecoveryPal is a free-to-join drug addiction recovery app combining clean time tracking with peer support. It offers a community feed, messaging, and milestone celebrations. Core features are free, with optional Premium for advanced tools."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Is there an app for Narcotics Anonymous (NA)?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "While not officially affiliated with NA, MyRecoveryPal complements your NA program. Track clean time, connect with others in recovery, find accountability partners, and get support between meetings."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Is MyRecoveryPal free?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "MyRecoveryPal is free to join. The sobriety counter, daily pledge and check-ins, social feed, private journal and meeting finder are all free. Premium ($9.99/month) adds streak protection, your mood and craving insights with a weekly recap, and the AI Recovery Coach."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Can I stay anonymous?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes. You control your profile privacy and share only what you're comfortable with, and your journal is always private. Anonymity is core to recovery, and we respect that."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Does the app work for all drug addictions?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes. It works the same whatever you're recovering from: opioids, stimulants, benzodiazepines, marijuana or anything else."
-      }
-    }
-  ]
-}
-</script>
+<script type="application/ld+json">{{ faq_schema|safe }}</script>
 {% endblock %}
 
 {% block extra_css %}
@@ -108,9 +61,10 @@
 {% block content %}
 <!-- Hero Section -->
 <section class="ar-hero">
-    <h1>Free Drug Addiction Recovery App for Your Journey to Clean Living</h1>
-    <p>Track your clean time, connect with others who understand, and build a life free from drugs. MyRecoveryPal is a free recovery community for people getting clean.</p>
+    <h1>Free Drug Addiction Recovery App and Clean Time Tracker</h1>
+    <p>Track your clean time, check in each day, find NA meetings and connect with others who understand. MyRecoveryPal is a free addiction recovery app and community for people getting clean, on iPhone and in any web browser.</p>
     <a href="{% url 'accounts:register' %}" class="cta-button">Start Your Recovery Free</a>
+    <p style="margin-top: 1rem;"><a href="{% url 'core:get_app' %}" style="color: inherit; text-decoration: underline;">Get the iPhone app</a> &middot; <a href="{% url 'core:clean_time_calculator' %}" style="color: inherit; text-decoration: underline;">Try the clean time calculator, no signup</a></p>
 </section>
 
 <!-- Features Section -->
@@ -128,15 +82,15 @@
         </div>
         <div class="feature-card">
             <h3>Daily Check-ins</h3>
-            <p>Track your mood, cravings, and triggers each day. Identify patterns and see your progress over time.</p>
+            <p>Log your mood, cravings and energy each day. Spot patterns and see your progress over time.</p>
         </div>
         <div class="feature-card">
             <h3>NA Meeting Finder</h3>
             <p>Find NA meetings near you or online, with times and locations updated weekly.</p>
         </div>
         <div class="feature-card">
-            <h3>Recovery Pal Matching</h3>
-            <p>Get matched with an accountability partner who understands drug addiction. Someone to call when urges hit.</p>
+            <h3>Recovery Pals</h3>
+            <p>Ask another member to be your Recovery Pal: an accountability partner you can message when urges hit.</p>
         </div>
         <div class="feature-card">
             <h3>Private Recovery Journal</h3>
@@ -158,10 +112,11 @@
         <ul>
             <li><strong>Clean Time Tracking:</strong> Track your drug-free days with milestones at 1 day, 1 week, 30 days, 90 days, 1 year, and beyond. Want to see where you stand right now? Use our free <a href="{% url 'core:clean_time_calculator' %}">clean time calculator</a> to count your days clean and NA key tag milestones.</li>
             <li><strong>Meeting Finder:</strong> Find <a href="{% url 'support_services:na_home' %}">NA meetings near you or online</a>, updated weekly.</li>
-            <li><strong>Daily Check-ins:</strong> Monitor your mood, cravings, and triggers to identify patterns.</li>
+            <li><strong>Daily Check-ins:</strong> Log your mood, cravings and energy to spot patterns.</li>
             <li><strong>Peer Support:</strong> Connect with others who truly understand drug addiction—not just friends or family who mean well but don't get it.</li>
-            <li><strong>Accountability Partners:</strong> Get matched with a Recovery Pal for one-on-one support.</li>
-            <li><strong>Crisis Resources:</strong> Quick access to hotlines and professional help when needed.</li>
+            <li><strong>Accountability Partners:</strong> Ask another member to be your Recovery Pal for one-on-one support.</li>
+            <li><strong>AI coach:</strong> Message <a href="{% url 'core:ai_recovery_coach' %}">Anchor, the AI recovery coach</a>, about cravings and hard days. 3 messages a day free.</li>
+            <li><strong>Craving SOS:</strong> <a href="{% url 'core:craving_sos' %}">Breathing and grounding tools</a>, meetings starting soon and the 988 crisis line, open to anyone without an account.</li>
         </ul>
 
         <h3>All Types of Drug Addiction Welcome</h3>
@@ -183,7 +138,7 @@
         </div>
         <div class="testimonial-card">
             <h3 style="color: var(--plum-text, #6b2d5c); margin-bottom: 0.5rem;">Free to Join</h3>
-            <p style="font-style: normal;">Core features are free with no credit card required. Optional Premium ($9.99/mo) for advanced tools. Recovery support should be accessible to everyone.</p>
+            <p style="font-style: normal;">Core features are free with no credit card required. Optional Premium ($9.99/mo) adds more programs, insights and coach messages.</p>
         </div>
     </div>
 </section>
@@ -194,19 +149,22 @@
         <h2 style="color: var(--brand-text, #1e4d8b); font-size: 1.8rem; margin-bottom: 1.5rem;">Understanding Drug Addiction Recovery Stages</h2>
         <p style="color: var(--text-muted, #555); line-height: 1.8; font-size: 1.05rem; margin-bottom: 1rem;">Recovery from drug addiction is not a single event — it is a process that unfolds in stages, each with its own challenges and milestones. Understanding what to expect at each stage can help you prepare, stay motivated, and recognize that what you are feeling is normal.</p>
 
-        <h3 style="color: var(--brand-text, #1e4d8b); font-size: 1.3rem; margin: 2rem 0 1rem;">Acute Withdrawal: The First Days</h3>
-        <p style="color: var(--text-muted, #555); line-height: 1.8; font-size: 1.05rem; margin-bottom: 1rem;">The acute withdrawal timeline varies significantly by substance. Opioid withdrawal typically peaks within 72 hours and lasts 3 to 7 days, with symptoms like muscle aches, nausea, and intense cravings. Stimulant withdrawal (cocaine, methamphetamine) tends to last 1 to 2 weeks, often marked by fatigue, depression, and excessive sleep. Benzodiazepine withdrawal can be the longest and most medically serious, lasting anywhere from 2 to 8 weeks, with risks of seizures that may require medical supervision. Regardless of the substance, the first few days are often the hardest — and having a way to track each clean day can make the difference between pushing through and giving up.</p>
+        <h3 style="color: var(--brand-text, #1e4d8b); font-size: 1.3rem; margin: 2rem 0 1rem;">Withdrawal: Get Medical Advice First</h3>
+        <p style="color: var(--text-muted, #555); line-height: 1.8; font-size: 1.05rem; margin-bottom: 1rem;">Withdrawal is different for every substance and every person, and stopping some drugs, benzodiazepines among them, can be medically dangerous. Talk to a doctor or a treatment provider before you stop. In the US, <a href="https://www.samhsa.gov/find-help/helplines/national-helpline" rel="noopener" target="_blank">SAMHSA&rsquo;s National Helpline</a> is free and open 24 hours a day at 1-800-662-4357, and <a href="https://findtreatment.gov/" rel="noopener" target="_blank">FindTreatment.gov</a> lists treatment near you. MyRecoveryPal is peer support alongside that care, not a substitute for it.</p>
 
-        <h3 style="color: var(--brand-text, #1e4d8b); font-size: 1.3rem; margin: 2rem 0 1rem;">Post-Acute Withdrawal Syndrome (PAWS)</h3>
-        <p style="color: var(--text-muted, #555); line-height: 1.8; font-size: 1.05rem; margin-bottom: 1rem;">After acute withdrawal fades, many people experience post-acute withdrawal syndrome — a set of lingering symptoms that can last weeks or even months. PAWS can include mood swings, anxiety, irritability, trouble sleeping, difficulty concentrating, and sudden waves of cravings that seem to come from nowhere. These symptoms often catch people off guard because they assumed the worst was over. Knowing that PAWS is a normal part of the brain healing itself can prevent the discouragement that leads to relapse. At the root of PAWS is the brain's dopamine system slowly recalibrating after prolonged substance use — our guide on <a href="/blog/post/dopamine-detox-addiction-recovery/">dopamine detox and addiction recovery</a> explains this process and why it takes time.</p>
+        <h3 style="color: var(--brand-text, #1e4d8b); font-size: 1.3rem; margin: 2rem 0 1rem;">After Withdrawal: The Weeks and Months That Follow</h3>
+        <p style="color: var(--text-muted, #555); line-height: 1.8; font-size: 1.05rem; margin-bottom: 1rem;">Some people find that mood swings, poor sleep, trouble concentrating and sudden cravings keep coming for weeks or months after the first withdrawal passes. This is often called post-acute withdrawal (PAWS), and it can catch people off guard when they thought the worst was over. If it is happening to you, tell your doctor or counselor. Our guide on <a href="/blog/post/dopamine-detox-addiction-recovery/">dopamine detox and addiction recovery</a> covers what people commonly report and why patience matters.</p>
 
         <h3 style="color: var(--brand-text, #1e4d8b); font-size: 1.3rem; margin: 2rem 0 1rem;">How MyRecoveryPal Supports Each Stage</h3>
         <ul style="margin: 1rem 0; padding-left: 1.5rem;">
-            <li style="color: var(--text-muted, #555); line-height: 1.8; margin-bottom: 0.5rem;"><strong>Early recovery (Days 1-30):</strong> Daily check-ins help you push through withdrawal one day at a time. Crisis resources and the community feed provide immediate support when cravings hit hardest.</li>
-            <li style="color: var(--text-muted, #555); line-height: 1.8; margin-bottom: 0.5rem;"><strong>Building stability (Months 1-6):</strong> Daily check-ins and the meeting finder give you structure. Your Recovery Pal provides accountability as you navigate PAWS and rebuild daily routines.</li>
+            <li style="color: var(--text-muted, #555); line-height: 1.8; margin-bottom: 0.5rem;"><strong>Early recovery (Days 1-30):</strong> Daily check-ins give you one small thing to do each day. Craving SOS and the community feed are there when cravings hit hardest.</li>
+            <li style="color: var(--text-muted, #555); line-height: 1.8; margin-bottom: 0.5rem;"><strong>Building stability (Months 1-6):</strong> Daily check-ins and the meeting finder give you structure. A Recovery Pal adds accountability as you rebuild daily routines.</li>
             <li style="color: var(--text-muted, #555); line-height: 1.8; margin-bottom: 0.5rem;"><strong>Long-term recovery (6+ months):</strong> The community lets you give back by supporting newcomers. Milestone celebrations reinforce how far you have come, and the journal helps you reflect on your growth.</li>
         </ul>
-        <p style="color: var(--text-muted, #555); line-height: 1.8; font-size: 1.05rem; margin-bottom: 1rem;">Tracking your clean time through each of these stages is not just about counting days — it is about building evidence that recovery is working. On the hard days, looking back at your progress can be the reminder you need to keep going.</p>
+        <p style="color: var(--text-muted, #555); line-height: 1.8; font-size: 1.05rem; margin-bottom: 1rem;">On the hard days, looking back at your clean time and your check-ins can be the reminder you need to keep going.</p>
+
+        <h3 style="color: var(--brand-text, #1e4d8b); font-size: 1.3rem; margin: 2rem 0 1rem;">How Much Does It Cost?</h3>
+        <p style="color: var(--text-muted, #555); line-height: 1.8; font-size: 1.05rem; margin-bottom: 1rem;">The clean time counter, daily check-ins, community, meeting finder, Craving SOS and 3 AI coach messages a day are free, with no credit card required. Premium is $9.99 a month or $59.99 a year, with a 7-day free trial. It adds streak protection, mood and craving insights, every guided program and 20 AI coach messages a day. <a href="{% url 'accounts:pricing' %}">Compare the plans</a>.</p>
     </div>
 </section>
 
@@ -214,26 +172,12 @@
 <section class="faq-section">
     <h2>Frequently Asked Questions</h2>
     <div class="faq-container">
+        {% for q, a in faqs %}
         <div class="faq-item">
-            <h3>What is the best free drug addiction recovery app?</h3>
-            <p>MyRecoveryPal is a free-to-join drug addiction recovery app combining clean time tracking with peer support. It offers a community feed, messaging, and milestone celebrations. Core features are free, with optional Premium for advanced tools.</p>
+            <h3>{{ q }}</h3>
+            <p>{{ a|safe }}</p>
         </div>
-        <div class="faq-item">
-            <h3>Is there an app for Narcotics Anonymous (NA)?</h3>
-            <p>While not officially affiliated with NA, MyRecoveryPal complements your NA program. Track clean time, connect with others in recovery, find accountability partners, and get support between meetings.</p>
-        </div>
-        <div class="faq-item">
-            <h3>Is MyRecoveryPal free?</h3>
-            <p>MyRecoveryPal is free to join. The sobriety counter, daily pledge and check-ins, social feed, private journal and meeting finder are all free. Premium ($9.99/month) adds streak protection, your mood and craving insights with a weekly recap, and the AI Recovery Coach.</p>
-        </div>
-        <div class="faq-item">
-            <h3>Can I stay anonymous?</h3>
-            <p>Yes. You control your profile privacy and share only what you're comfortable with, and your journal is always private. Anonymity is core to recovery, and we respect that.</p>
-        </div>
-        <div class="faq-item">
-            <h3>Does the app work for all drug addictions?</h3>
-            <p>Yes. It works the same whatever you're recovering from: opioids, stimulants, benzodiazepines, marijuana or anything else.</p>
-        </div>
+        {% endfor %}
     </div>
 </section>
 
@@ -254,6 +198,6 @@
     <h2>Ready to Start Your Recovery Journey?</h2>
     <p>Join a growing community of people finding support, accountability, and hope on MyRecoveryPal.</p>
     <a href="{% url 'accounts:register' %}" class="cta-button">Join Free Today</a>
-    <p class="subtext">No credit card required. Takes 30 seconds to sign up.</p>
+    <p class="subtext">No credit card required.</p>
 </section>
 {% endblock %}
