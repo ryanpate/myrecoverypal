@@ -55,3 +55,24 @@ class RelapsePlanPageTests(TestCase):
         for slug in ('trigger-identification-worksheet', 'coping-skills-for-cravings'):
             self.assertIn(reverse('resources:detail', kwargs={'slug': slug}), self.html)
         self.assertIn(reverse('core:craving_sos'), self.html)
+
+
+class RelapseGuideDoesNotCompeteTests(TestCase):
+    """The resource guide at /resources/resource/relapse-prevention-plan/ was
+    also titled "Relapse Prevention Plan Template", so two pages chased one
+    search. The guide is the how-to; the landing page owns "template"."""
+
+    def test_guide_title_is_the_how_to(self):
+        from django.core.management import call_command
+        from resources.models import Resource
+        call_command('populate_resource_content', verbosity=0)
+        guide = Resource.objects.get(slug='relapse-prevention-plan')
+        self.assertEqual(guide.title, 'How to Write a Relapse Prevention Plan')
+        self.assertNotIn('Template', guide.title)
+        self.assertNotIn('Free template', guide.meta_description)
+
+    @override_settings(PREPEND_WWW=False, SECURE_SSL_REDIRECT=False)
+    def test_landing_page_links_the_guide(self):
+        html = self.client.get(reverse('core:relapse_prevention_plan')).content.decode()
+        url = reverse('resources:detail', kwargs={'slug': 'relapse-prevention-plan'})
+        self.assertIn(f'<a href="{url}">how to write a relapse prevention plan</a>', html)

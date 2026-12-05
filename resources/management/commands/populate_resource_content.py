@@ -20,7 +20,9 @@ from resources.models import Resource, ResourceCategory, ResourceType
 # update content. slug -> structural defaults.
 RESOURCE_META = {
     'relapse-prevention-plan': {
-        'title': 'Relapse Prevention Plan Template',
+        # Not "...Template": /relapse-prevention-plan/ owns that search term
+        # (docs/pages.md). This guide is the how-to that sits beside it.
+        'title': 'How to Write a Relapse Prevention Plan',
         'resource_type': 'pdf',
         'description': 'Create a personalized plan to help you stay on track and handle high-risk situations.',
         'interaction_type': 'static',
@@ -54,7 +56,7 @@ RESOURCE_CONTENT = {
         'meta_description': (
             'Build a personalized relapse prevention plan. Learn to spot early '
             'warning signs, map your triggers, and prepare a step-by-step response '
-            'for high-risk moments. Free template and guide.'
+            'for high-risk moments. A step-by-step guide.'
         ),
         'content': """
 <h2>What a relapse prevention plan does</h2>
@@ -78,8 +80,8 @@ Catching them early is the whole point of the plan.</p>
   always the last link in a long chain, not the first.</li>
 </ul>
 <p>A useful shortcut is <strong>HALT</strong>: when you notice a craving, ask
-whether you are <em>Hungry, Angry, Lonely, or Tired</em>. Those four states drive
-a surprising share of relapses, and each has a simple fix.</p>
+whether you are <em>Hungry, Angry, Lonely, or Tired</em>. Those four states often
+sit behind a craving, and each has a simple fix.</p>
 
 <h2>Build your plan, section by section</h2>
 <h3>1. My personal triggers</h3>
