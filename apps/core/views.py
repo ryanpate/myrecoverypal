@@ -430,7 +430,49 @@ class SobrietyMedallionMakerView(TemplateView):
         context['pack_price'] = PACK_PRICE_CENTS / 100
         context['mug_price'] = keepsake_price_cents('mug', self.request.user) / 100
         context['sticker_price'] = keepsake_price_cents('sticker', self.request.user) / 100
+        context['faqs'] = MEDALLION_FAQS
+        context['faq_schema'] = faq_schema_json(MEDALLION_FAQS)
         return context
+
+
+# One list feeds the visible FAQ and the FAQPage markup. Style counts match
+# milestone_image.BADGE_STYLES (24) and FREE_BADGE_STYLES (3); a test checks.
+MEDALLION_FAQS = [
+    ('What is a sobriety medallion?',
+     'A sobriety medallion (also called an AA chip, recovery coin or sober token) marks a specific '
+     'amount of clean time. Many AA groups hand them out at milestones such as 24 hours, 30, 60 and 90 '
+     'days, 6 months, 9 months and each year after. This maker creates a digital version to keep or share.'),
+    ('Can I get a virtual sobriety chip?',
+     'Yes. That is what this makes: a virtual AA-style chip with your clean time on it, as an image '
+     'you can download, set as your lockscreen or share. It is not an official AA or NA item.'),
+    ('Is this medallion maker really free?',
+     'Yes. Three styles (Classic, Silver and Mountain) are free to make and download with no account. '
+     'A free MyRecoveryPal account unlocks all 24 styles and fills in your day count from your '
+     'sobriety date.'),
+    ('Do I need to sign up to use the medallion maker?',
+     'No. You can make and download a medallion in three of the styles without signing up. Signing up '
+     'is free and unlocks the other 21.'),
+    ('Why do year medallions use Roman numerals?',
+     'Many physical AA medallions stamp the year count in Roman numerals (V for 5, X for 10, XXV for '
+     '25). Our digital medallions follow the same convention: year badges show the Roman numeral, '
+     'while month and day badges show the number with the unit underneath.'),
+    ('Can I share my medallion on Instagram, TikTok, or Facebook?',
+     'Yes. After making your medallion, tap Share to open your device&rsquo;s share sheet or copy a '
+     'link. You can also download the PNG and upload it to any platform.'),
+    ('What’s the difference between a medallion, chip, and sober coin?',
+     'They are different names for the same thing: a token marking continuous clean time. AA groups '
+     'usually say medallions or chips, and NA uses key tags. A digital medallion works whichever '
+     'program you follow, or none.'),
+    ('Can I customize my medallion with my name?',
+     'Yes. Add your name or initials and a short message of up to 40 characters (like &ldquo;One day '
+     'at a time&rdquo;), pick a style, choose a text color (white, gold, silver, black, cream, bronze '
+     'or your own), turn the outline on or off, and show your time in days, months or years.'),
+    ('What format does my medallion download in?',
+     'The free download is a 1080×1080 PNG with a small myrecoverypal.com stamp, sized for Instagram '
+     'posts, profile pictures and lockscreens.<span class="stripe-only"> The optional HD Medallion '
+     'Pack adds a 2048×2048 print-quality version with no stamp, a story and phone-wallpaper size, '
+     'and an animated video for Reels and TikTok.</span>'),
+]
 
 
 class AIRecoveryCoachView(TemplateView):

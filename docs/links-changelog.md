@@ -2,9 +2,15 @@
 
 Every internal-link change made from an internal-linking pass, with how to undo it. Newest first.
 
+## 2026-12-05 (part 19): commit babcb3b2 (branch `claude/medallion-maker-fix`)
+
+Sobriety medallion maker page: accuracy pass (3 styles need no signup, not 24), title gains "Virtual", FAQ markup built from the visible FAQ. Also fixes a raw `&rsquo;` shown in one meetings-hub FAQ question since part 13. Ryan asked for the page to be fixed. **Not deployed.** No link changes. Undo: `git revert babcb3b2` (before merge), or revert the merge commit after.
+
+Check in about 6 weeks: "virtual sobriety chip" (21 impressions, pos 19.9 on Dec 5), "sobriety badge" (33, pos 1.8, 0 clicks), page overall (1,684 impressions, 147 clicks, pos 5.2).
+
 ## 2026-12-05 (part 18): commit 07411c37 (branch `claude/drug-app-fix`)
 
-Drug addiction recovery app page, second pass after part 6: unsourced withdrawal timelines replaced with "get medical advice" and SAMHSA links, claims corrected, FAQ markup built from the visible FAQ. Ryan asked for the page to be fixed. **Not deployed.**
+Drug addiction recovery app page, second pass after part 6: unsourced withdrawal timelines replaced with "get medical advice" and SAMHSA links, claims corrected, FAQ markup built from the visible FAQ. Ryan asked for the page to be fixed. **Live 2026-12-05** (merged in #291, 930ac2c6; checked on the live site).
 
 | # | Where | Before | After | Target | Undo |
 |---|---|---|---|---|---|

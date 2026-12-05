@@ -63,6 +63,8 @@ class MeetingHubTests(TestCase):
         visible = [(clean(q), clean(a)) for q, a in re.findall(
             r'<details>\s*<summary>(.*?)</summary>\s*<p>(.*?)</p>', html, re.S)]
         self.assertEqual(len(schema), 5)
+        # Questions are plain text: an HTML entity in one would show as raw code.
+        self.assertNotIn('&amp;rsquo;', html)
         self.assertEqual(schema, visible)
 
     def test_faq_and_markup_hidden_on_search_results(self):
