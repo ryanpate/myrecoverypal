@@ -152,6 +152,38 @@ class SoberGridAlternativeView(TemplateView):
 class AlcoholRecoveryAppView(TemplateView):
     template_name = 'core/alcohol_recovery_app.html'
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['faqs'] = ALCOHOL_APP_FAQS
+        context['faq_schema'] = faq_schema_json(ALCOHOL_APP_FAQS)
+        return context
+
+
+# One list feeds the visible FAQ and the FAQPage markup.
+ALCOHOL_APP_FAQS = [
+    ('Is there a free sobriety calculator app?',
+     'Yes. MyRecoveryPal counts your days sober from your sober date and marks each milestone, free. '
+     'It runs in any web browser and as an iPhone app; there is no Android app yet, but the website '
+     'works on Android phones. To see your number without an account, use the '
+     '<a href="/sobriety-calculator/">sobriety calculator</a>.'),
+    ('How do alcohol recovery apps help with sobriety?',
+     'They keep your day count in front of you, give you a small daily routine such as a pledge and a '
+     'check-in, and put you in touch with other people who are staying sober. MyRecoveryPal focuses on '
+     'that last part: support from other people.'),
+    ('Is MyRecoveryPal free to use?',
+     'It is free to join. The sobriety counter, daily pledge and check-ins, community feed, private '
+     'messages, private journal, meeting finder, Craving SOS and 3 AI coach messages a day are all '
+     'free. Premium ($9.99/month or $59.99/year, with a 7-day free trial) adds streak protection, mood '
+     'and craving insights with a weekly recap, every guided program and 20 AI coach messages a day.'),
+    ('Can I keep my recovery private?',
+     'You choose your username and what goes on your profile. Your profile stays hidden from other '
+     'members unless you make it public, and your journal is only ever visible to you.'),
+    ('How is MyRecoveryPal different from I Am Sober or similar apps?',
+     'Tracking apps focus mainly on counting sober days. MyRecoveryPal counts your days too, but it is '
+     'built around people: you can follow other members, message them and ask someone to be your '
+     'Recovery Pal.'),
+]
+
 
 class DrugAddictionRecoveryAppView(TemplateView):
     template_name = 'core/drug_addiction_recovery_app.html'

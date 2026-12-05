@@ -2,9 +2,24 @@
 
 Every internal-link change made from an internal-linking pass, with how to undo it. Newest first.
 
+## 2026-12-05 (part 17): commit 0e275556 (branch `claude/alcohol-app-fix`)
+
+Alcohol recovery app page, second pass after part 6: retitled to "sobriety calculator app", claims corrected, FAQ markup built from the visible FAQ. Ryan asked for the page to be fixed. **Not deployed.**
+
+| # | Where | Before | After | Target | Undo |
+|---|---|---|---|---|---|
+| 1 | `alcohol_recovery_app.html`, hero | (no link) | "Get the iPhone app" | `/get-app/` | revert 0e275556 |
+| 2 | same, hero | (no link) | "Try the sobriety calculator, no signup" | `/sobriety-calculator/` | as above |
+| 3 | same, cravings paragraph | (no link) | "Craving SOS" | `/craving-sos/` | as above |
+| 4 | same, features list | (no link) | "Anchor, the AI recovery coach" | `/ai-recovery-coach/` | as above |
+| 5 | same, pricing paragraph | (no link) | "Compare the plans" | `/accounts/pricing/` | as above |
+| 6 | same, first FAQ answer | (no link) | "sobriety calculator" | `/sobriety-calculator/` | as above |
+
+Check in about 6 weeks: "sobriety calculator app" (51 impressions, pos 30.5 on Dec 5), "aa sobriety calculator app" (23, pos 30.3), and that `/sobriety-calculator/` did not lose ground on "sobriety calculator" (this page now uses the phrase with "app").
+
 ## 2026-12-05 (part 16): commit 314884f8 (branch `claude/homepage-fix`)
 
-Homepage: visible FAQ (markup built from it), H1 and title now say "sobriety tracker", links to the top tools added, descriptions rewritten; site-wide default descriptions in `base.html` no longer mention sponsors, support groups or 24/7. Ryan approved items 1-5 of the homepage audit. **Not deployed.**
+Homepage: visible FAQ (markup built from it), H1 and title now say "sobriety tracker", links to the top tools added, descriptions rewritten; site-wide default descriptions in `base.html` no longer mention sponsors, support groups or 24/7. Ryan approved items 1-5 of the homepage audit. **Live 2026-12-05** (merged in #289, 534983be; checked on the live site: 6 tool links all 200, 6 FAQ questions visible and in the markup).
 
 | # | Where | Before | After | Target | Undo |
 |---|---|---|---|---|---|
