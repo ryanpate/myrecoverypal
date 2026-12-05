@@ -11,44 +11,7 @@
 {% block canonical_url %}https://www.myrecoverypal.com/prove-meeting-attendance-to-probation-officer/{% endblock %}
 
 {% block structured_data %}
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "How do I prove AA meeting attendance to my probation officer?",
-      "acceptedAnswer": {"@type": "Answer", "text": "Ask your probation officer what proof they accept first. The usual options are a paper court card signed by the meeting chair, a written confirmation from an online meeting's host, or an app that records each meeting and produces a report. Whatever you use, the record should list each meeting's name, date, time and place, and show who confirmed it."}
-    },
-    {
-      "@type": "Question",
-      "name": "Will my probation officer accept an app instead of a signed court card?",
-      "acceptedAnswer": {"@type": "Answer", "text": "Many probation officers accept digital records, but not all, and some courts issue their own form that must be signed. Show your officer a sample report before you rely on any app, and keep a paper card as backup if they are unsure."}
-    },
-    {
-      "@type": "Question",
-      "name": "What is the best app for court-ordered meeting attendance?",
-      "acceptedAnswer": {"@type": "Answer", "text": "It depends on what your court asks for. My Meeting Card uses GPS check-in, 12 Step Online verifies its own online meetings against chat logs, Cope Compass focuses on gambling recovery, MeetingMaker records check-in and check-out times, and MyRecoveryPal logs in-person and online meetings of any program for free, gets each one confirmed by the chair, and produces a PDF report with a fingerprint the officer can verify online."}
-    },
-    {
-      "@type": "Question",
-      "name": "Can my probation officer tell if an attendance report was altered?",
-      "acceptedAnswer": {"@type": "Answer", "text": "Only if the report is built for it. A MyRecoveryPal report carries a SHA-256 fingerprint the officer can check at myrecoverypal.com/verify/court/; any edit to the PDF changes the fingerprint. Cope Compass signs its records, and 12 Step Online will confirm a document on request from a legal official. A plain screenshot or spreadsheet offers no such check."}
-    },
-    {
-      "@type": "Question",
-      "name": "Does an AA group have to sign my court card?",
-      "acceptedAnswer": {"@type": "Answer", "text": "No. Each AA group decides for itself whether to sign court slips. Ask the chair or secretary before the meeting starts. If a group won't sign, an app confirmation from the chair, or a different meeting, are the usual alternatives."}
-    },
-    {
-      "@type": "Question",
-      "name": "Do online meetings count for court-ordered attendance?",
-      "acceptedAnswer": {"@type": "Answer", "text": "Many courts accept online meetings, but some require in-person attendance or cap how many can be online. Check your court order or ask your probation officer."}
-    }
-  ]
-}
-</script>
+<script type="application/ld+json">{{ faq_schema|safe }}</script>
 {% endblock %}
 
 {% block extra_css %}
@@ -127,7 +90,7 @@
                 </tr>
                 <tr>
                     <th scope="row">What your officer gets</th>
-                    <td class="ppg-us">A PDF report emailed in one tap, or sent automatically each month</td>
+                    <td class="ppg-us">A PDF report you email in one tap; on the Court Compliance plan it can also be sent automatically each month</td>
                     <td>A PDF by email</td>
                     <td>A secure link or a PDF</td>
                     <td>A proof of verification sent to them</td>
@@ -135,7 +98,7 @@
                 </tr>
                 <tr>
                     <th scope="row">Can the officer check it wasn&rsquo;t altered?</th>
-                    <td class="ppg-us">Yes: a SHA-256 fingerprint they can check at our public verify page, with no personal details shown</td>
+                    <td class="ppg-us">Yes: the report prints a link to a public verify page showing its SHA-256 fingerprint, period and meeting count, with no personal details</td>
                     <td>On request: the company confirms a document for a legal official</td>
                     <td>Yes: records are cryptographically signed</td>
                     <td>Not stated</td>
@@ -143,7 +106,7 @@
                 </tr>
                 <tr>
                     <th scope="row">Programs</th>
-                    <td class="ppg-us">AA, NA, CA, MA, GA, SMART, Refuge Recovery, LifeRing and other secular meetings</td>
+                    <td class="ppg-us">AA, NA, CA, MA, GA, SMART, Refuge Recovery, LifeRing and other programs</td>
                     <td>AA, NA and Christian meetings on its site</td>
                     <td>GA, SMART, Celebrate Recovery and other recovery meetings</td>
                     <td>NA, AA, CA, SMART and other 12-step meetings</td>
@@ -151,7 +114,7 @@
                 </tr>
                 <tr>
                     <th scope="row">Price</th>
-                    <td class="ppg-us">Logging is free.<span class="stripe-only"> A report is ${{ single_report_price|floatformat:2 }}, one time.</span> Or a <a href="{% url 'accounts:pricing' %}">Court Compliance plan</a> for unlimited reports.</td>
+                    <td class="ppg-us">Logging is free.<span class="stripe-only"> A report is ${{ single_report_price|floatformat:2 }}, one time.</span> <span class="stripe-only"> Or a <a href="{% url 'accounts:pricing' %}">Court Compliance plan</a> at ${% firstof court_monthly_plan.price|floatformat:2 '29.99' %} a month for unlimited reports.</span></td>
                     <td>$20 a month, or less for 2, 3 or 6 months</td>
                     <td>Court verification is free for now</td>
                     <td>$24.99 for a one-year license</td>
@@ -180,36 +143,18 @@
 
     <div class="ppg-cta">
         <h2>Log your meetings free</h2>
-        <p>Log each meeting in about 20 seconds, get it confirmed by the chair, and email your probation officer a PDF they can verify online.</p>
+        <p>Log each meeting from your phone, have the chair or host confirm it, and when your officer asks, email them a PDF they can verify online.</p>
         <a class="btn-go" id="ppgSignup" href="{% if user.is_authenticated %}{% url 'accounts:court_attendance_create' %}{% else %}{% url 'accounts:register' %}?next={% url 'accounts:court_attendance_create' %}{% endif %}">Start logging free &rarr;</a>
         <p class="small"><a href="{% url 'core:court_ordered_meeting_tracker' %}">How the court tracker works</a> &middot; <a href="{% url 'core:for_probation_officers' %}">What your officer sees</a></p>
     </div>
 
     <h2>Frequently asked questions</h2>
+    {% for q, a in faqs %}
     <details>
-        <summary>How do I prove AA meeting attendance to my probation officer?</summary>
-        <p>Ask your probation officer what proof they accept first. The usual options are a paper court card signed by the meeting chair, a written confirmation from an online meeting&rsquo;s host, or an app that records each meeting and produces a report. Whatever you use, the record should list each meeting&rsquo;s name, date, time and place, and show who confirmed it.</p>
+        <summary>{{ q }}</summary>
+        <p>{{ a|safe }}</p>
     </details>
-    <details>
-        <summary>Will my probation officer accept an app instead of a signed court card?</summary>
-        <p>Many probation officers accept digital records, but not all, and some courts issue their own form that must be signed. Show your officer a sample report before you rely on any app, and keep a paper card as backup if they are unsure.</p>
-    </details>
-    <details>
-        <summary>What is the best app for court-ordered meeting attendance?</summary>
-        <p>It depends on what your court asks for. My Meeting Card uses GPS check-in, 12 Step Online verifies its own online meetings against chat logs, Cope Compass focuses on gambling recovery, MeetingMaker records check-in and check-out times, and MyRecoveryPal logs in-person and online meetings of any program for free, gets each one confirmed by the chair, and produces a PDF report with a fingerprint the officer can verify online.</p>
-    </details>
-    <details>
-        <summary>Can my probation officer tell if an attendance report was altered?</summary>
-        <p>Only if the report is built for it. A MyRecoveryPal report carries a SHA-256 fingerprint the officer can check at myrecoverypal.com/verify/court/; any edit to the PDF changes the fingerprint. Cope Compass signs its records, and 12 Step Online will confirm a document on request from a legal official. A plain screenshot or spreadsheet offers no such check.</p>
-    </details>
-    <details>
-        <summary>Does an AA group have to sign my court card?</summary>
-        <p>No. Each AA group decides for itself whether to sign court slips. Ask the chair or secretary before the meeting starts. If a group won&rsquo;t sign, an app confirmation from the chair, or a different meeting, are the usual alternatives.</p>
-    </details>
-    <details>
-        <summary>Do online meetings count for court-ordered attendance?</summary>
-        <p>Many courts accept online meetings, but some require in-person attendance or cap how many can be online. Check your court order or ask your probation officer.</p>
-    </details>
+    {% endfor %}
 
     <p class="ppg-sources">
         Sources:

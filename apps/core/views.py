@@ -434,10 +434,49 @@ class ProbationProofGuideView(TemplateView):
     template_name = 'core/probation_proof_guide.html'
 
     def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
         from apps.accounts.court_purchase import SINGLE_REPORT_PRICE_CENTS
+        from apps.accounts.payment_models import SubscriptionPlan
+        context = super().get_context_data(**kwargs)
         context['single_report_price'] = SINGLE_REPORT_PRICE_CENTS / 100
+        context['court_monthly_plan'] = SubscriptionPlan.objects.filter(
+            tier='court', billing_period='monthly', is_active=True).first()
+        context['faqs'] = PROBATION_PROOF_FAQS
+        context['faq_schema'] = faq_schema_json(PROBATION_PROOF_FAQS)
         return context
+
+
+PROBATION_PROOF_FAQS = [
+    ('How do I prove AA meeting attendance to my probation officer?',
+     'Ask your probation officer what proof they accept first. The usual options are a paper court '
+     'card signed by the meeting chair, a written confirmation from an online meeting&rsquo;s host, or '
+     'an app that records each meeting and produces a report. Whatever you use, the record should list '
+     'each meeting&rsquo;s name, date, time and place, and show who confirmed it.'),
+    ('Will my probation officer accept an app instead of a signed court card?',
+     'Some probation officers accept digital records and some don&rsquo;t, and some courts issue their '
+     'own form that must be signed. Show your officer a sample report before you rely on any app, and '
+     'keep a paper card as backup if they are unsure.'),
+    ('What is the best app for court-ordered meeting attendance?',
+     'It depends on what your court asks for. My Meeting Card uses GPS check-in, 12 Step Online '
+     'verifies its own online meetings against chat logs, Cope Compass focuses on gambling recovery, '
+     'MeetingMaker records check-in and check-out times, and MyRecoveryPal logs in-person and online '
+     'meetings of any program for free, lets the chair or host confirm each one, and produces a PDF '
+     'report with a fingerprint the officer can verify online.'),
+    ('Can my probation officer tell if an attendance report was altered?',
+     'Only if the report is built for it. A MyRecoveryPal report prints a verification link: '
+     'myrecoverypal.com/verify/court/ followed by the first characters of the report&rsquo;s SHA-256 '
+     'fingerprint. Opening it shows the report&rsquo;s period, meeting count and full fingerprint, and '
+     'any edit to the PDF changes the fingerprint. Cope Compass signs its records, and 12 Step Online '
+     'will confirm a document on request from a legal official. A plain screenshot or spreadsheet '
+     'offers no such check.'),
+    ('Does an AA group have to sign my court card?',
+     'No. Each AA group decides for itself whether to sign court slips. Ask the chair or secretary '
+     'before the meeting starts. If a group won&rsquo;t sign, an app confirmation from the chair, or a '
+     'different meeting, are the usual alternatives.'),
+    ('Do online meetings count for court-ordered attendance?',
+     'Some courts accept online meetings, some require in-person attendance, and some cap how many can '
+     'be online. Check your court order or ask your probation officer. '
+     '<a href="/online-meetings-proof-of-attendance/">How to get proof at online meetings</a>.'),
+]
 
 
 class OnlineMeetingProofView(TemplateView):
