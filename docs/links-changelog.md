@@ -2,9 +2,23 @@
 
 Every internal-link change made from an internal-linking pass, with how to undo it. Newest first.
 
+## 2026-12-05 (part 8): commit 59036af2 (branch `claude/relapse-plan-fix`)
+
+Relapse prevention plan page rewrite (optimize-existing-page skill). Ryan asked for it. **Not deployed.** Link changes in it:
+
+| # | Where | Before | After | Target | Undo |
+|---|---|---|---|---|---|
+| 1 | `relapse_prevention_plan.html`, "How to fill in your plan online", step 4 | (no link) | "Craving SOS" linked | `/craving-sos/` | revert 59036af2 |
+| 2 | same page, hero and step CTAs (logged out) | "Start your plan free" → builder (login wall) | "Fill in your plan free" → sign-up; logged-in members get "Open my plan" → builder | `/accounts/register/`, builder | as above |
+| 3 | same page, FAQ | trigger worksheet and coping skills links | kept, same anchors | unchanged | n/a |
+
+Undo everything: `git revert 59036af2` (before merge), or revert the merge commit after.
+
+Check in about 6 weeks: "relapse prevention plan template" (20 impr, pos 65.6 on Dec 5), "relapse prevention plan example" / "sample" / "form".
+
 ## 2026-12-05 (part 7): commit 0a33d4bd (branch `claude/ai-coach-fix`)
 
-AI recovery coach page rewrite (optimize-existing-page skill). Ryan asked for it. **Not deployed.** Link changes in it:
+AI recovery coach page rewrite (optimize-existing-page skill). Ryan asked for it. **Live 2026-12-05** (merged in #279, 60ab7ebc; checked on the live site the same day). Link changes in it:
 
 | # | Where | Before | After | Target | Undo |
 |---|---|---|---|---|---|
