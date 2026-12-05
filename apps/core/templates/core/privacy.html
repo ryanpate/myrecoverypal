@@ -6,7 +6,7 @@
 {% block content %}
 <div style="padding: 100px 20px 50px; max-width: 800px; margin: 0 auto;">
     <h1 style="color: var(--brand-text, #1e4d8b);">Privacy Policy</h1>
-    <p style="color: var(--text-muted, #666); margin-bottom: 30px;"><strong>Last Updated:</strong> September 30, 2026</p>
+    <p style="color: var(--text-muted, #666); margin-bottom: 30px;"><strong>Last Updated:</strong> December 5, 2026</p>
 
     <p>At MyRecoveryPal, we understand that your recovery journey is deeply personal. This Privacy Policy explains how we collect, use, protect, and share your information when you use our platform. We are committed to protecting your privacy and handling your data with the utmost care and respect.</p>
 
@@ -20,6 +20,7 @@
         <li><strong>Check-in Data:</strong> Daily mood ratings, craving levels, energy levels, gratitude entries, and notes you record.</li>
         <li><strong>Journal Entries:</strong> Personal journal entries you create (these are always kept private).</li>
         <li><strong>Social Content:</strong> Posts, comments, reactions, and messages you share within the community.</li>
+        <li><strong>AI Coach Conversations:</strong> Messages you send to Anchor, our AI recovery coach, and its replies. Other members can&rsquo;t see them.</li>
         <li><strong>Group Participation:</strong> Groups you join, your membership status, and content you share in groups.</li>
         <li><strong>Payment Information:</strong> When you subscribe to premium features, payment processing is handled by Stripe. We do not store your full credit card number.</li>
     </ul>
@@ -62,6 +63,7 @@
         <li><strong>Google Analytics:</strong> Anonymous usage analytics to improve our platform.</li>
         <li><strong>Firebase:</strong> Push notification delivery for mobile apps.</li>
         <li><strong>Sentry:</strong> Error monitoring to help us fix technical issues.</li>
+        <li><strong>Anthropic:</strong> Writes the replies from Anchor, our AI recovery coach, using its Claude AI model. When you message Anchor, we send Anthropic your message, recent messages from that conversation, and the details Anchor uses to personalize its reply: your first name or username, sobriety date, recovery stage, interests, check-in moods from the last 7 days and check-in streak. Anchor also writes the first message itself in two cases: when you open support from a hard check-in (low mood or strong cravings), and the morning after a hard check-in; to write those messages we send Anthropic the same details plus that check-in&rsquo;s mood, craving level and the challenge you wrote. This morning-after message is sent to every member who logs a hard check-in, whether or not they have used Anchor before. Anthropic has its own privacy policy.</li>
     </ul>
 
     <h3 style="color: var(--text-dark, #333); margin-top: 25px;">3.3 We Do NOT</h3>
