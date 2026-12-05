@@ -2,9 +2,15 @@
 
 Every internal-link change made from an internal-linking pass, with how to undo it. Newest first.
 
+## 2026-12-05 (part 11): commit 56464e23 (branch `claude/online-proof-fix`)
+
+Online meetings proof of attendance page: retitled to its searches, pricing section added, chair-link window stated, time zone and meeting count claims corrected, FAQ markup built from the visible FAQ (optimize-existing-page skill). Ryan asked for it. **Not deployed.** One link added: the new NA FAQ answer links "Find NA meetings" to `/support/meetings/na/`. Every other link is unchanged. Undo: `git revert 56464e23` (before merge), or revert the merge commit after.
+
+Check in about 6 weeks: "online aa meetings proof of attendance" (5 impressions, pos 6.8 on Dec 5), "do online aa meetings count for court" (3, pos 4.7), "online na meetings with proof of attendance" (2, pos 25.5).
+
 ## 2026-12-05 (part 10): commit 55c3957d (branch `claude/attendance-sheet-fix`)
 
-AA attendance sheet for court page: retitled to the search it gets, pricing section added, overclaims removed, FAQ markup built from the visible FAQ (optimize-existing-page skill). Ryan asked for it. **Not deployed.** No link changes: the page keeps every link it had (the online-proof FAQ link now comes from the FAQ list in the view, same URL). Undo: `git revert 55c3957d` (before merge), or revert the merge commit after.
+AA attendance sheet for court page: retitled to the search it gets, pricing section added, overclaims removed, FAQ markup built from the visible FAQ (optimize-existing-page skill). Ryan asked for it. **Live 2026-12-05** (merged in #283, d8c0523c; checked on the live site and the printable PDF). No link changes: the page keeps every link it had (the online-proof FAQ link now comes from the FAQ list in the view, same URL). Undo: `git revert 55c3957d` (before merge), or revert the merge commit after.
 
 Check in about 6 weeks: "aa attendance sheet for court pdf" (24 impressions, pos 8.5, 0 clicks on Dec 5) and "aa attendance sheet for court" (7, pos 9.3).
 
