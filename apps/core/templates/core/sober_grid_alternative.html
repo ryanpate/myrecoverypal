@@ -16,7 +16,7 @@
 {
   "@context": "https://schema.org",
   "@type": "WebPage",
-  "name": "Sober Grid Shut Down? Try MyRecoveryPal — Free Recovery Social Network",
+  "name": "Sober Grid Alternative (2026): What Happened + a Free Option",
   "description": "What happened to Sober Grid, and MyRecoveryPal as a free alternative: a recovery social network with peer support and sobriety tracking.",
   "url": "https://www.myrecoverypal.com/sober-grid-alternative/",
   "mainEntity": {
@@ -85,7 +85,7 @@
       "name": "Is MyRecoveryPal really free?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes, it's free to join. The sobriety counter, daily pledge and check-ins, social feed, private journal and meeting finder are all free. Premium ($9.99/month) adds streak protection, mood and craving insights with a weekly recap, and the AI Recovery Coach."
+        "text": "Yes, it's free to join. The sobriety counter, daily pledge and check-ins, social feed, private journal, meeting finder and 3 AI coach messages a day are all free. Premium ($9.99/month or $59.99/year, with a 7-day free trial) adds streak protection, mood and craving insights with a weekly recap, and 20 AI coach messages a day."
       }
     },
     {
@@ -176,8 +176,8 @@
                 <td class="check-yes"><i class="fas fa-check" aria-hidden="true"></i> Free</td>
             </tr>
             <tr>
-                <td>AI Recovery Coach</td>
-                <td class="check-yes"><i class="fas fa-check" aria-hidden="true"></i> Premium ($9.99/mo)</td>
+                <td><a href="{% url 'core:ai_recovery_coach' %}">AI recovery coach</a></td>
+                <td class="check-yes"><i class="fas fa-check" aria-hidden="true"></i> Free: 3 messages a day. Premium ($9.99/mo): 20 a day</td>
             </tr>
         </tbody>
     </table>
@@ -210,7 +210,7 @@
         </div>
         <div class="faq-item">
             <h3>Is MyRecoveryPal really free?</h3>
-            <p>Yes, it's free to join. The sobriety counter, daily pledge and check-ins, social feed, private journal and meeting finder are all free. Premium ($9.99/month) adds streak protection, mood and craving insights with a weekly recap, and the AI Recovery Coach.</p>
+            <p>Yes, it's free to join. The sobriety counter, daily pledge and check-ins, social feed, private journal, meeting finder and 3 AI coach messages a day are all free. Premium ($9.99/month or $59.99/year, with a 7-day free trial) adds streak protection, mood and craving insights with a weekly recap, and 20 AI coach messages a day.</p>
         </div>
         <div class="faq-item">
             <h3>What does MyRecoveryPal have?</h3>
@@ -253,6 +253,6 @@
     <h2>Ready to Find Your New Recovery Community?</h2>
     <p>Be one of the first to join a growing recovery community on MyRecoveryPal.</p>
     <a href="{% url 'accounts:register' %}" class="cta-button">Join Free Today</a>
-    <p class="subtext">No credit card required. Takes 30 seconds to sign up.</p>
+    <p class="subtext">No credit card required.</p>
 </section>
 {% endblock %}
