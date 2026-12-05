@@ -2,9 +2,13 @@
 
 Every internal-link change made from an internal-linking pass, with how to undo it. Newest first.
 
+## 2026-12-05 (part 15): commit 9536150b (branch `claude/no-android-claims`)
+
+App markup on 12 page templates no longer lists Android as an operating system (no Android app is published; Ryan confirmed 2026-12-05). **Not deployed.** No link changes. When the Android app ships, add it back and delete `apps/core/test_no_android_claim.py`. Undo: `git revert 9536150b`.
+
 ## 2026-12-05 (part 14): commit 4f5c84fa (branch `claude/sober-grid-coach-fix`)
 
-Sober Grid alternative page, follow-up to part 5: the AI coach was listed as Premium-only (free members get 3 messages a day). Ryan asked for the page to be fixed again. **Not deployed.**
+Sober Grid alternative page, follow-up to part 5: the AI coach was listed as Premium-only (free members get 3 messages a day). Ryan asked for the page to be fixed again. **Live 2026-12-05** (merged in #287, 98f249dd; checked on the live site).
 
 | # | Where | Before | After | Target | Undo |
 |---|---|---|---|---|---|
