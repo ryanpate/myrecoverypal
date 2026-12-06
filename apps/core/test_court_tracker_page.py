@@ -51,3 +51,31 @@ class CourtTrackerPageTests(TestCase):
             r'<details>\s*<summary>(.*?)</summary>\s*<p>(.*?)</p>', html, re.S)]
         self.assertEqual(len(schema), 7)
         self.assertEqual(schema, visible)
+
+
+@override_settings(PREPEND_WWW=False, SECURE_SSL_REDIRECT=False)
+class CourtTrackerSecondPassTests(TestCase):
+    """Second pass (2026-12-05): the confirmation window and the online
+    link are stated, the privacy answer matches what the verify page shows,
+    and the report form has two date fields, not period presets."""
+
+    def setUp(self):
+        self.html = self.client.get(reverse('core:court_ordered_meeting_tracker')).content.decode()
+
+    def test_confirmation_window_matches_code(self):
+        from apps.accounts.court_views import CHAIR_WINDOW_AFTER, CHAIR_WINDOW_BEFORE
+        self.assertEqual((CHAIR_WINDOW_BEFORE.total_seconds(), CHAIR_WINDOW_AFTER.total_seconds()),
+                         (3600, 6 * 3600))
+        self.assertIn('from an hour before the meeting until six hours after it starts', self.html)
+        self.assertIn('paste the confirmation link in the chat', self.html)
+
+    def test_privacy_answer_matches_the_verify_page(self):
+        self.assertNotIn('only that a report with that fingerprint exists', self.html)
+        verify = open('apps/accounts/templates/court/verify.html').read()
+        for shown in ('report.period_start', 'report.attendance_count', 'report.generated_at'):
+            self.assertIn(shown, verify)
+
+    def test_no_leftover_overclaims_or_leaks(self):
+        for bad in ('~20 seconds', 'built in seconds', 'custom range', '{%', '&amp;rsquo;', '&amp;ldquo;'):
+            with self.subTest(bad=bad):
+                self.assertNotIn(bad, self.html)

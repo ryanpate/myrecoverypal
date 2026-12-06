@@ -2,9 +2,13 @@
 
 Every internal-link change made from an internal-linking pass, with how to undo it. Newest first.
 
+## 2026-12-05 (part 24): commit 701aea07 (branch `claude/court-tracker-fix2`)
+
+Court-ordered meeting tracker page, second pass after part 9: confirmation window and online chat link stated, privacy answer corrected, FAQ markup built from the visible FAQ. Ryan asked for the page to be fixed. **Not deployed.** No link changes. Title and H1 unchanged. Undo: `git revert 701aea07`.
+
 ## 2026-12-05 (part 23): commit 0943b34b (branch `claude/ai-coach-fix2`)
 
-AI recovery coach page, second pass after part 7. The page copy was re-checked and holds; the one false statement was "the count resets at midnight", because the limit reset at midnight UTC. The code now resets at the member's own midnight, and the page says "in your time zone". Ryan asked for the page to be fixed. **Not deployed.** No link changes. This is a behaviour change in `apps/accounts/coach_service.py`. Undo: `git revert 0943b34b`.
+AI recovery coach page, second pass after part 7. The page copy was re-checked and holds; the one false statement was "the count resets at midnight", because the limit reset at midnight UTC. The code now resets at the member's own midnight, and the page says "in your time zone". Ryan asked for the page to be fixed. **Live 2026-12-05** (merged in #296, b4dbd954, with a second commit adding a two-days-per-24-hours backstop; live page checked, limit itself not tested live). No link changes. This is a behaviour change in `apps/accounts/coach_service.py`. Undo: `git revert 0943b34b`.
 
 ## 2026-12-05 (part 22): commit 93b73e3d (branch `claude/relapse-plan-fix2`)
 
