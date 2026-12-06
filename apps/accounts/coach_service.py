@@ -130,6 +130,32 @@ def get_message_count_today(user):
     ).exclude(session__trigger__in=('checkin_support', 'sos', 'followup')).count()
 
 
+def get_message_count_last_24h(user):
+    """Routine coach messages in the last 24 hours, whatever the time zone."""
+    from apps.accounts.models import CoachMessage
+
+    return CoachMessage.objects.filter(
+        session__user=user,
+        role='user',
+        created_at__gte=timezone.now() - timedelta(hours=24),
+    ).exclude(session__trigger__in=('checkin_support', 'sos', 'followup')).count()
+
+
+def _over_limit(user, limit):
+    """True once the member has used today's messages.
+
+    The day starts at the member's own midnight, and the time zone comes from
+    their browser, so it could be changed again and again to restart the
+    count. The second check stops that: nobody gets more than two days'
+    worth in any 24 hours. An honest member can reach exactly that (a full
+    day's messages late at night, then the next day's after midnight) and is
+    never blocked by it.
+    """
+    if get_message_count_today(user) >= limit:
+        return True
+    return get_message_count_last_24h(user) >= 2 * limit
+
+
 def can_send_message(user, session=None):
     """Check if user can send a coach message. Returns (allowed, reason).
 
@@ -141,12 +167,11 @@ def can_send_message(user, session=None):
         return True, None
 
     is_premium = hasattr(user, 'subscription') and user.subscription.is_premium()
-    today_count = get_message_count_today(user)
     if is_premium:
-        if today_count >= 20:
+        if _over_limit(user, 20):
             return False, "You've reached your daily limit of 20 messages. Your limit resets at midnight."
         return True, None
-    if today_count >= 3:
+    if _over_limit(user, 3):
         return False, "upgrade_required"
     return True, None
 

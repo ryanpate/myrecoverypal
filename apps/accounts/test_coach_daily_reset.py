@@ -8,7 +8,7 @@ from unittest import mock
 
 from django.test import TestCase
 
-from apps.accounts.coach_service import get_message_count_today
+from apps.accounts.coach_service import can_send_message, get_message_count_today
 from apps.accounts.models import CoachMessage, RecoveryCoachSession as CoachSession, User
 
 
@@ -49,3 +49,29 @@ class CoachDailyResetTests(TestCase):
         now = datetime(2026, 12, 6, 3, 0, tzinfo=dt_timezone.utc)
         with mock.patch('apps.accounts.coach_service.timezone.now', return_value=now):
             self.assertEqual(get_message_count_today(user), 0)
+
+    def test_changing_time_zone_cannot_restart_the_count_forever(self):
+        """Time zone comes from the browser. Hopping zones so that "midnight"
+        has always just passed must not hand out unlimited messages."""
+        user = self._user('America/Chicago')
+        now = datetime(2026, 12, 5, 20, 0, tzinfo=dt_timezone.utc)
+        with mock.patch('apps.accounts.coach_service.timezone.now', return_value=now):
+            # Six routine messages in the last few hours: two days' worth.
+            for hours_ago in (6, 5, 4, 3, 2, 1):
+                self._message_at(user, now.replace(hour=20 - hours_ago))
+            # A zone where local midnight is right now: none count as "today".
+            user.timezone = 'Asia/Dubai'        # UTC+4, so 20:00 UTC is midnight local
+            user.save(update_fields=['timezone'])
+            self.assertEqual(get_message_count_today(user), 0)
+            self.assertEqual(can_send_message(user), (False, 'upgrade_required'))
+
+    def test_honest_member_across_midnight_is_not_blocked(self):
+        """Three late at night, then the next day's three after midnight."""
+        user = self._user('America/Chicago')
+        for utc_hour in (3, 4, 5):   # 9, 10, 11 PM Dec 5 Chicago
+            self._message_at(user, datetime(2026, 12, 6, utc_hour, 0, tzinfo=dt_timezone.utc))
+        now = datetime(2026, 12, 6, 6, 30, tzinfo=dt_timezone.utc)      # 12:30 AM Dec 6 Chicago
+        with mock.patch('apps.accounts.coach_service.timezone.now', return_value=now):
+            self.assertEqual(get_message_count_today(user), 0)
+            self.assertEqual(can_send_message(user), (True, None))
+
