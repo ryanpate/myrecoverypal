@@ -55,5 +55,18 @@ class AttendanceSheetPageTests(TestCase):
         clean = lambda t: htmllib.unescape(re.sub(r'<[^>]+>', '', t)).strip()
         visible = [(clean(q), clean(a)) for q, a in re.findall(
             r'<details>\s*<summary>(.*?)</summary>\s*<p>(.*?)</p>', html, re.S)]
-        self.assertEqual(len(schema), 6)
+        self.assertEqual(len(schema), 7)
         self.assertEqual(schema, visible)
+
+    def test_second_pass_wording(self):
+        from apps.accounts.court_views import CHAIR_WINDOW_AFTER, CHAIR_WINDOW_BEFORE
+        self.assertEqual((CHAIR_WINDOW_BEFORE.total_seconds(), CHAIR_WINDOW_AFTER.total_seconds()),
+                         (3600, 6 * 3600))
+        html = self.get()
+        self.assertIn('from an hour before the meeting until six hours after it starts', html)
+        self.assertIn('Is this the same as an AA court card or court slip?', html)
+        self.assertIn('each AA group decides for itself whether to sign', html)
+        for bad in ('record can&rsquo;t be lost', "Your phone doesn", '{%', '&amp;rsquo;'):
+            with self.subTest(bad=bad):
+                self.assertNotIn(bad, html)
+
