@@ -4,7 +4,7 @@ Every internal-link change made from an internal-linking pass, with how to undo 
 
 ## 2026-12-05 (part 28): commit 74b661e0 (branch `claude/meetings-hub-fix2`)
 
-Meetings hub, second pass after part 13: "Popular cities" also links the city pages with the most search impressions. Ryan asked for the page to be fixed. **Not deployed.**
+Meetings hub, second pass after part 13: "Popular cities" also links the city pages with the most search impressions. Ryan asked for the page to be fixed. **Live 2026-12-05** (merged in #301, f56bfb38; the live hub shows 20 city links, all eight searched-for cities included, every link loads).
 
 | # | Where | Before | After | Target | Undo |
 |---|---|---|---|---|---|
