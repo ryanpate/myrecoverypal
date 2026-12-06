@@ -713,6 +713,11 @@ ONLINE_PROOF_FAQS = [
      'AA meetings themselves are free; groups pass a virtual basket, but giving is optional. Asking '
      'the host to confirm is free, and so is logging meetings and getting them confirmed in '
      'MyRecoveryPal. You only pay if you want a verified PDF report for your probation officer.'),
+    ('Are there court-approved online AA meetings or classes?',
+     'AA does not approve or certify meetings for courts, and its meetings are not classes. Your court '
+     'or probation officer decides which meetings count, so ask them whether online meetings do. DUI '
+     'school and other court-ordered education classes are separate programs with their own '
+     'certificates; a meeting log does not replace them.'),
     ('Does this work for online NA meetings?',
      'Yes. Log an online NA meeting the same way and paste the confirmation link in the meeting chat. '
      'Whether NA meetings count toward your requirement is up to your court order. '
