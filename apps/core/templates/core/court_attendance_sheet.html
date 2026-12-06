@@ -49,7 +49,7 @@
     <h2>How to use it</h2>
     <ol>
         <li><strong>Fill in the top</strong> with your name, case number, court and how many meetings you need (for example, 3 per week for 90 days).</li>
-        <li><strong>Bring it to every meeting.</strong> Afterwards, ask the chair or secretary to fill in one row and sign. Many groups are used to this.</li>
+        <li><strong>Bring it to every meeting.</strong> Ask the chair or secretary before the meeting starts, and afterwards have them fill in one row and sign. Many groups are used to this, but each AA group decides for itself whether to sign.</li>
         <li><strong>Photograph it after each meeting.</strong> If the sheet is lost, the photos are your backup.</li>
         <li><strong>Turn it in</strong> the way your probation officer asks, and keep a copy.</li>
     </ol>
@@ -72,11 +72,11 @@
     </p>
 
     <div class="cas-upgrade">
-        <h2>Paper sheets get lost. Your phone doesn&rsquo;t</h2>
+        <h2>Paper sheets get lost. A record on your account doesn&rsquo;t</h2>
         <ul>
             <li>Log each meeting from your phone, free, as often as you need.</li>
-            <li>The chair confirms on their own phone by scanning a QR code, or through a link you paste in the chat at online meetings.</li>
-            <li>See your weekly pace, and once you enter your weekly requirement, get an evening reminder when you&rsquo;re behind.</li>
+            <li>The chair confirms on their own phone by scanning a QR code, or through a link you paste in the chat at online meetings, from an hour before the meeting until six hours after it starts.</li>
+            <li>See your weekly pace, and once you enter your weekly requirement, get an evening app notification when you&rsquo;re behind.</li>
             <li>Email your PO a PDF report with a tamper-evident fingerprint they can check online.</li>
         </ul>
         <a class="btn-go" id="casSignup" href="{% if user.is_authenticated %}{% url 'accounts:court_attendance_create' %}{% else %}{% url 'accounts:register' %}?next={% url 'accounts:court_attendance_create' %}{% endif %}">Log meetings on your phone free &rarr;</a>

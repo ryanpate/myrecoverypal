@@ -575,7 +575,12 @@ ATTENDANCE_SHEET_FAQS = [
     ('Who signs an AA meeting attendance sheet?',
      'Usually the meeting chair or secretary. Arrive a few minutes early or stay after the meeting '
      'and ask them to print their name, sign, and add a group phone number or contact. Some groups '
-     'use a stamp or initials instead; your probation officer decides what they accept.'),
+     'use a stamp or initials instead; your probation officer decides what they accept. Each AA group '
+     'decides for itself whether to sign court slips, so ask before the meeting starts.'),
+    ('Is this the same as an AA court card or court slip?',
+     'Yes. Court card, court slip, AA slip, sign-in sheet and attendance sheet are different names '
+     'for the same thing: a paper record of the meetings you attended, signed by someone at each one. '
+     'If your court handed you its own card, use that; this sheet is for when it didn&rsquo;t.'),
     ('Will my court accept this attendance sheet?',
      'Some courts and probation officers accept any sheet that shows the date, meeting, location and '
      'a chair&rsquo;s signature; others issue their own form. Check your court order or ask your '
@@ -594,7 +599,7 @@ ATTENDANCE_SHEET_FAQS = [
      '<a href="/online-meetings-proof-of-attendance/">More on proof of attendance for online meetings</a>.'),
     ('What if I lose my attendance sheet?',
      'A lost paper sheet usually means those meetings can&rsquo;t be proven. Take a photo of the sheet '
-     'after every meeting, or log meetings digitally so the record can&rsquo;t be lost.'),
+     'after every meeting, or log meetings in MyRecoveryPal so the record is saved to your account.'),
 ]
 
 
