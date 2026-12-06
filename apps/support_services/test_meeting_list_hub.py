@@ -13,7 +13,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from apps.support_services.models import Meeting
-from apps.support_services.views import POPULAR_CITY_COUNT
+from apps.support_services.views import POPULAR_CITY_COUNT, SEARCHED_CITIES, popular_cities
 
 
 def _meetings(city, state, n, program='AA'):
@@ -71,3 +71,44 @@ class MeetingHubTests(TestCase):
         html = self.get('?q=phoenix')
         self.assertNotIn('"FAQPage"', html)
         self.assertNotIn('Frequently asked questions', html)
+
+
+class SearchedCitiesTests(TestCase):
+    """Second pass (2026-12-05): the hub also links the city pages that get
+    the most search impressions, which were not among the 12 biggest."""
+
+    def setUp(self):
+        for i in range(POPULAR_CITY_COUNT):          # twelve big cities
+            _meetings(f'Bigcity{i}', 'NY', 10)
+        _meetings('Chula Vista', 'CA', 4)            # searched-for, a hub
+        _meetings('Costa Mesa', 'CA', 2)             # searched-for, below the hub threshold
+        _meetings('Smallville', 'CA', 5)             # a hub, but not searched-for
+
+    def test_searched_city_is_added_after_the_biggest(self):
+        from apps.support_services.hubs import hub_cities
+        cities = popular_cities(hub_cities())
+        names = [c['city'] for c in cities]
+        self.assertEqual(len(cities), POPULAR_CITY_COUNT + 1)
+        self.assertEqual(names[-1], 'Chula Vista')
+        self.assertNotIn('Costa Mesa', names)
+        self.assertNotIn('Smallville', names)
+
+    def test_no_duplicates_when_a_searched_city_is_already_big(self):
+        from apps.support_services.hubs import hub_cities
+        _meetings('Laredo', 'TX', 50)                # now the biggest city, and searched-for
+        cities = popular_cities(hub_cities())
+        keys = [(c['state'], c['slug']) for c in cities]
+        self.assertEqual(len(keys), len(set(keys)))
+        self.assertEqual(keys[0], ('TX', 'laredo'))
+
+    def test_list_is_short_and_well_formed(self):
+        self.assertLessEqual(len(SEARCHED_CITIES), 10)
+        for state, slug in SEARCHED_CITIES:
+            self.assertRegex(state, r'^[A-Z]{2}$')
+            self.assertRegex(slug, r'^[a-z0-9-]+$')
+
+    @override_settings(PREPEND_WWW=False, SECURE_SSL_REDIRECT=False)
+    def test_hub_page_links_the_searched_city(self):
+        html = self.client.get(reverse('support_services:meeting_list')).content.decode()
+        self.assertIn('href="/support/meetings/ca/chula-vista/">AA meetings in Chula Vista, CA</a>', html)
+

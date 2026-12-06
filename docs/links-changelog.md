@@ -2,9 +2,21 @@
 
 Every internal-link change made from an internal-linking pass, with how to undo it. Newest first.
 
+## 2026-12-05 (part 28): commit 74b661e0 (branch `claude/meetings-hub-fix2`)
+
+Meetings hub, second pass after part 13: "Popular cities" also links the city pages with the most search impressions. Ryan asked for the page to be fixed. **Not deployed.**
+
+| # | Where | Before | After | Target | Undo |
+|---|---|---|---|---|---|
+| 1 | `meeting_list.html` "Popular cities" (list built by `popular_cities()` in `support_services/views.py`) | the 12 hub cities with the most meetings | those 12, plus up to 8 searched-for cities: Chula Vista, Costa Mesa, Lakewood CO, Centennial, St. Louis, Laredo, Bloomington MN, Kerrville; link text "AA meetings in <City>, <ST>" | each city hub page | empty `SEARCHED_CITIES`, or revert 74b661e0 |
+
+Search Console, Sep 4 - Dec 3 2026 (impressions, average position): Chula Vista 588 / 11.1, Costa Mesa 540 / 18.0, Lakewood 451 / 16.9, Centennial 242 / 16.6, St. Louis 227 / 9.8, Laredo 215 / 10.4, Bloomington 209 / 14.8, Kerrville 197 / 9.6. Phoenix (363 / 9.6) was already in the top 12. Queens (214 / 22.7) was left out: too far down for links to help.
+
+Check in about 6 weeks: the same eight pages.
+
 ## 2026-12-05 (part 27): commit 190421be (branch `claude/probation-proof-fix2`)
 
-Prove-meeting-attendance-to-probation-officer page, second pass after part 12: the competitor table was re-checked against each source and its "checked" note re-dated; our own cell states the confirmation window. Ryan asked for the page to be fixed. **Not deployed.** No link changes. Undo: `git revert 190421be`.
+Prove-meeting-attendance-to-probation-officer page, second pass after part 12: the competitor table was re-checked against each source and its "checked" note re-dated; our own cell states the confirmation window. Ryan asked for the page to be fixed. **Live 2026-12-05** (merged in #300, 9bbd454b; checked on the live site). No link changes. Undo: `git revert 190421be`.
 
 Sources checked 2026-12-05: copecompass.com/court-verification/ and /pricing/ and its Google Play listing; App Store listings for My Meeting Card (id6472879940) and MeetingMaker (id1569057287); 12 Step Online from web.archive.org (12step-online.com returned 504 that day). Re-check when the page is next touched: prices change.
 

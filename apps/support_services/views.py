@@ -65,6 +65,30 @@ def meeting_finder(request):
 
 POPULAR_CITY_COUNT = 12
 
+# City pages people already find in search but that sat three clicks from the
+# homepage. From Search Console, Sep 4 - Dec 3 2026: each had 190+ impressions
+# at an average position between 9 and 18. Kept short and reviewed by hand;
+# update it from Search Console, not by guessing. A city that stops qualifying
+# as a hub (fewer than MIN_MEETINGS_FOR_HUB meetings) is skipped.
+SEARCHED_CITIES = (
+    ('CA', 'chula-vista'), ('CA', 'costa-mesa'), ('CO', 'lakewood'),
+    ('CO', 'centennial'), ('MO', 'st-louis'), ('TX', 'laredo'),
+    ('MN', 'bloomington'), ('TX', 'kerrville'),
+)
+
+
+def popular_cities(hub_city_list):
+    """The biggest cities by meeting count, then the searched-for cities
+    that aren't already among them."""
+    top = list(hub_city_list[:POPULAR_CITY_COUNT])
+    have = {(c['state'].upper(), c['slug']) for c in top}
+    by_key = {(c['state'].upper(), c['slug']): c for c in hub_city_list}
+    for key in SEARCHED_CITIES:
+        if key in by_key and key not in have:
+            top.append(by_key[key])
+            have.add(key)
+    return top
+
 MEETING_LIST_FAQS = [
     ('Are AA meetings free?',
      'Yes. AA has no dues or fees. Most groups pass a basket to cover rent and literature, but giving '
@@ -186,7 +210,7 @@ def meeting_list(request):
         'states': hub_states(cities=hub_city_list),
         # The hub linked only state pages, leaving every city page three
         # clicks from the homepage; the biggest cities get a direct link.
-        'popular_cities': hub_city_list[:POPULAR_CITY_COUNT],
+        'popular_cities': popular_cities(hub_city_list),
         'faqs': MEETING_LIST_FAQS,
         'faq_schema': faq_schema_json(MEETING_LIST_FAQS),
         # The in-person directory only covers the metros we hold feeds for,
