@@ -117,7 +117,12 @@ def get_message_count_today(user):
     """Count routine (non-exempt) coach messages the user has sent today."""
     from apps.accounts.models import CoachMessage
 
-    today_start = timezone.now().replace(hour=0, minute=0, second=0, microsecond=0)
+    # "Today" is the member's own day. The limit used to reset at midnight UTC,
+    # which is early evening in the US, while the app and the coach page both
+    # say it resets at midnight. Members with no stored time zone keep UTC.
+    from apps.accounts.tasks import _user_zoneinfo
+    today_start = timezone.now().astimezone(_user_zoneinfo(user)).replace(
+        hour=0, minute=0, second=0, microsecond=0)
     return CoachMessage.objects.filter(
         session__user=user,
         role='user',
