@@ -2,9 +2,15 @@
 
 Every internal-link change made from an internal-linking pass, with how to undo it. Newest first.
 
+## 2026-12-05 (part 27): commit 190421be (branch `claude/probation-proof-fix2`)
+
+Prove-meeting-attendance-to-probation-officer page, second pass after part 12: the competitor table was re-checked against each source and its "checked" note re-dated; our own cell states the confirmation window. Ryan asked for the page to be fixed. **Not deployed.** No link changes. Undo: `git revert 190421be`.
+
+Sources checked 2026-12-05: copecompass.com/court-verification/ and /pricing/ and its Google Play listing; App Store listings for My Meeting Card (id6472879940) and MeetingMaker (id1569057287); 12 Step Online from web.archive.org (12step-online.com returned 504 that day). Re-check when the page is next touched: prices change.
+
 ## 2026-12-05 (part 26): commit 5bb9b0ce (branch `claude/online-proof-fix2`)
 
-Online meetings proof of attendance page, second pass after part 11: FAQ on court-approved classes added, "not every group confirms" stated, the "Best" tag on our own method replaced. Ryan asked for the page to be fixed. **Not deployed.** No link changes. Title and H1 unchanged. Undo: `git revert 5bb9b0ce`.
+Online meetings proof of attendance page, second pass after part 11: FAQ on court-approved classes added, "not every group confirms" stated, the "Best" tag on our own method replaced. Ryan asked for the page to be fixed. **Live 2026-12-05** (merged in #299, 5056fe62; checked on the live site). No link changes. Title and H1 unchanged. Undo: `git revert 5bb9b0ce`.
 
 ## 2026-12-05 (part 25): commit 3c9b4e17 (branch `claude/attendance-sheet-fix2`)
 
