@@ -64,5 +64,15 @@ class OnlineProofPageTests(TestCase):
         clean = lambda t: htmllib.unescape(re.sub(r'<[^>]+>', '', t)).strip()
         visible = [(clean(q), clean(a)) for q, a in re.findall(
             r'<details>\s*<summary>(.*?)</summary>\s*<p>(.*?)</p>', html, re.S)]
-        self.assertEqual(len(schema), 6)
+        self.assertEqual(len(schema), 7)
         self.assertEqual(schema, visible)
+
+    def test_second_pass_wording(self):
+        html = self.get().content.decode()
+        self.assertIn('Are there court-approved online AA meetings or classes?', html)
+        self.assertIn('AA does not approve or certify meetings for courts', html)
+        self.assertIn('each AA group decides for itself whether to confirm attendance', html)
+        for bad in ('<span class="omp-tag">Best</span>', '{%', '&amp;rsquo;'):
+            with self.subTest(bad=bad):
+                self.assertNotIn(bad, html)
+

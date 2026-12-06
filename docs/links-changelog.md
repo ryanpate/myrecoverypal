@@ -2,9 +2,13 @@
 
 Every internal-link change made from an internal-linking pass, with how to undo it. Newest first.
 
+## 2026-12-05 (part 26): commit 5bb9b0ce (branch `claude/online-proof-fix2`)
+
+Online meetings proof of attendance page, second pass after part 11: FAQ on court-approved classes added, "not every group confirms" stated, the "Best" tag on our own method replaced. Ryan asked for the page to be fixed. **Not deployed.** No link changes. Title and H1 unchanged. Undo: `git revert 5bb9b0ce`.
+
 ## 2026-12-05 (part 25): commit 3c9b4e17 (branch `claude/attendance-sheet-fix2`)
 
-AA attendance sheet for court page, second pass after part 10: court card FAQ added, "groups may decline to sign" and the confirmation window stated, two overclaims softened. Ryan asked for the page to be fixed. **Not deployed.** No link changes. Title and H1 unchanged. Undo: `git revert 3c9b4e17`.
+AA attendance sheet for court page, second pass after part 10: court card FAQ added, "groups may decline to sign" and the confirmation window stated, two overclaims softened. Ryan asked for the page to be fixed. **Live 2026-12-05** (merged in #298, bc78fca1; checked on the live site). No link changes. Title and H1 unchanged. Undo: `git revert 3c9b4e17`.
 
 ## 2026-12-05 (part 24): commit 701aea07 (branch `claude/court-tracker-fix2`)
 
