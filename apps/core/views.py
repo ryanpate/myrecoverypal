@@ -517,7 +517,29 @@ class CourtOrderedMeetingTrackerView(TemplateView):
             tier='court', billing_period='yearly', is_active=True).first()
         from apps.accounts.court_purchase import SINGLE_REPORT_PRICE_CENTS
         context['single_report_price'] = SINGLE_REPORT_PRICE_CENTS / 100
+        context['faqs'] = COURT_TRACKER_FAQS
+        context['faq_schema'] = faq_schema_json(COURT_TRACKER_FAQS)
         return context
+
+
+# One list feeds the visible FAQ and the FAQPage markup. Questions are plain
+# text (no HTML entities); answers may hold entities and links.
+COURT_TRACKER_FAQS = [
+    ('How does the court verify AA meeting attendance?',
+     "Courts traditionally verify AA or NA attendance with a paper card signed by the meeting chair, which your probation officer reviews at check-ins. Some courts and POs also accept digital attendance logs. MyRecoveryPal generates a PDF attendance report with a tamper-evident SHA-256 fingerprint and a public verification link, so your probation officer can confirm the report hasn't been altered &mdash; something a paper card can't offer. Always confirm with your PO which formats your court accepts."),
+    ('Does this work for DUI classes and drug court programs?',
+     'Yes. The report covers any date range, so it works for a 90-day DUI meeting requirement, a multi-year drug court program, or family court orders. Note that DUI <em>education classes</em> (state-certified programs) issue their own completion certificates &mdash; MyRecoveryPal documents the recovery-meeting attendance portion of your requirements (AA, NA, SMART, and other programs).'),
+    ('Will my court accept a PDF report instead of a signed paper card?',
+     'Some courts and probation officers accept digital documentation, but not all, and some issue their own form. Check your court order or ask your probation officer before you rely on it. The tamper-evident fingerprint and verification URL let a probation officer confirm the report has not been altered. Self-reported entries are clearly flagged in the report.'),
+    ('What if my court requires meeting chair signatures?',
+     'At the meeting, you show a one-time QR code and the chair or secretary confirms it on their own phone; at an online meeting you paste a confirmation link in the chat instead. Either works from an hour before the meeting until six hours after it starts. The report marks that meeting &ldquo;Chair-confirmed&rdquo; with their name and the time; everything else is labeled &ldquo;Self-reported&rdquo;. You can&rsquo;t confirm your own attendance, and editing an entry afterwards removes its confirmation. If your court specifically requires an ink signature, keep a paper card alongside this and use MyRecoveryPal for the cumulative, verifiable report.'),
+    ('Can I use this for SMART Recovery or other secular programs?',
+     'Yes. MyRecoveryPal tracks AA, NA, CA, MA, GA, SMART Recovery, Refuge Recovery, LifeRing, and other recovery programs equally. Which programs count toward your requirement is up to your court, so check your order or ask your probation officer.'),
+    ('Is this a substitute for actually attending meetings?',
+     'No. This is a record-keeping tool, and self-reported entries are clearly flagged. Give your court an honest record.'),
+    ('How is my information protected?',
+     "Your case number and probation officer's email are visible only to you and (when you choose) the people you email reports to. The public verify page intentionally does not show your name, case number, or any personal information &mdash; only the report&rsquo;s period, meeting count, the date it was generated and its fingerprint."),
+]
 
 
 class ForProbationOfficersView(TemplateView):
