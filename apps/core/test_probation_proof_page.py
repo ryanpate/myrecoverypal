@@ -54,3 +54,12 @@ class ProbationProofPageTests(TestCase):
             r'<details>\s*<summary>(.*?)</summary>\s*<p>(.*?)</p>', html, re.S)]
         self.assertEqual(len(schema), 6)
         self.assertEqual(schema, visible)
+
+    def test_competitor_table_says_when_it_was_checked(self):
+        """Re-checked against each source on 2026-12-05 (12 Step Online from
+        an archived copy; its site was returning errors that day)."""
+        html = self.get()
+        self.assertIn('checked December 5, 2026', html)
+        self.assertNotIn('checked November 2026', html)
+        self.assertIn('from an hour before the meeting until six hours after it starts', html)
+
