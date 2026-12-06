@@ -2,9 +2,13 @@
 
 Every internal-link change made from an internal-linking pass, with how to undo it. Newest first.
 
+## 2026-12-05 (part 23): commit 0943b34b (branch `claude/ai-coach-fix2`)
+
+AI recovery coach page, second pass after part 7. The page copy was re-checked and holds; the one false statement was "the count resets at midnight", because the limit reset at midnight UTC. The code now resets at the member's own midnight, and the page says "in your time zone". Ryan asked for the page to be fixed. **Not deployed.** No link changes. This is a behaviour change in `apps/accounts/coach_service.py`. Undo: `git revert 0943b34b`.
+
 ## 2026-12-05 (part 22): commit 93b73e3d (branch `claude/relapse-plan-fix2`)
 
-Relapse prevention plan, second pass after part 8. The landing page's own copy was re-checked and left alone. The fix is the resource guide at `/resources/resource/relapse-prevention-plan/`, which had the same title ("Relapse Prevention Plan Template") and competed with the landing page; it is retitled "How to Write a Relapse Prevention Plan". Ryan asked for the page to be fixed. **Not deployed.**
+Relapse prevention plan, second pass after part 8. The landing page's own copy was re-checked and left alone. The fix is the resource guide at `/resources/resource/relapse-prevention-plan/`, which had the same title ("Relapse Prevention Plan Template") and competed with the landing page; it is retitled "How to Write a Relapse Prevention Plan". Ryan asked for the page to be fixed. **Live 2026-12-05** (merged in #295, 11588631; the live guide shows "How to Write a Relapse Prevention Plan" and the landing page links it).
 
 | # | Where | Before | After | Target | Undo |
 |---|---|---|---|---|---|
